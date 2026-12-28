@@ -8,12 +8,13 @@ names stay as the installed packages require.
 from pathlib import Path
 
 PRODUCT = "mas-studio"
+FLOW = "mas-studio flow"
 ICON_NAME = "mas-studio-icon.png"
 
 # Longest phrases first so a shorter replacement cannot cut a longer one.
 _UI_REPLACEMENTS = (
-    ("Neuro AI - Multi-Agent Accelerator Client", PRODUCT),
-    ("Neuro AI MAA", PRODUCT),
+    ("Neuro AI - Multi-Agent Accelerator Client", FLOW),
+    ("Neuro AI MAA", FLOW),
     (
         "This agent is managed by a remote NeuroSan server. Detailed configuration is not available locally.",
         "This agent is managed by a remote agent server. Detailed configuration is not available locally.",
@@ -32,7 +33,7 @@ _UI_REPLACEMENTS = (
     ("https://api.github.com/repos/cognizant-ai-lab/neuro-san-studio", "https://api.github.com/repos/ashishodu2023/mas-studio"),
     ("neuro-san-studio", PRODUCT),
     ("neuro-san v. ", "runtime v. "),
-    ("nsflow v. ", "mas-studio v. "),
+    ("nsflow v. ", "mas-studio flow v. "),
     ("https://github.com/cognizant-ai-lab/neuro-san-studio", "https://github.com/ashishodu2023/mas-studio"),
     ("https://github.com/cognizant-ai-lab/neuro-san", "https://github.com/ashishodu2023/mas-studio"),
     ("https://github.com/cognizant-ai-lab/nsflow", "https://github.com/ashishodu2023/mas-studio"),
@@ -41,8 +42,11 @@ _UI_REPLACEMENTS = (
     ("https://api.github.com/repos/cognizant-ai-lab/mas-studio", "https://api.github.com/repos/ashishodu2023/mas-studio"),
     ("useNeuroSan must be used within a NeuroSanProvider", "The agent server connection is not ready."),
     ('label:"neuro-san"', 'label:"runtime"'),
-    ('label:"nsflow"', 'label:"mas-studio"'),
-    ('description:"This client: the ed', 'description:"The mas-studio editor'),
+    ('label:"nsflow"', 'label:"mas-studio flow"'),
+    (
+        'description:"This client: the editor, the chat panel and the FastAPI backend."',
+        'description:"The mas-studio flow editor, chat panel, and local UI server."',
+    ),
 )
 
 
@@ -52,8 +56,8 @@ def icon_path() -> Path:
 
 
 def brand_html(html: str) -> str:
-    """Return index.html with the mas-studio title and icon."""
-    branded = html.replace("<title>Neuro AI MAA</title>", f"<title>{PRODUCT}</title>")
+    """Return index.html with the mas-studio flow title and icon."""
+    branded = html.replace("<title>Neuro AI MAA</title>", f"<title>{FLOW}</title>")
     branded = branded.replace('href="/nsflow.svg"', f'href="/{ICON_NAME}"')
     branded = branded.replace('type="image/svg+xml"', 'type="image/png"')
     return branded
