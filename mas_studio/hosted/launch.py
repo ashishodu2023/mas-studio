@@ -29,13 +29,13 @@ from pathlib import Path
 
 from aiohttp import web
 
+from mas_studio.commands.project_environment import ProjectEnvironment
 from mas_studio.hosted.auth import HostedAuthError
 from mas_studio.hosted.auth import load_users
 from mas_studio.hosted.auth import require_session_secret
 from mas_studio.hosted.gateway import create_app
+from mas_studio.hosted.isolation import HostedCloudError
 from mas_studio.hosted.settings import apply_hosted_environment
-from neuro_san_studio.commands.project_environment import ProjectEnvironment
-from neuro_san_studio.commands.run import NeuroSanRunner
 
 
 class HostedLauncher:
@@ -56,8 +56,11 @@ class HostedLauncher:
             print(str(exc), file=sys.stderr)
             raise SystemExit(1) from exc
 
-        apply_hosted_environment(self.root_dir)
-        self._require_llm_credentials()
+        try:
+            apply_hosted_environment(self.root_dir)
+        except HostedCloudError as exc:
+            print(str(exc), file=sys.stderr)
+            raise SystemExit(1) from exc
         self._check_ports()
 
         logs_dir = self.root_dir / "logs"
@@ -122,22 +125,16 @@ class HostedLauncher:
         """Start one child process and send its output to a log file."""
         # pylint: disable=consider-using-with
         log_handle = log_file.open("w", encoding="utf-8")
+        runtime = os.environ.get("MAS_STUDIO_HOSTED_RUNTIME") or str(self.root_dir)
         process = subprocess.Popen(
             command,
-            cwd=self.root_dir,
+            cwd=runtime,
             stdout=log_handle,
             stderr=subprocess.STDOUT,
             text=True,
             start_new_session=os.name != "nt",
         )
         self.processes.append(process)
-
-    def _require_llm_credentials(self) -> None:
-        """Reuse the local launch check so a missing model credential fails closed."""
-        runner = NeuroSanRunner.__new__(NeuroSanRunner)
-        runner.root_dir = self.root_dir
-        runner.args = {"client_only": False}
-        runner._require_llm_credentials()  # pylint: disable=protected-access
 
     def _check_ports(self) -> None:
         """Stop when a hosted port is already taken. Do not kill the other process."""

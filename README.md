@@ -51,7 +51,7 @@ The same commands work as `python -m mas_studio`.
 ## Run the hosted app
 
 `mas-studio host` starts the web UI and the agent server behind one login.
-Set `MAS_STUDIO_SESSION_SECRET`, `MAS_STUDIO_USERS`, and a model credential first.
+Set `MAS_STUDIO_SESSION_SECRET` and `MAS_STUDIO_USERS` first.
 The public port is 8000. See [docs/hosted.md](docs/hosted.md).
 
 ```bash

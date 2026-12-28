@@ -22,7 +22,9 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from neuro_san_studio.commands.project_environment import ProjectEnvironment
+from mas_studio.commands.project_environment import ProjectEnvironment
+from mas_studio.hosted.isolation import HOSTED_DIR
+from mas_studio.hosted.isolation import isolate_hosted_environment
 
 
 def apply_hosted_environment(root_dir: Path) -> None:
@@ -36,17 +38,26 @@ def apply_hosted_environment(root_dir: Path) -> None:
     project = ProjectEnvironment(str(root_dir))
     project.set_pythonpath()
 
-    manifest = root_dir / "registries" / "manifest.hocon"
-    overlay = root_dir / "registries" / "manifest_multiuser_overlay.hocon"
-    os.environ.setdefault("AGENT_MANIFEST_FILE", f"{manifest}{os.pathsep}{overlay}")
+    # Later manifests override earlier ones, but only within the same storage
+    # class. The public tombstone and the protected tombstone together stop
+    # the network that calls a public web service.
+    registries = root_dir / "registries"
+    os.environ["AGENT_MANIFEST_FILE"] = os.pathsep.join(
+        [
+            str(registries / "manifest.hocon"),
+            str(registries / "manifest_multiuser_overlay.hocon"),
+            str(registries / "manifest_hosted_public.hocon"),
+            str(registries / "manifest_hosted.hocon"),
+        ]
+    )
     os.environ.setdefault("AGENT_TOOL_PATH", project.resolve_tool_path())
     os.environ["AGENT_TOOL_PATH_ONLY"] = "true"
-    os.environ.setdefault("AGENT_TOOLBOX_INFO_FILE", project.resolve_toolbox_info_file())
-    designer_toolbox = (
-        root_dir / "neuro_san_studio" / "toolbox" / "agent_network_designer_toolbox_info_multiuser.hocon"
-    )
-    os.environ.setdefault("AGENT_NETWORK_DESIGNER_TOOLBOX_INFO_FILE", str(designer_toolbox))
-    os.environ.setdefault("MCP_SERVERS_INFO_FILE", project.resolve_mcp_info_file())
+    os.environ["AGENT_TOOLBOX_INFO_FILE"] = str(HOSTED_DIR / "empty_toolbox.hocon")
+    # Hosted designer tools and MCP lists stay empty so the process does not
+    # fetch a public URL or call a public MCP service.
+    os.environ["AGENT_NETWORK_DESIGNER_TOOLBOX_INFO_FILE"] = str(HOSTED_DIR / "empty_toolbox.hocon")
+    os.environ["MCP_SERVERS_INFO_FILE"] = str(HOSTED_DIR / "empty_mcp.hocon")
+    os.environ["AGENT_NETWORK_DESIGNER_MCP_INFO_FILE"] = str(HOSTED_DIR / "empty_mcp.hocon")
     os.environ["AGENT_NETWORK_DESIGNER_USE_RESERVATIONS"] = "true"
     os.environ.setdefault("AGENT_NETWORK_DESIGNER_PROGRESS_STYLE", "connectivity")
     os.environ.setdefault("AGENT_NETWORK_DESIGNER_DEMO_MODE", "true")
@@ -71,3 +82,5 @@ def apply_hosted_environment(root_dir: Path) -> None:
     if not generated.is_file():
         generated.parent.mkdir(parents=True, exist_ok=True)
         generated.write_text("{\n}\n", encoding="utf-8")
+
+    isolate_hosted_environment(root_dir)

@@ -17,12 +17,18 @@
 
 """Start the agent server on loopback for the hosted mas-studio app."""
 
+import os
+from pathlib import Path
+
 from mas_studio.hosted.bind_local import install_loopback_binds
-from neuro_san_studio.runner.neuro_san_server_wrapper import NeuroSanServerWrapper
+from mas_studio.runner.neuro_san_server_wrapper import NeuroSanServerWrapper
 
 
 def main() -> None:
     """Bind the agent server to loopback, then run the studio server wrapper."""
+    runtime = os.environ.get("MAS_STUDIO_HOSTED_RUNTIME", "").strip()
+    if runtime:
+        os.chdir(Path(runtime))
     install_loopback_binds()
     NeuroSanServerWrapper().run()
 

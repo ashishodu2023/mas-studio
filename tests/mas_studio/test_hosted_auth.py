@@ -25,6 +25,7 @@ from aiohttp import web
 from aiohttp.test_utils import TestClient
 from aiohttp.test_utils import TestServer
 
+from mas_studio.discovery.served_network_lister import ServedNetworkLister
 from mas_studio.hosted.auth import COOKIE_NAME
 from mas_studio.hosted.auth import HostedAuthError
 from mas_studio.hosted.auth import authenticate
@@ -34,6 +35,8 @@ from mas_studio.hosted.auth import read_session
 from mas_studio.hosted.auth import require_session_secret
 from mas_studio.hosted.gateway import create_app
 from mas_studio.hosted.gateway import rewrite_ui_body
+from mas_studio.hosted.isolation import HostedCloudError
+from mas_studio.hosted.isolation import reject_public_cloud_settings
 from mas_studio.hosted.settings import apply_hosted_environment
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -76,7 +79,7 @@ def test_ui_rewrite_changes_the_served_title() -> None:
 
 
 def test_hosted_environment_uses_multiuser_hardening(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Hosted defaults turn on reservations, the overlay, and the multi-user toolbox."""
+    """Hosted defaults turn on reservations and keep model calls on a local address."""
     original = dict(os.environ)
     for name in (
         "AGENT_MANIFEST_FILE",
@@ -86,17 +89,31 @@ def test_hosted_environment_uses_multiuser_hardening(monkeypatch: pytest.MonkeyP
         "MCP_SERVERS_INFO_FILE",
         "AGENT_NETWORK_DESIGNER_PROGRESS_STYLE",
         "PYTHONPATH",
+        "OPENAI_API_KEY",
+        "MAS_STUDIO_HOSTED_RUNTIME",
     ):
         monkeypatch.delenv(name, raising=False)
     apply_hosted_environment(REPO_ROOT)
-    manifest = str(REPO_ROOT / "registries" / "manifest.hocon")
-    overlay = str(REPO_ROOT / "registries" / "manifest_multiuser_overlay.hocon")
-    assert manifest in os.environ["AGENT_MANIFEST_FILE"]
-    assert overlay in os.environ["AGENT_MANIFEST_FILE"]
+    hosted_manifests = os.environ["AGENT_MANIFEST_FILE"].split(os.pathsep)
+    assert hosted_manifests == [
+        str(REPO_ROOT / "registries" / "manifest.hocon"),
+        str(REPO_ROOT / "registries" / "manifest_multiuser_overlay.hocon"),
+        str(REPO_ROOT / "registries" / "manifest_hosted_public.hocon"),
+        str(REPO_ROOT / "registries" / "manifest_hosted.hocon"),
+    ]
+    served = ServedNetworkLister(hosted_manifests, base_dir=str(REPO_ROOT)).list_names()
+    assert "/basic/hello_world" in served
+    assert "/basic/music_nerd" in served
+    assert "/tools/internet_info_gatherer" not in served
     assert os.environ["AGENT_TOOL_PATH_ONLY"] == "true"
     assert os.environ["AGENT_NETWORK_DESIGNER_USE_RESERVATIONS"] == "true"
-    toolbox = os.environ["AGENT_NETWORK_DESIGNER_TOOLBOX_INFO_FILE"]
-    assert toolbox.endswith("agent_network_designer_toolbox_info_multiuser.hocon")
+    assert os.environ["AGENT_NETWORK_DESIGNER_TOOLBOX_INFO_FILE"].endswith("empty_toolbox.hocon")
+    assert os.environ["MCP_SERVERS_INFO_FILE"].endswith("empty_mcp.hocon")
+    runtime = Path(os.environ["MAS_STUDIO_HOSTED_RUNTIME"])
+    llm_config = (runtime / "config" / "llm_config.hocon").read_text(encoding="utf-8")
+    assert "127.0.0.1:11434" in llm_config
+    assert "gpt-5.2" not in llm_config
+    assert os.environ["OPENAI_API_BASE"].startswith("http://127.0.0.1:")
     os.environ.clear()
     os.environ.update(original)
 
@@ -126,6 +143,16 @@ def test_docker_hardening_and_hosted_entrypoint() -> None:
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     assert "mas-studio is not Neuro SAN, Cognizant, or nsflow" not in readme
     assert (REPO_ROOT / "LICENSE.txt").is_file()
+
+
+def test_hosted_rejects_public_cloud_credentials() -> None:
+    """Hosted startup refuses a public cloud key or a public model endpoint."""
+    with pytest.raises(HostedCloudError):
+        reject_public_cloud_settings({"OPENAI_API_KEY": "sk-live-cloud-key-value"})
+    with pytest.raises(HostedCloudError):
+        reject_public_cloud_settings({"MAS_STUDIO_LOCAL_MODEL_URL": "https://api.openai.com/v1"})
+    reject_public_cloud_settings({"OPENAI_API_KEY": "YOUR_OPENAI_API_KEY"})
+    reject_public_cloud_settings({"MAS_STUDIO_LOCAL_MODEL_URL": "http://127.0.0.1:11434/v1"})
 
 
 @pytest.mark.asyncio

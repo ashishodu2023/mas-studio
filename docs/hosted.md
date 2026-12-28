@@ -11,17 +11,21 @@ Set these before starting:
 - `MAS_STUDIO_SESSION_SECRET`: at least 32 characters. Signs the session cookie.
 - `MAS_STUDIO_USERS`: comma-separated `username:password` entries, or
   `MAS_STUDIO_USERS_FILE` with one `username:password` per line.
-- One model credential, the same as a local run. See [api_key.md](api_key.md).
+- A local model server. The default URL is `http://127.0.0.1:11434/v1`.
+  Override it with `MAS_STUDIO_LOCAL_MODEL_URL` and `MAS_STUDIO_LOCAL_MODEL`.
+  The URL must be localhost or a private address.
 
 Passwords must be at least 8 characters. Do not commit real passwords or the
-session secret.
+session secret. The hosted app refuses public cloud credentials and public
+model endpoints.
 
 ## Start
 
 ```bash
 export MAS_STUDIO_SESSION_SECRET="replace-with-a-long-random-secret"
 export MAS_STUDIO_USERS="alice:replace-this-password,bob:replace-this-password"
-export OPENAI_API_KEY="..."
+export MAS_STUDIO_LOCAL_MODEL_URL="http://127.0.0.1:11434/v1"
+export MAS_STUDIO_LOCAL_MODEL="local-model"
 mas-studio host
 ```
 
@@ -30,9 +34,12 @@ the UI and to `/api/` are rejected. After sign-in, the gateway proxies the UI an
 the agent API. Direct agent API calls use the `/agent/` prefix, for example
 `/agent/api/v1/basic/hello_world/connectivity`.
 
-The hosted launch turns on designer reservations, applies
-`registries/manifest_multiuser_overlay.hocon`, selects the multi-user designer
-toolbox, and sets `AGENT_TOOL_PATH_ONLY=true`.
+The hosted launch turns on designer reservations, applies the local and
+multi-user manifests, then applies `registries/manifest_hosted_public.hocon`
+and `registries/manifest_hosted.hocon`, and sets `AGENT_TOOL_PATH_ONLY=true`.
+It serves `basic/hello_world` and `basic/music_nerd`. It does not serve the
+internet information network, and it does not load public MCP servers.
+Model calls go only to the local model URL.
 
 ## Container
 
@@ -46,8 +53,9 @@ execution tools are left out, and shell and filesystem middleware are stubbed.
 The container entrypoint starts the UI, the agent server, and the login gateway.
 Publish port 8000. Ports 8080, 8081, and 4173 stay inside the container.
 
-`hosted.env` must include the session secret, the user list, and a model
-credential.
+`hosted.env` must include the session secret and the user list. Set
+`MAS_STUDIO_LOCAL_MODEL_URL` when the local model is not at the default address.
+Do not put public cloud credentials in that file.
 
 ## UI title
 

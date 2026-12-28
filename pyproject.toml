@@ -45,7 +45,7 @@ exclude = ["apps*", "build_scripts*", "config*", "deploy*", "docs*", "servers*",
 "coded_tools" = ["**/*.py"]
 "middleware" = ["**/*.py"]
 "skills" = ["**/*.md", "**/*.py"]
-"mas_studio.hosted" = ["*.png"]
+"mas_studio.hosted" = ["*.png", "*.hocon"]
 
 [tool.setuptools_scm]
 fallback_version = "0.0.0"
