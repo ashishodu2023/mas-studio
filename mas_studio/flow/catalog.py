@@ -1,0 +1,58 @@
+"""Starter networks shown by mas-studio flow."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Any
+
+STARTERS = (
+    ("basic/hello_world", "registries/basic/hello_world.hocon", "hello_world"),
+    ("basic/music_nerd", "registries/basic/music_nerd.hocon", "music_nerd"),
+)
+
+_DESCRIPTION = re.compile(r'"description"\s*:\s*"((?:\\.|[^"\\])*)"', re.DOTALL)
+_SAMPLE = re.compile(r'"sample_queries"\s*:\s*\[(.*?)\]', re.DOTALL)
+_QUOTED = re.compile(r'"((?:\\.|[^"\\])*)"')
+
+
+def repo_root() -> Path:
+    """Return the project root that holds the starter registries."""
+    return Path.cwd()
+
+
+def list_networks(root: Path | None = None) -> list[dict[str, Any]]:
+    """Return the starter networks the local UI can open."""
+    base = root or repo_root()
+    networks = []
+    for network_id, relative, title in STARTERS:
+        path = base / relative
+        if path.is_file():
+            networks.append(_network_payload(network_id, title, path))
+    return networks
+
+
+def get_network(network_id: str, root: Path | None = None) -> dict[str, Any] | None:
+    """Return one starter network, or None when the name is not served."""
+    wanted = network_id.strip().strip("/")
+    for item in list_networks(root):
+        if item["id"] == wanted:
+            return item
+    return None
+
+
+def _network_payload(network_id: str, title: str, path: Path) -> dict[str, Any]:
+    text = path.read_text(encoding="utf-8")
+    description_match = _DESCRIPTION.search(text)
+    description = description_match.group(1) if description_match else title
+    samples: list[str] = []
+    sample_match = _SAMPLE.search(text)
+    if sample_match:
+        samples = [item.group(1) for item in _QUOTED.finditer(sample_match.group(1))]
+    return {
+        "id": network_id,
+        "title": title,
+        "description": description,
+        "sample_queries": samples,
+        "path": str(path),
+    }

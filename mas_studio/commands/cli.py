@@ -17,19 +17,13 @@
 
 """Typer CLI dispatcher for the mas-studio package."""
 
-import json
 import os
-import subprocess
 import sys
-import tempfile
-from pathlib import Path
 from typing import List
-from typing import Literal
 from typing import Optional
 
 import typer
 
-from mas_studio.agent_network_consultant.consultant_options import ConsultantOptions
 from mas_studio.commands.project_environment import ProjectEnvironment
 from mas_studio.commands.run import NeuroSanRunner
 
@@ -70,21 +64,13 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
         ),
     ) -> None:
         """mas-studio CLI."""
-        # Click runs this callback before parsing the subcommand's own args, so `mas-studio run --help`
-        # would load the project .env just to render a help screen. Nothing in help output depends
-        # on the environment. (`mas-studio --help`, bare `mas-studio`, and `--version` exit before here.)
-        # sys.argv is the only source of those args: Click empties ctx.args before this runs.
         if any(arg in ctx.help_option_names for arg in sys.argv[1:]):
             return
         ProjectEnvironment(os.getcwd()).load_env_file()
 
     @staticmethod
     def _validate_run_flags(overrides: dict) -> None:
-        """Reject mutually-exclusive run-flag combinations before starting anything.
-
-        Only user-supplied flags are present in ``overrides`` (booleans appear only when true),
-        so membership tests double as "did the user pass this flag?".
-        """
+        """Reject mutually exclusive run-flag combinations."""
         client_only = "client_only" in overrides
         server_only = "server_only" in overrides
         if client_only and server_only:
@@ -93,16 +79,14 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
             raise typer.BadParameter(
                 "You cannot specify --server-host or --server-http-port when using --client-only mode."
             )
-        if server_only and "nsflow_port" in overrides:
+        if server_only and "ui_port" in overrides:
             raise typer.BadParameter("You cannot specify --ui-port when using --server-only mode.")
 
     @staticmethod
     @app.command(
         "run",
-        help="Start the local agent server and web UI.",
+        help="Start the local agent server, Python flow API, and Node.js web UI.",
         context_settings={
-            # Tolerate unknown options (e.g. plugin-injected flags) without erroring; they are
-            # collected in ctx.args and handed to the runner. Made Typer-native in a follow-up.
             "allow_extra_args": True,
             "ignore_unknown_options": True,
         },
@@ -117,7 +101,6 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
             None, "--server-http-port", help="Port number for the agent server HTTP endpoint."
         ),
         ui_port: Optional[int] = typer.Option(None, "--ui-port", help="Port number for the local web UI."),
-        nsflow_port: Optional[int] = typer.Option(None, "--nsflow-port", hidden=True),
         log_level: Optional[str] = typer.Option(None, "--log-level", help="Log level for all processes."),
         thinking_file: Optional[str] = typer.Option(None, "--thinking-file", help="Path to the agent thinking file."),
         client_only: bool = typer.Option(
@@ -130,19 +113,11 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
             False, "--reload", help="Reload the web UI on code changes. Off unless this flag or MAS_STUDIO_DEV is set."
         ),
     ) -> None:
-        """Pass Typer-parsed run flags straight to NeuroSanRunner (single CLI framework: Typer).
-
-        Only user-supplied flags become cli_overrides, so unset options keep the runner's
-        env-var-driven defaults. Unknown/plugin flags arrive via ctx.args and are forwarded
-        verbatim for the runner to handle.
-        """
-        # Map each self.args key to the flag the user supplied. Valued flags default to None and
-        # booleans to False when unset; forwarding only truthy/non-None values means unset flags
-        # keep the runner's env-var-driven defaults.
+        """Pass Typer-parsed run flags straight to NeuroSanRunner."""
         run_flags: dict = {
             "server_host": server_host,
             "server_http_port": server_http_port,
-            "nsflow_port": ui_port if ui_port is not None else nsflow_port,
+            "ui_port": ui_port,
             "log_level": log_level,
             "thinking_file": thinking_file,
             "client_only": client_only,
@@ -152,6 +127,8 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
         overrides = {key: value for key, value in run_flags.items() if value not in (None, False)}
 
         NeuroSanStudioCli._validate_run_flags(overrides)
+        if "ui_port" in overrides:
+            overrides["nsflow_port"] = overrides.pop("ui_port")
         NeuroSanRunner(cli_overrides=overrides, extra_args=list(ctx.args)).run()
 
     @staticmethod
@@ -162,80 +139,6 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
         from mas_studio.hosted.launch import HostedLauncher
 
         HostedLauncher().run()
-
-    @staticmethod
-    @app.command("init", help="Scaffold a starter project in the current directory.")
-    def _init_command(
-        providers: Optional[str] = typer.Option(
-            None,
-            "--providers",
-            help="Comma-separated providers to enable (openai,anthropic,google). Skips the interactive prompt.",
-        ),
-    ) -> None:
-        """Scaffold a starter mas-studio project."""
-        from mas_studio.commands.init import InitCommand  # pylint: disable=import-outside-toplevel
-
-        InitCommand(providers_arg=providers).run()
-
-    @staticmethod
-    @app.command("import", help="Import agent networks into existing project.")
-    def _import_command(
-        networks: Optional[List[str]] = typer.Argument(
-            None,
-            help=(
-                "Space-separated group names, network names, or 'all'. "
-                "Paths ending in .hocon or .zip are imported as local files "
-                "(one or more); don't mix files with registry names. "
-                "Omit for interactive mode."
-            ),
-        ),
-        force: bool = typer.Option(
-            False,
-            "--force",
-            help="Overwrite existing files in the target project.",
-        ),
-    ) -> None:
-        """Import agent networks into an existing mas-studio project."""
-        from mas_studio.commands.import_networks import ImportCommand  # pylint: disable=import-outside-toplevel
-
-        ImportCommand(networks_arg=networks, force=force).run()
-
-    @staticmethod
-    @app.command("export", help="Export an agent network from the current project into a shareable file.")
-    def _export_command(
-        network: Optional[str] = typer.Argument(
-            None,
-            help="Network name (e.g. 'music_nerd') or path under registries/ (e.g. 'basic/music_nerd').",
-        ),
-        output: Optional[str] = typer.Option(
-            None,
-            "--output",
-            "-o",
-            help="Output file path. Defaults to '<network>.hocon' (no deps) or '<network>.zip' (deps).",
-        ),
-    ) -> None:
-        """Bundle a network from the current project for sharing with another project."""
-        # pylint: disable-next=import-outside-toplevel
-        from mas_studio.commands.export_networks import ExportCommand
-
-        ExportCommand(network=network, output=output).run()
-
-    @staticmethod
-    @app.command("check-llm-keys", help="Validate LLM API keys and other critical environment variables.")
-    def _check_llm_keys_command(
-        tier: int = typer.Option(
-            3,
-            "--tier",
-            min=1,
-            max=3,
-            help="Validation tier: 1=placeholder check, 2=format check, 3=live API call.",
-        ),
-    ) -> None:
-        """Run the LLM-key validation command and propagate its exit code."""
-        # pylint: disable-next=import-outside-toplevel
-        from mas_studio.commands.check_llm_keys import CheckLlmKeysCommand
-
-        raise typer.Exit(code=CheckLlmKeysCommand(tier=tier).run())
 
     @staticmethod
     @app.command("check-config", help="Validate LLM configurations in a HOCON file.")
@@ -316,180 +219,6 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
         )
 
     @staticmethod
-    def _run_consultant(options: ConsultantOptions) -> int:
-        """
-        Load Consultant only when requested and run it with the parsed CLI options.
-
-        :param options: The typed Consultant option values parsed by Typer.
-        :return: The Consultant worker process exit code.
-        :raises typer.BadParameter: If Consultant rejects an option value or combination.
-        :raises OSError: If the Consultant worker process cannot be started.
-        """
-        # Consultant has a large dependency graph. Load it only for this command so unrelated
-        # `ns` commands and their help paths stay lightweight.
-        # pylint: disable-next=import-outside-toplevel
-        from mas_studio.agent_network_consultant.consultant_option_validator import ConsultantOptionValidator
-
-        # pylint: disable-next=import-outside-toplevel
-        from mas_studio.agent_network_consultant.network_test_environment import NetworkTestEnvironment
-
-        try:
-            ConsultantOptionValidator(options).validate()
-        except ValueError as exc:
-            raise typer.BadParameter(str(exc)) from exc
-
-        environment_scope = NetworkTestEnvironment()
-        child_environment = environment_scope.create()
-        owned_thinking_directory = environment_scope.owned_thinking_directory()
-        serialized_run = json.dumps(
-            {
-                # `_asdict()` is the documented serialization API for a NamedTuple.
-                "options": options._asdict(),
-                "owned_thinking_directory": owned_thinking_directory,
-            }
-        )
-        payload_path: str | None = None
-        try:
-            payload_path = NeuroSanStudioCli._write_consultant_payload(serialized_run)
-            command = [
-                sys.executable,
-                "-m",
-                "mas_studio.agent_network_consultant.network_consultant_orchestrator",
-                payload_path,
-            ]
-            # Inherit the terminal streams so interactive clarification works on every supported platform. Passing an
-            # explicit environment keeps project defaults out of the caller's process environment.
-            completed_process: subprocess.CompletedProcess[bytes] = subprocess.run(
-                command,
-                env=child_environment,
-                check=False,
-            )
-            # Convert a POSIX signal status such as -15 into the conventional shell status 143.
-            if completed_process.returncode < 0:
-                return 128 - completed_process.returncode
-            return completed_process.returncode
-        finally:
-            if payload_path is not None:
-                Path(payload_path).unlink(missing_ok=True)
-            NetworkTestEnvironment.cleanup_owned_thinking_directory(owned_thinking_directory)
-
-    @staticmethod
-    def _write_consultant_payload(serialized_run: str) -> str:
-        """
-        Write one private worker payload without exposing free-form user text in the process list.
-
-        :param serialized_run: The complete serialized Consultant run.
-        :return: The temporary payload path passed to the worker process.
-        :raises OSError: If the private payload cannot be created or written.
-        """
-        descriptor, payload_path = tempfile.mkstemp(prefix="agent_network_consultant_", suffix=".json")
-        try:
-            with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as payload_file:
-                payload_file.write(serialized_run)
-        except OSError:
-            Path(payload_path).unlink(missing_ok=True)
-            raise
-        return payload_path
-
-    @staticmethod
-    @app.command(
-        "consultant",
-        help="Generate tests and repair failing agent-network behavior without changing its intended behavior.",
-        context_settings={"allow_extra_args": True},
-    )
-    # Typer exposes one declared parameter per CLI option; the method immediately packages them into typed data.
-    def _consultant_command(  # pylint: disable=too-many-arguments
-        ctx: typer.Context,
-        *,
-        use_case: str | None = typer.Option(
-            None,
-            "--use-case",
-            help="Use-case description for a new network; cannot be combined with --hocon-file.",
-        ),
-        hocon_file: str | None = typer.Option(
-            None,
-            "--hocon-file",
-            help="Existing network HOCON, relative to registries/, to test and repair; cannot be combined with "
-            "--use-case.",
-        ),
-        direction: str | None = typer.Option(
-            None,
-            "--direction",
-            help="Optional intended behavior or constraints that repairs must preserve.",
-        ),
-        test_level: Literal["minimum", "normal", "max"] = typer.Option(
-            "normal",
-            "--test-level",
-            help="Coverage level for generated tests.",
-        ),
-        test_guidance: str = typer.Option(
-            "",
-            "--test-guidance",
-            help="Free-text guidance about what the test generator should cover.",
-        ),
-        force_generate: bool = typer.Option(
-            False,
-            "--force-generate",
-            help="Generate tests even when fixtures already exist; existing files are never deleted.",
-        ),
-        ungrounded: Literal["stop", "continue"] = typer.Option(
-            "stop",
-            "--ungrounded",
-            help="Stop for unsatisfied data requirements, or remove those criteria and continue.",
-        ),
-        only_fixtures: list[str] | None = typer.Option(
-            None,
-            "--only-fixtures",
-            help="Run only a space-separated list of exact fixture filenames, including .hocon.",
-        ),
-        max_iterations: int = typer.Option(
-            ConsultantOptions.DEFAULT_MAX_ITERATIONS,
-            "--max-iterations",
-            help="Maximum number of repair attempts; zero runs tests without repairs.",
-        ),
-        success_ratio: str = typer.Option(
-            ConsultantOptions.CONFIDENT_SUCCESS_RATIO,
-            "--success-ratio",
-            help="Verification ratio, in N/M form, used for fixes the Consultant considers stable.",
-        ),
-    ) -> None:
-        """Run Agent Network Consultant with Studio's shared Typer command dispatcher.
-
-        :param ctx: The Click context carrying additional space-separated fixture names.
-        :param use_case: The use case used to create a new network.
-        :param hocon_file: The existing registries-relative HOCON file to test and repair.
-        :param direction: The optional intended behavior or constraints that repairs must preserve.
-        :param test_level: The coverage level requested from the test generator.
-        :param test_guidance: Additional test-generation focus.
-        :param force_generate: Whether to generate tests when fixtures already exist.
-        :param ungrounded: How to handle criteria unsupported by available tools.
-        :param only_fixtures: The optional fixture subset to run.
-        :param max_iterations: The maximum number of repair iterations.
-        :param success_ratio: The confidence verification ratio in N/M form.
-        """
-        if ctx.args and not only_fixtures:
-            raise typer.BadParameter("Unexpected argument. Fixture names must follow --only-fixtures.")
-        selected_fixtures = list(only_fixtures or [])
-        selected_fixtures.extend(ctx.args)
-
-        raise typer.Exit(
-            code=NeuroSanStudioCli._run_consultant(
-                ConsultantOptions(
-                    use_case=use_case,
-                    hocon_file=hocon_file,
-                    direction=direction,
-                    test_level=test_level,
-                    test_guidance=test_guidance,
-                    force_generate=force_generate,
-                    ungrounded=ungrounded,
-                    only_fixtures=selected_fixtures or None,
-                    max_iterations=max_iterations,
-                    success_ratio=success_ratio,
-                )
-            )
-        )
-
-    @staticmethod
     @app.command(
         "validate", help="Validate an agent network HOCON file and load its coded tool and middleware classes."
     )
@@ -552,62 +281,8 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
         )
 
     @staticmethod
-    @app.command(
-        "internalize-agents",
-        help="Inline external-agent references in a HOCON file into one self-contained file.",
-    )
-    def _internalize_agents_command(
-        input_path: str = typer.Argument(
-            ...,
-            help="Path to the parent HOCON file containing /-prefixed external-agent references.",
-        ),
-        output_path: str = typer.Option(
-            ...,
-            "--output",
-            "-o",
-            help=(
-                "Path to write the self-contained HOCON output. The output is fully resolved "
-                "(no includes, no /-prefixed external refs) and formatted as HOCON (JSON-like with "
-                "quoted keys/commas; multi-line strings use HOCON triple quotes)."
-            ),
-        ),
-        search_paths: Optional[str] = typer.Option(
-            None,
-            "--search-paths",
-            help=(
-                "Colon-separated directories to look up external HOCON files. Each `/<ref>` "
-                "is joined as `<search_path>/<ref>.hocon`, so refs containing `/` (e.g. "
-                "`/industry/banking_ops`) reach subdirectories naturally without listing "
-                "them here. Defaults to 'registries'."
-            ),
-        ),
-    ) -> None:
-        """Run the internalize-agents command and propagate its exit code."""
-        # pylint: disable-next=import-outside-toplevel
-        from mas_studio.commands.internalize_agents import InternalizeAgentsCommand
-
-        raise typer.Exit(
-            code=InternalizeAgentsCommand(
-                input_path=input_path,
-                output_path=output_path,
-                search_paths=search_paths,
-            ).run()
-        )
-
-    @staticmethod
     def is_clean_exit(exc: SystemExit) -> bool:
-        """
-        Tell whether a SystemExit from the app is a success or only a help screen.
-
-        A command with no_args_is_help that gets no arguments shows its help. Since click 8.2 it
-        then exits with 2 while handling NoArgsIsHelpError, so that error is the exit's __context__.
-        Click uses 2 for usage errors too, so 2 alone is not enough. typer 0.26 and later raise the
-        error from their own private copy of click, so the class is matched by name, as typer's
-        rich_utils does.
-
-        :param exc: The SystemExit raised by the app.
-        :return: True for a success exit or a help screen shown for missing arguments.
-        """
+        """Tell whether a SystemExit from the app is a success or only a help screen."""
         if exc.code in (None, 0):
             return True
         return exc.code == 2 and type(exc.__context__).__name__ == "NoArgsIsHelpError"
@@ -615,8 +290,6 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
 
 def main() -> None:
     """Entry point for the `mas-studio` console script."""
-    # Clean exits return normally so main() can be driven from tests and embedded callers.
-    # Any other exit code, such as 2 for a usage error, reaches the shell.
     try:
         NeuroSanStudioCli.app()
     except SystemExit as exc:

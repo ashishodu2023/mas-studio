@@ -53,8 +53,8 @@ ICON_PATH = Path(__file__).with_name("mas-studio-icon.png")
 # rewrites them when it serves the UI, because this repository does not contain
 # that UI source.
 UI_REWRITES = (
-    ("<title>Neuro AI MAA</title>", "<title>mas-studio</title>"),
-    ("Neuro AI - Multi-Agent Accelerator Client", "mas-studio"),
+    ("<title>Neuro AI MAA</title>", "<title>mas-studio flow</title>"),
+    ("Neuro AI - Multi-Agent Accelerator Client", "mas-studio flow"),
     ('href="/nsflow.svg"', 'href="/mas-studio-icon.png"'),
 )
 

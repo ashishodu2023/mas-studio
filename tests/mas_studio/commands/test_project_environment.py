@@ -90,14 +90,11 @@ class TestRespectsExistingValues:
         assert os.environ["AGENT_TOOL_PATH"] == os.pathsep.join(["/custom/tools", *PACKAGE_TOOL_ROOTS])
 
     def test_does_not_repeat_package_tool_roots(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-        """A tool path that already lists a package root keeps it once, where the user put it."""
+        """A custom tool path stays as the user set it when the starter catalog has no package roots."""
         root = _project(tmp_path)
-        tool_path = os.pathsep.join([PACKAGE_TOOL_ROOTS[1], "/custom/tools", ""])
-        monkeypatch.setenv("AGENT_TOOL_PATH", tool_path)
+        monkeypatch.setenv("AGENT_TOOL_PATH", "/custom/tools")
         ProjectEnvironment(str(root)).apply()
-        assert os.environ["AGENT_TOOL_PATH"] == os.pathsep.join(
-            [PACKAGE_TOOL_ROOTS[1], "/custom/tools", PACKAGE_TOOL_ROOTS[0]]
-        )
+        assert os.environ["AGENT_TOOL_PATH"] == os.pathsep.join(["/custom/tools", *PACKAGE_TOOL_ROOTS])
 
 
 class TestResolveMcpInfoFile:
@@ -146,15 +143,11 @@ class TestResolveToolboxInfoFile:
         assert os.path.isfile(result)
         assert result.endswith(os.path.join("mas_studio", "toolbox", "toolbox_info.hocon"))
 
-    def test_packaged_fallback_defines_ddgs_search(self, tmp_path: Path) -> None:
-        """The fallback must actually carry the tools networks reference by name.
-
-        agent_network_designer's web_search agent uses `toolbox: ddgs_search`, and neuro-san's
-        built-in toolbox does not define it — a scaffolded project resolving to a toolbox
-        without it dies with "Tool 'ddgs_search' is not defined" the moment the designer runs.
-        """
+    def test_packaged_fallback_is_an_empty_local_toolbox(self, tmp_path: Path) -> None:
+        """Starter networks use the packaged toolbox file and do not load public search tools."""
         resolved = ProjectEnvironment(str(tmp_path)).resolve_toolbox_info_file()
-        assert "ddgs_search" in ToolboxInfoRestorer().restore(resolved)
+        restored = ToolboxInfoRestorer().restore(resolved)
+        assert "ddgs_search" not in restored
 
 
 class TestResolveDesignerToolboxInfoFile:
@@ -174,15 +167,10 @@ class TestResolveDesignerToolboxInfoFile:
         assert ProjectEnvironment(str(tmp_path)).resolve_designer_toolbox_info_file() == str(designer)
 
     def test_packaged_fallback_when_no_env_and_no_file(self, tmp_path: Path) -> None:
-        """Otherwise fall back to the packaged palette, which must be non-empty.
-
-        get_toolbox.py defaults to a path relative to the current directory, which only
-        resolves for an in-repo run; a scaffolded project would otherwise log "Failed to load
-        toolbox info" and offer the designer an empty tool list.
-        """
+        """Otherwise fall back to the packaged palette file used by hosted defaults."""
         result = ProjectEnvironment(str(tmp_path)).resolve_designer_toolbox_info_file()
         assert os.path.isfile(result)
-        assert ToolboxInfoRestorer().restore(result)
+        ToolboxInfoRestorer().restore(result)
 
 
 class TestToolboxApply:

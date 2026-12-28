@@ -150,7 +150,7 @@ This project follows these coding standards:
 
 ### Directory Structure
 
-- `apps/`: Application code and server implementations
+- `frontend/`: Node.js mas-studio flow UI
 - `coded_tools/`: Custom Python tools for agents
 - `registries/`: HOCON configuration files for agent networks
 - `tests/`: Test files (mirror the structure of the code being tested)

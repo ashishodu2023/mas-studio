@@ -15,29 +15,6 @@
 # END COPYRIGHT
 # Modified for mas-studio.
 {
-    # Refer to this document for the runtime specifications for the agent manifest.hocon file 
-    # that is used as configuration for the runtime servers
-    # https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/manifest_hocon_reference.md
-
-    #
-    # Basic examples
-    #
-    "basic/advanced_calculator.hocon": false,
-    "basic/book_recommender_multiple_llm_configs.hocon": false,
-    "basic/coding_assistant.hocon": false,
-    "basic/coffee_finder_advanced.hocon": false,
-    "basic/coffee_finder.hocon": false,
     "basic/hello_world.hocon": true,
-    "basic/internal_communication_skill.hocon": false,
-    "basic/job_guessing_skill.hocon": false,
     "basic/music_nerd.hocon": true,
-    "basic/music_nerd_llm_fallbacks.hocon": false,
-    "basic/music_nerd_local.hocon": false,
-    "basic/music_nerd_pro.hocon": false,
-    "basic/music_nerd_pro_local.hocon": false,
-    "basic/music_nerd_pro_sly.hocon": false,
-    "basic/music_nerd_pro_sly_local.hocon": false,
-    "basic/pii_middleware.hocon": false,
-    "basic/smart_home.hocon": false,
-    "basic/wolfram_mcp.hocon": false,
 }

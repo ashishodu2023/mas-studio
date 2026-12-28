@@ -15,8 +15,5 @@
 # END COPYRIGHT
 # Modified for mas-studio.
 {
-    # registries/manifest.hocon serves this network as a public entry.
-    # A protected tombstone does not disable a public entry, so hosted
-    # mas-studio also applies this public tombstone.
-    "tools/internet_info_gatherer.hocon": false
+    # Hosted mas-studio serves only the starter networks.
 }

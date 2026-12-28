@@ -39,7 +39,6 @@ exclude = ["apps*", "build_scripts*", "config*", "deploy*", "docs*", "servers*",
 "mas_studio.templates" = ["*.hocon"]
 "mas_studio.mcp" = ["*.hocon"]
 "mas_studio.toolbox" = ["*.hocon"]
-"mas_studio.agent_network_designer.middleware.persistence" = ["*.hocon"]
 # Include registries, coded_tools, middleware, and skills directories
 "registries" = ["**/*.hocon"]
 "coded_tools" = ["**/*.py"]

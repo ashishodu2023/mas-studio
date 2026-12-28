@@ -73,7 +73,7 @@ def test_ui_rewrite_changes_the_served_title() -> None:
     """The gateway rewrites the prebuilt UI title when it serves HTML."""
     page = b'<html><title>Neuro AI MAA</title><link href="/nsflow.svg"></html>'
     rewritten = rewrite_ui_body(page, "text/html").decode("utf-8")
-    assert "<title>mas-studio</title>" in rewritten
+    assert "<title>mas-studio flow</title>" in rewritten
     assert "Neuro AI MAA" not in rewritten
     assert "/mas-studio-icon.png" in rewritten
 
@@ -118,15 +118,9 @@ def test_hosted_environment_uses_multiuser_hardening(monkeypatch: pytest.MonkeyP
     os.environ.update(original)
 
 
-def test_experimental_flask_secret_is_not_hardcoded() -> None:
-    """Experimental Flask apps no longer ship the placeholder secret."""
-    for relative in (
-        "apps/cruse/interface_flask.py",
-        "apps/conscious_assistant/interface_flask.py",
-    ):
-        text = (REPO_ROOT / relative).read_text(encoding="utf-8")
-        assert 'SECRET_KEY"] = "secret!"' not in text
-        assert "MAS_STUDIO_FLASK_SECRET" in text
+def test_experimental_apps_are_not_shipped() -> None:
+    """The Node frontend and Python backend do not launch the old experimental apps."""
+    assert not (REPO_ROOT / "apps").exists()
 
 
 def test_docker_hardening_and_hosted_entrypoint() -> None:
@@ -206,7 +200,7 @@ async def test_gateway_rejects_anonymous_ui_and_api_and_allows_login() -> None: 
             page = await client.get("/", headers=headers)
             assert page.status == 200
             body = await page.text()
-            assert "<title>mas-studio</title>" in body
+            assert "<title>mas-studio flow</title>" in body
 
             connectivity = await client.get(
                 "/api/v1/basic/hello_world/connectivity",

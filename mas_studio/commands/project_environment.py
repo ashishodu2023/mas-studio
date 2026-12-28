@@ -36,13 +36,9 @@ _BUNDLED_TOOLBOX_DIR = Path(_toolbox_pkg.__file__).parent
 _BUNDLED_TOOLBOX_INFO_FILE = _BUNDLED_TOOLBOX_DIR / "toolbox_info.hocon"
 _BUNDLED_DESIGNER_TOOLBOX_INFO_FILE = _BUNDLED_TOOLBOX_DIR / "agent_network_designer_toolbox_info.hocon"
 
-# Tool roots inside the mas_studio package, as module paths. The toolbox's shared coded tools and the
-# Agent Network Designer's tools are named relative to these ("web_fetch.WebFetch", "add_agent.AddAgent"), so
-# they resolve with AGENT_TOOL_PATH_ONLY on. They follow the project's own coded_tools in AGENT_TOOL_PATH.
-PACKAGE_TOOL_ROOTS: tuple[str, ...] = (
-    "mas_studio.coded_tools",
-    "mas_studio.agent_network_designer.tools",
-)
+# Starter networks do not load packaged coded tools. Keep the tuple so AGENT_TOOL_PATH
+# resolution stays stable for existing callers and tests.
+PACKAGE_TOOL_ROOTS: tuple[str, ...] = ()
 
 
 class ProjectEnvironment:

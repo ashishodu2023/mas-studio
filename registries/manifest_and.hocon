@@ -13,13 +13,8 @@
 # limitations under the License.
 #
 # END COPYRIGHT
+# Modified for mas-studio.
 {
-    # This manifest file lists external agents that are available for the network designed by agent network designer.
-
-    # Industry use cases
-    include "registries/industry/manifest.hocon",
-
-    # Generated agent networks
-    include "registries/generated/manifest.hocon"
-
+    "basic/hello_world.hocon": true,
+    "basic/music_nerd.hocon": true,
 }

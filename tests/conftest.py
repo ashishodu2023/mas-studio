@@ -17,13 +17,9 @@
 # fixtures that apply automatically to every test under this directory —
 # pytest discovers and loads it by name, so it cannot be renamed to something
 # more descriptive without the autouse fixture below silently ceasing to run.
-# The inventory of the process-wide globals this fixture resets lives in
-# mas_studio/agent_network_designer/common/globals.py.
 import os
 
 import pytest
-
-from mas_studio.agent_network_designer.common.globals import ProcessGlobals
 
 
 @pytest.fixture(autouse=True)
@@ -40,16 +36,3 @@ def restore_os_environ():
     yield  # <- test body runs here
     os.environ.clear()  # teardown: after, even if the test failed
     os.environ.update(saved)
-
-
-@pytest.fixture(autouse=True)
-def reset_process_globals():
-    """
-    Clear the process-wide caches before and after each test.
-
-    Clearing before the test as well guards against state populated outside
-    any test, e.g. during collection or session setup.
-    """
-    ProcessGlobals.clear_all_for_testing()
-    yield
-    ProcessGlobals.clear_all_for_testing()
