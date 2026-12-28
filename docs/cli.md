@@ -17,6 +17,7 @@ The `mas-studio` console script dispatches the local studio commands.
 | `internalize-agents` | Inline external-agent references into one self-contained HOCON file. |
 
 `mas-studio run` binds to localhost, sets `AGENT_TOOL_PATH_ONLY=true` when that variable is unset,
-and refuses to start when no usable LLM key is configured. A busy port stops the launch. The
+and refuses to start when no usable LLM credential is configured. Bedrock may use `AWS_PROFILE`,
+`AWS_BEARER_TOKEN_BEDROCK`, or the default AWS credential chain. A busy port stops the launch. The
 command does not kill the process that owns the port. Web UI reload stays off unless you pass
 `--reload` or set `MAS_STUDIO_DEV=true`.

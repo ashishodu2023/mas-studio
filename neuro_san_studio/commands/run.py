@@ -193,14 +193,73 @@ class NeuroSanRunner:
         extra_ok = any(
             os.getenv(name) and not validator.is_placeholder(os.getenv(name, "")) for name in extra_keys
         )
-        if usable or vertex or extra_ok:
+        if usable or vertex or extra_ok or self._bedrock_credentials_configured(validator):
             return
-        print("No usable LLM API key is configured.")
+        print("No usable LLM credential is configured.")
         print("Set one of OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_API_KEY, AZURE_OPENAI_API_KEY,")
         print("MISTRAL_API_KEY, or OPENROUTER_API_KEY in the environment or in .env.")
+        print("Bedrock can also use AWS_ACCESS_KEY_ID, AWS_PROFILE, AWS_BEARER_TOKEN_BEDROCK,")
+        print("or the default AWS credential chain.")
         print("Placeholder values from .env.example are rejected.")
         print("Then run: mas-studio check-llm-keys --tier 1")
         sys.exit(1)
+
+    def _bedrock_credentials_configured(self, validator: Any) -> bool:
+        """Return True when Bedrock can authenticate without a tier-1 API key.
+
+        docs/user_guide.md documents AWS_PROFILE, AWS_BEARER_TOKEN_BEDROCK, and the
+        default AWS credential chain. Those methods are invisible to LLM_API_KEYS.
+        """
+        for name in ("AWS_PROFILE", "AWS_BEARER_TOKEN_BEDROCK"):
+            value = os.getenv(name, "").strip()
+            if value and not validator.is_placeholder(value):
+                return True
+        return self._default_aws_chain_configured()
+
+    def _default_aws_chain_configured(self) -> bool:
+        """Return True when the default AWS credential chain can supply credentials."""
+        credential_paths = []
+        shared = os.getenv("AWS_SHARED_CREDENTIALS_FILE", "").strip()
+        config = os.getenv("AWS_CONFIG_FILE", "").strip()
+        credential_paths.append(Path(shared) if shared else Path.home() / ".aws" / "credentials")
+        credential_paths.append(Path(config) if config else Path.home() / ".aws" / "config")
+        if any(path.is_file() and path.stat().st_size > 0 for path in credential_paths):
+            return True
+        for name in (
+            "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI",
+            "AWS_CONTAINER_CREDENTIALS_FULL_URI",
+        ):
+            if os.getenv(name, "").strip():
+                return True
+        token_file = os.getenv("AWS_WEB_IDENTITY_TOKEN_FILE", "").strip()
+        if token_file and Path(token_file).is_file():
+            return True
+        return self._botocore_chain_has_credentials()
+
+    @staticmethod
+    def _botocore_chain_has_credentials() -> bool:
+        """Ask botocore for default-chain credentials, including instance metadata."""
+        # pylint: disable=import-outside-toplevel
+        try:
+            from botocore.session import Session
+        except ImportError:
+            return False
+        previous_timeout = os.environ.get("AWS_METADATA_SERVICE_TIMEOUT")
+        previous_attempts = os.environ.get("AWS_METADATA_SERVICE_NUM_ATTEMPTS")
+        if previous_timeout is None:
+            os.environ["AWS_METADATA_SERVICE_TIMEOUT"] = "1"
+        if previous_attempts is None:
+            os.environ["AWS_METADATA_SERVICE_NUM_ATTEMPTS"] = "1"
+        try:
+            return Session().get_credentials() is not None
+        except Exception:  # pylint: disable=broad-exception-caught
+            # A metadata or profile lookup failure means this host has no default-chain credential.
+            return False
+        finally:
+            if previous_timeout is None:
+                os.environ.pop("AWS_METADATA_SERVICE_TIMEOUT", None)
+            if previous_attempts is None:
+                os.environ.pop("AWS_METADATA_SERVICE_NUM_ATTEMPTS", None)
 
     def set_environment_variables(self):
         """Set required environment variables, optionally using neuro-san defaults."""
