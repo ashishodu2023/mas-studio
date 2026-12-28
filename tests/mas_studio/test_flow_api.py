@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from aiohttp import web
 from aiohttp.test_utils import TestClient
 from aiohttp.test_utils import TestServer
 
@@ -64,3 +65,31 @@ async def test_public_model_url_is_rejected(monkeypatch: pytest.MonkeyPatch) -> 
         assert payload["chat_available"] is False
     finally:
         await client.close()
+
+
+@pytest.mark.asyncio
+async def test_flow_api_forwards_the_signed_in_user_id(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The flow API forwards the gateway user id to the agent server."""
+    seen: list[str] = []
+
+    async def agent(request: web.Request) -> web.Response:
+        seen.append(request.headers.get("user_id", ""))
+        return web.json_response({"ok": True})
+
+    agent_app = web.Application()
+    agent_app.router.add_route("*", "/{path:.*}", agent)
+    agent_server = TestServer(agent_app)
+    await agent_server.start_server()
+    monkeypatch.setenv("MAS_STUDIO_AGENT_ORIGIN", str(agent_server.make_url("/")).rstrip("/"))
+    client = TestClient(TestServer(create_app()))
+    await client.start_server()
+    try:
+        response = await client.get(
+            "/api/v1/basic/hello_world/connectivity",
+            headers={"user_id": "alice"},
+        )
+        assert response.status == 200
+        assert seen == ["alice"]
+    finally:
+        await client.close()
+        await agent_server.close()

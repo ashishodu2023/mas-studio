@@ -100,7 +100,7 @@ async def chat(request: web.Request) -> web.Response:
     timeout = aiohttp.ClientTimeout(total=120)
     try:
         async with aiohttp.ClientSession(timeout=timeout) as session:
-            async with session.post(target, json=payload) as upstream:
+            async with session.post(target, json=payload, headers=_forward(request)) as upstream:
                 text = await upstream.text()
                 if upstream.status >= 400:
                     return web.json_response(
@@ -132,10 +132,14 @@ async def proxy_agent(request: web.Request) -> web.StreamResponse:
 
 
 def _forward(request: web.Request) -> dict[str, str]:
+    """Forward the content type and the signed-in user id to the agent server."""
     headers = {}
     content_type = request.headers.get("Content-Type")
     if content_type:
         headers["Content-Type"] = content_type
+    user_id = request.headers.get("user_id")
+    if user_id:
+        headers["user_id"] = user_id
     return headers
 
 

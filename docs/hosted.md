@@ -8,7 +8,9 @@ agent server listen on loopback.
 
 Set these before starting:
 
-- `MAS_STUDIO_SESSION_SECRET`: at least 32 characters. Signs the session cookie.
+- `MAS_STUDIO_SESSION_SECRET`: a generated secret of at least 32 characters. Signs the session cookie.
+  Generate one with `python -c "import secrets; print(secrets.token_hex(32))"`.
+  The documented placeholder is rejected at startup.
 - `MAS_STUDIO_USERS`: comma-separated `username:password` entries, or
   `MAS_STUDIO_USERS_FILE` with one `username:password` per line.
 - A local model server. The default URL is `http://127.0.0.1:11434/v1`.
@@ -22,7 +24,7 @@ model endpoints.
 ## Start
 
 ```bash
-export MAS_STUDIO_SESSION_SECRET="replace-with-a-long-random-secret"
+export MAS_STUDIO_SESSION_SECRET="$(python -c "import secrets; print(secrets.token_hex(32))")"
 export MAS_STUDIO_USERS="alice:replace-this-password,bob:replace-this-password"
 export MAS_STUDIO_LOCAL_MODEL_URL="http://127.0.0.1:11434/v1"
 export MAS_STUDIO_LOCAL_MODEL="local-model"
@@ -34,11 +36,19 @@ the UI and to `/api/` are rejected. After sign-in, the gateway proxies the UI an
 the agent API. Direct agent API calls use the `/agent/` prefix, for example
 `/agent/api/v1/basic/hello_world/connectivity`.
 
-The hosted launch applies the local and multi-user manifests, then applies
-`registries/manifest_hosted_public.hocon` and `registries/manifest_hosted.hocon`,
-and sets `AGENT_TOOL_PATH_ONLY=true`. It serves `basic/hello_world` and
-`basic/music_nerd`. It does not load public MCP servers. Model calls go only
-to the local model URL.
+The hosted launch turns on designer reservations, applies the local and
+multi-user manifests, then applies `registries/manifest_hosted_public.hocon`
+and `registries/manifest_hosted.hocon`, and sets `AGENT_TOOL_PATH_ONLY=true`.
+It serves `basic/hello_world` and `basic/music_nerd`. It does not serve the
+internet information network, and it does not load public MCP servers.
+Model calls go only to the local model URL.
+The hosted launch also leaves out filesystem coded tools and refuses shell
+and file middleware, including when it starts outside the Docker image and
+from a wheel install. When TLS ends at a local reverse proxy, the gateway
+uses `X-Forwarded-Proto` and `X-Forwarded-Host` to accept the public HTTPS
+sign-in.
+It forwards the signed-in `user_id` through the Node frontend and the flow
+API so a per-user memory network can keep records separate.
 
 ## Container
 

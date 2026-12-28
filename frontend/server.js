@@ -39,6 +39,9 @@ async function proxy(req, res) {
   if (req.headers["content-type"]) {
     headers["content-type"] = req.headers["content-type"];
   }
+  if (req.headers["user_id"]) {
+    headers.user_id = req.headers["user_id"];
+  }
   const chunks = [];
   for await (const chunk of req) {
     chunks.push(chunk);

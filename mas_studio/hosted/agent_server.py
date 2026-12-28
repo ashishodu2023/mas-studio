@@ -18,10 +18,16 @@
 """Start the agent server on loopback for the hosted mas-studio app."""
 
 import os
+import sys
 from pathlib import Path
 
 from mas_studio.hosted.bind_local import install_loopback_binds
-from mas_studio.runner.neuro_san_server_wrapper import NeuroSanServerWrapper
+from mas_studio.hosted.tool_guard import install_hosted_tool_guards
+
+
+def configured_http_port() -> str:
+    """Return the hosted agent HTTP port."""
+    return os.environ.get("NEURO_SAN_SERVER_HTTP_PORT", "8080").strip() or "8080"
 
 
 def main() -> None:
@@ -30,6 +36,13 @@ def main() -> None:
     if runtime:
         os.chdir(Path(runtime))
     install_loopback_binds()
+    install_hosted_tool_guards()
+    http_port = configured_http_port()
+    os.environ["AGENT_HTTP_PORT"] = http_port
+    # ServerMainLoop reads --http_port from argv. The local launcher passes the same flag.
+    sys.argv = [sys.argv[0], "--http_port", http_port]
+    from mas_studio.runner.neuro_san_server_wrapper import NeuroSanServerWrapper
+
     NeuroSanServerWrapper().run()
 
 
