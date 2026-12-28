@@ -1,0 +1,29 @@
+# Pinned versions for a reproducible mas-studio install.
+# Use with: pip install -r requirements.txt -c constraints.txt
+# Modified for mas-studio. Direct runtime dependencies from requirements.txt.
+leaf-common==1.5.3
+neuro-san==0.7.32
+nsflow==0.7.6
+pyhocon==0.3.63
+pypdf==7.4.2
+python-dotenv==1.2.5
+aiofiles==25.1.0
+aiohttp==3.14.5
+idna==3.22
+yarl==1.25.1
+beautifulsoup4==4.15.0
+langchain-mcp-adapters==0.1.14
+langchain-text-splitters==1.2.0
+numpy==2.6.0
+langchain-openai==1.8.11
+langchain-anthropic==1.9.3
+langchain-google-genai==4.6.1
+anthropic==0.125.0
+rich==15.0.0
+pyvis==0.3.2
+ddgs==9.16.1
+typer==0.30.3
+timedinput==2.0.0
+questionary==2.1.1
+botocore==1.44.23
+aiobotocore==3.11.0
