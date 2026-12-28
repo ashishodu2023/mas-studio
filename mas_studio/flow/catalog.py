@@ -7,8 +7,9 @@ from pathlib import Path
 from typing import Any
 
 STARTERS = (
-    ("basic/hello_world", "registries/basic/hello_world.hocon", "hello_world"),
-    ("basic/music_nerd", "registries/basic/music_nerd.hocon", "music_nerd"),
+    ("basic/notes", "registries/basic/notes.hocon", "notes"),
+    ("basic/calculator", "registries/basic/calculator.hocon", "calculator"),
+    ("basic/documents", "registries/basic/documents.hocon", "documents"),
 )
 
 _DESCRIPTION = re.compile(r'"description"\s*:\s*"((?:\\.|[^"\\])*)"', re.DOTALL)

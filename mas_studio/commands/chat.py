@@ -131,7 +131,7 @@ class ChatCommand:  # pylint: disable=too-few-public-methods
         """Return a clear error when the network name cannot be a served agent, else None."""
         name = agent[:-6] if agent.endswith(".hocon") else agent
         if not name or name.startswith("/") or ".." in name or "\\" in name:
-            return f"Invalid network name '{agent}'. Use a manifest name such as basic/music_nerd."
+            return f"Invalid network name '{agent}'. Use a manifest name such as basic/notes."
         if re.fullmatch(r"[A-Za-z0-9_./-]+", name) is None:
             return f"Invalid network name '{agent}'. Use letters, digits, slash, underscore, dot, or hyphen."
         return None

@@ -53,8 +53,22 @@ mas-studio host
 
 The default catalog is:
 
-- `basic/hello_world`
-- `basic/music_nerd`
+- `basic/notes`
+- `basic/calculator`
+- `basic/documents`
+
+These agents call local tools only. Notes stay in `data/notes`. Documents stay in
+`data/documents`. The calculator and unit converter run on this machine.
+
+## Local MCP server
+
+The same local tools are available over MCP on localhost:
+
+```bash
+mas-studio mcp
+```
+
+The server listens at `http://127.0.0.1:8765/mcp`. See [docs/local_mcp.md](docs/local_mcp.md).
 
 ## Checks that do not need a live model
 
@@ -67,20 +81,12 @@ npm --prefix frontend test
 ## Screenshots
 
 These screens are from a local `mas-studio run` of the restyled Node.js frontend
-talking to the Python backend. The landing page and the starter networks opened
-without sending a chat message.
+talking to the Python backend. The landing page opened without sending a chat message.
 
-![mas-studio flow landing page](docs/images/mas-studio-flow-node-landing.png)
+![mas-studio flow landing page](docs/images/mas-studio-flow-local-landing.png)
 
-mas-studio flow landing page after the local studio starts.
-
-![hello_world starter network](docs/images/mas-studio-flow-node-hello-world.png)
-
-The basic/hello_world starter network open in mas-studio flow.
-
-![music_nerd starter network](docs/images/mas-studio-flow-node-music-nerd.png)
-
-The basic/music_nerd starter network open in mas-studio flow.
+mas-studio flow landing page after the local studio starts. It lists the notes,
+calculator, and documents agents.
 
 ![hosted login page](docs/images/mas-studio-flow-login.png)
 

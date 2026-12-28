@@ -126,8 +126,8 @@ def test_hosted_environment_uses_multiuser_hardening(monkeypatch: pytest.MonkeyP
         str(REPO_ROOT / "registries" / "manifest_hosted.hocon"),
     ]
     served = ServedNetworkLister(hosted_manifests, base_dir=str(REPO_ROOT)).list_names()
-    assert "/basic/hello_world" in served
-    assert "/basic/music_nerd" in served
+    assert {"/basic/notes", "/basic/calculator", "/basic/documents"} <= set(served)
+    assert "/basic/hello_world" not in served
     assert "/tools/internet_info_gatherer" not in served
     assert os.environ["AGENT_TOOL_PATH_ONLY"] == "true"
     assert os.environ["AGENT_NETWORK_DESIGNER_USE_RESERVATIONS"] == "true"
@@ -211,9 +211,9 @@ async def test_gateway_rejects_anonymous_ui_and_api_and_allows_login() -> None: 
             anonymous_ui = await client.get("/", allow_redirects=False)
             assert anonymous_ui.status == 302
             assert anonymous_ui.headers.get("Location") == "/login"
-            anonymous_api = await client.get("/api/v1/basic/hello_world/connectivity")
+            anonymous_api = await client.get("/api/v1/basic/notes/connectivity")
             assert anonymous_api.status == 401
-            anonymous_agent = await client.get("/agent/api/v1/basic/hello_world/connectivity")
+            anonymous_agent = await client.get("/agent/api/v1/basic/notes/connectivity")
             assert anonymous_agent.status == 401
 
             gateway_origin = str(client.make_url("/")).rstrip("/")
@@ -259,7 +259,7 @@ async def test_gateway_rejects_anonymous_ui_and_api_and_allows_login() -> None: 
                 await removed_client.close()
 
             connectivity = await client.get(
-                "/api/v1/basic/hello_world/connectivity",
+                "/api/v1/basic/notes/connectivity",
                 headers={**headers, "User_Id": "mallory"},
             )
             assert connectivity.status == 200

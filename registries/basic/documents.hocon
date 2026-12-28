@@ -1,0 +1,79 @@
+# New file for mas-studio local starter agents.
+{
+    "max_steps": 16,
+    "max_execution_seconds": 60,
+
+    include "config/llm_config.hocon",
+
+    "metadata": {
+        "description": "List, search, and summarize documents that stay in the project-local data/documents folder.",
+        "tags": ["basic", "local"],
+        "sample_queries": [
+            "List the local documents.",
+            "Search the local documents for calculator.",
+            "Summarize welcome.txt."
+        ]
+    },
+
+    "tools": [
+        {
+            "name": "documents_assistant",
+            "function": {
+                "description": "I can list, search, and summarize files stored only in the local data/documents folder."
+            },
+            "instructions": """
+You are the local document helper.
+Use list_documents, search_documents, and summarize_document for every document request.
+Never read files outside the local data/documents folder.
+Never call a web search, a public API, or a cloud service.
+If a tool returns an error, report that error and stop.
+""",
+            "tools": ["list_documents", "search_documents", "summarize_document"]
+        },
+        {
+            "name": "list_documents",
+            "function": {
+                "description": "List document files in the local data/documents folder."
+            },
+            "class": "list_documents.ListDocuments"
+        },
+        {
+            "name": "search_documents",
+            "function": {
+                "description": "Search local documents for a query string.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {
+                            "type": "string",
+                            "description": "Text to find in local documents"
+                        }
+                    },
+                    "required": ["query"]
+                }
+            },
+            "class": "search_documents.SearchDocuments"
+        },
+        {
+            "name": "summarize_document",
+            "function": {
+                "description": "Summarize one local document with its opening sentences.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "name": {
+                            "type": "string",
+                            "description": "Document file name, such as welcome.txt"
+                        },
+                        "max_sentences": {
+                            "type": "integer",
+                            "description": "How many opening sentences to keep"
+                        }
+                    },
+                    "required": ["name"]
+                }
+            },
+            "class": "summarize_document.SummarizeDocument"
+        }
+    ]
+}

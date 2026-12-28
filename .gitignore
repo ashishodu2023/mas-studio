@@ -205,5 +205,9 @@ registries/generated/
 # Persistent memory tool default root (per-user, per-agent memory files)
 memory/
 
+# Local notes written by the notes agent stay on this machine.
+data/notes/*
+!data/notes/.gitkeep
+
 # test local only
 registries/manifest.hocon.test

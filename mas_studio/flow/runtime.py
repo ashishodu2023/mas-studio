@@ -18,12 +18,9 @@ def apply_local_model_environment() -> None:
     os.environ.setdefault("MAS_STUDIO_LOCAL_MODEL_URL", model_url)
     os.environ.setdefault("MAS_STUDIO_FLOW_HOST", "127.0.0.1")
     os.environ.setdefault("MAS_STUDIO_FLOW_PORT", "8090")
-    os.environ["MAS_STUDIO_AGENT_ORIGIN"] = (
-        f"http://127.0.0.1:{os.environ.get('NEURO_SAN_SERVER_HTTP_PORT', '8080')}"
-    )
-    os.environ["MAS_STUDIO_BACKEND_URL"] = (
-        f"http://127.0.0.1:{os.environ.get('MAS_STUDIO_FLOW_PORT', '8090')}"
-    )
+    os.environ.setdefault("MAS_STUDIO_DATA_DIR", "data")
+    os.environ["MAS_STUDIO_AGENT_ORIGIN"] = f"http://127.0.0.1:{os.environ.get('NEURO_SAN_SERVER_HTTP_PORT', '8080')}"
+    os.environ["MAS_STUDIO_BACKEND_URL"] = f"http://127.0.0.1:{os.environ.get('MAS_STUDIO_FLOW_PORT', '8090')}"
     os.environ["AWS_EC2_METADATA_DISABLED"] = "true"
     os.environ["LANGFUSE_ENABLED"] = "false"
     os.environ["PHOENIX_ENABLED"] = "false"

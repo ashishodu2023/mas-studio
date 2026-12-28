@@ -1,1 +1,1 @@
-"""Project coded tools. Starter networks do not load extra tools."""
+"""Project coded tools for the local starter networks."""

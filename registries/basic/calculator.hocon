@@ -1,0 +1,74 @@
+# New file for mas-studio local starter agents.
+{
+    "max_steps": 16,
+    "max_execution_seconds": 60,
+
+    include "config/llm_config.hocon",
+
+    "metadata": {
+        "description": "Calculate arithmetic and convert units with local tools. No public API is used.",
+        "tags": ["basic", "local"],
+        "sample_queries": [
+            "What is (12 + 8) * 3?",
+            "Convert 5 kilometers to miles."
+        ]
+    },
+
+    "tools": [
+        {
+            "name": "calculator_assistant",
+            "function": {
+                "description": "I can evaluate arithmetic and convert common units with local tools."
+            },
+            "instructions": """
+You are the local calculator assistant.
+Use calculate for arithmetic and convert_units for unit conversion.
+Never call a web search, a public API, or a cloud service.
+If a tool returns an error, report that error and stop.
+""",
+            "tools": ["calculate", "convert_units"]
+        },
+        {
+            "name": "calculate",
+            "function": {
+                "description": "Evaluate an arithmetic expression with local operators only.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "expression": {
+                            "type": "string",
+                            "description": "Arithmetic expression such as (12 + 8) * 3"
+                        }
+                    },
+                    "required": ["expression"]
+                }
+            },
+            "class": "calculate.Calculate"
+        },
+        {
+            "name": "convert_units",
+            "function": {
+                "description": "Convert a value between common local units.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "value": {
+                            "type": "number",
+                            "description": "Numeric value to convert"
+                        },
+                        "from_unit": {
+                            "type": "string",
+                            "description": "Source unit such as km, lb, gal, or c"
+                        },
+                        "to_unit": {
+                            "type": "string",
+                            "description": "Target unit such as mi, kg, l, or f"
+                        }
+                    },
+                    "required": ["value", "from_unit", "to_unit"]
+                }
+            },
+            "class": "convert_units.ConvertUnits"
+        }
+    ]
+}
