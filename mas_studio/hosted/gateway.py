@@ -74,22 +74,109 @@ def login_page(error: str = "") -> str:
     <title>mas-studio</title>
     <link rel="icon" href="/mas-studio-icon.png">
     <style>
-      body {{ font-family: sans-serif; background: #f6f3fb; color: #2b2140; margin: 0; }}
-      main {{ max-width: 22rem; margin: 12vh auto; background: white; padding: 2rem;
-             border-radius: 12px; box-shadow: 0 8px 24px rgba(80, 40, 140, 0.12); }}
-      img {{ display: block; margin: 0 auto 1rem; }}
-      h1 {{ text-align: center; font-size: 1.4rem; margin: 0 0 1.25rem; }}
-      label {{ display: block; margin: 0.75rem 0 0.25rem; }}
-      input {{ width: 100%; box-sizing: border-box; padding: 0.5rem; }}
-      button {{ margin-top: 1.25rem; width: 100%; padding: 0.6rem; background: #6d3cc7;
-               color: white; border: 0; border-radius: 6px; }}
-      .error {{ color: #9b1c1c; }}
+      :root {{
+        --ink: #24163f;
+        --muted: #5c5274;
+        --line: #d8c9f0;
+        --paper: #f4eefc;
+        --card: #ffffff;
+        --header: #2c1458;
+        --header-ink: #f7f1ff;
+        --accent: #6b34c9;
+        --accent-dark: #4d2199;
+      }}
+      * {{ box-sizing: border-box; }}
+      body {{
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+        background:
+          radial-gradient(circle at top right, rgba(107, 52, 201, 0.12), transparent 28rem),
+          var(--paper);
+        color: var(--ink);
+        line-height: 1.5;
+      }}
+      .top {{
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.95rem 1.5rem;
+        background: var(--header);
+        color: var(--header-ink);
+        box-shadow: 0 8px 20px rgba(28, 10, 56, 0.28);
+      }}
+      .top img {{
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 3px;
+      }}
+      .brand-copy {{ display: flex; flex-direction: column; line-height: 1.15; }}
+      .brand-product {{
+        font-size: 0.78rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #d8c6f7;
+      }}
+      .brand-ui {{ font-size: 1.15rem; font-weight: 700; }}
+      main {{
+        max-width: 24rem;
+        margin: 8vh auto 2rem;
+        background: var(--card);
+        padding: 1.6rem 1.5rem 1.7rem;
+        border: 1px solid var(--line);
+        border-top: 4px solid var(--accent);
+        border-radius: 16px;
+        box-shadow: 0 12px 28px rgba(44, 20, 88, 0.1);
+      }}
+      h1 {{ text-align: center; font-size: 1.45rem; margin: 0 0 0.35rem; }}
+      .lead {{ text-align: center; color: var(--muted); margin: 0 0 1.1rem; }}
+      label {{ display: block; margin: 0.8rem 0 0.3rem; font-weight: 600; }}
+      input {{
+        width: 100%;
+        padding: 0.7rem 0.8rem;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        font: inherit;
+        color: var(--ink);
+      }}
+      input:focus {{ outline: 2px solid #c3a6f0; border-color: var(--accent); }}
+      button {{
+        margin-top: 1.25rem;
+        width: 100%;
+        padding: 0.75rem;
+        background: var(--accent);
+        color: white;
+        border: 0;
+        border-radius: 10px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }}
+      button:hover {{ background: var(--accent-dark); }}
+      .error {{
+        color: #9b1c1c;
+        background: #fdecec;
+        border: 1px solid #f0c2c2;
+        border-radius: 10px;
+        padding: 0.65rem 0.75rem;
+      }}
+      @media (max-width: 760px) {{
+        main {{ margin: 1.2rem 0.9rem 2rem; }}
+        .top {{ padding: 0.85rem 0.9rem; }}
+      }}
     </style>
   </head>
   <body>
+    <header class="top">
+      <img src="/mas-studio-icon.png" alt="mas-studio" width="40" height="40">
+      <span class="brand-copy">
+        <span class="brand-product">mas-studio</span>
+        <span class="brand-ui">mas-studio flow</span>
+      </span>
+    </header>
     <main>
-      <img src="/mas-studio-icon.png" alt="mas-studio" width="72" height="72">
-      <h1>mas-studio</h1>
+      <h1>Sign in</h1>
+      <p class="lead">Open mas-studio flow after you sign in.</p>
       {error_html}
       <form method="post" action="/login">
         <label for="username">Username</label>
