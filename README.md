@@ -28,9 +28,11 @@ pip install -e . -c constraints.txt
 cp .env.example .env
 ```
 
-Put at least one provider key in `.env`, for example `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or
-`GOOGLE_API_KEY`. Placeholder values are rejected. See [docs/api_key.md](docs/api_key.md) for the
-other providers the runtime already supports.
+Put at least one provider credential in `.env`, for example `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`,
+or `GOOGLE_API_KEY`. Bedrock can use `AWS_ACCESS_KEY_ID`, `AWS_PROFILE`,
+`AWS_BEARER_TOKEN_BEDROCK`, or the default AWS credential chain. Placeholder values are rejected.
+See [docs/api_key.md](docs/api_key.md) and [docs/user_guide.md](docs/user_guide.md) for the other
+providers the runtime already supports.
 
 ## Run the local studio
 
@@ -41,7 +43,7 @@ mas-studio check-llm-keys --tier 1
 mas-studio run
 ```
 
-`mas-studio run` binds to localhost and stops with a clear error when no usable LLM key is set.
+`mas-studio run` binds to localhost and stops with a clear error when no usable LLM credential is set.
 The web UI is at [http://localhost:4173/](http://localhost:4173/).
 The agent HTTP API is on port 8080. Stop both processes with Ctrl+C.
 A busy port stops the launch. The command does not kill the process that owns the port.

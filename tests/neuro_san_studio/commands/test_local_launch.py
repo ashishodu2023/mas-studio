@@ -32,21 +32,39 @@ def test_chat_rejects_invalid_network_name(capsys: pytest.CaptureFixture[str]) -
     assert ChatCommand("bad name").run() == 1
 
 
+_LLM_CREDENTIAL_VARS = (
+    "OPENAI_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "GOOGLE_API_KEY",
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+    "AWS_PROFILE",
+    "AWS_BEARER_TOKEN_BEDROCK",
+    "AWS_SHARED_CREDENTIALS_FILE",
+    "AWS_CONFIG_FILE",
+    "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI",
+    "AWS_CONTAINER_CREDENTIALS_FULL_URI",
+    "AWS_WEB_IDENTITY_TOKEN_FILE",
+    "AZURE_OPENAI_API_KEY",
+    "AZURE_OPENAI_ENDPOINT",
+    "MISTRAL_API_KEY",
+    "OPENROUTER_API_KEY",
+    "GOOGLE_GENAI_USE_VERTEXAI",
+)
+
+
+def _isolate_llm_credentials(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Hide host provider keys and the host AWS credential chain from the launch check."""
+    for name in _LLM_CREDENTIAL_VARS:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("AWS_EC2_METADATA_DISABLED", "true")
+    monkeypatch.setattr(NeuroSanRunner, "_botocore_chain_has_credentials", staticmethod(lambda: False))
+
+
 def test_missing_key_stops_the_local_run(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """mas-studio run exits when every LLM credential is missing or still a placeholder."""
-    for name in (
-        "OPENAI_API_KEY",
-        "ANTHROPIC_API_KEY",
-        "GOOGLE_API_KEY",
-        "AWS_ACCESS_KEY_ID",
-        "AWS_SECRET_ACCESS_KEY",
-        "AZURE_OPENAI_API_KEY",
-        "AZURE_OPENAI_ENDPOINT",
-        "MISTRAL_API_KEY",
-        "OPENROUTER_API_KEY",
-        "GOOGLE_GENAI_USE_VERTEXAI",
-    ):
-        monkeypatch.delenv(name, raising=False)
+    _isolate_llm_credentials(monkeypatch, tmp_path)
     monkeypatch.setenv("OPENAI_API_KEY", "YOUR_OPENAI_API_KEY")
     runner = NeuroSanRunner.__new__(NeuroSanRunner)
     runner.root_dir = tmp_path
@@ -54,6 +72,29 @@ def test_missing_key_stops_the_local_run(monkeypatch: pytest.MonkeyPatch, tmp_pa
     with pytest.raises(SystemExit) as exited:
         runner._require_llm_credentials()  # pylint: disable=protected-access
     assert exited.value.code == 1
+
+
+@pytest.mark.parametrize(
+    "method",
+    ("profile", "bearer", "default_chain"),
+)
+def test_bedrock_credential_methods_allow_local_run(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, method: str
+) -> None:
+    """Bedrock users can start when auth comes from a profile, bearer token, or default chain."""
+    _isolate_llm_credentials(monkeypatch, tmp_path)
+    if method == "profile":
+        monkeypatch.setenv("AWS_PROFILE", "bedrock-dev")
+    elif method == "bearer":
+        monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "bedrock-bearer-token-value")
+    else:
+        credentials = tmp_path / ".aws" / "credentials"
+        credentials.parent.mkdir(parents=True)
+        credentials.write_text("[default]\naws_access_key_id = AKIAEXAMPLE\n", encoding="utf-8")
+    runner = NeuroSanRunner.__new__(NeuroSanRunner)
+    runner.root_dir = tmp_path
+    runner.args = {"client_only": False}
+    runner._require_llm_credentials()  # pylint: disable=protected-access
 
 
 def test_generated_manifest_is_created_when_absent(tmp_path: Path) -> None:
