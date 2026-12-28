@@ -21,8 +21,9 @@ from __future__ import annotations
 
 import asyncio
 import html
+import time
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urlparse
 
 from aiohttp import ClientSession
 from aiohttp import WSMsgType
@@ -48,6 +49,8 @@ HOP_BY_HOP = {
 }
 PUBLIC_PATHS = {"/login", "/logout", "/healthz", "/mas-studio-icon.png"}
 ICON_PATH = Path(__file__).with_name("mas-studio-icon.png")
+LOGIN_FAILURE_LIMIT = 5
+LOGIN_FAILURE_WINDOW_SECONDS = 60
 
 # Product strings that ship inside the prebuilt UI package. The hosted gateway
 # rewrites them when it serves the UI, because this repository does not contain
@@ -139,6 +142,7 @@ def create_app(
     app["ui_origin"] = ui_origin.rstrip("/")
     app["agent_origin"] = agent_origin.rstrip("/")
     app["cookie_secure"] = cookie_secure
+    app["login_failures"] = {}
     app.router.add_get("/healthz", healthz)
     app.router.add_get("/mas-studio-icon.png", icon)
     app.router.add_get("/login", login_get)
@@ -167,11 +171,20 @@ async def login_get(request: web.Request) -> web.Response:
 
 async def login_post(request: web.Request) -> web.Response:
     """Check the submitted credentials and set a session cookie."""
+    if not _same_origin_login(request):
+        return web.Response(text=login_page("Sign-in failed."), content_type="text/html", status=403)
+    client = request.remote or "unknown"
+    if _login_blocked(request.app["login_failures"], client):
+        return web.Response(text=login_page("Sign-in failed."), content_type="text/html", status=429)
     form = await request.post()
     username = str(form.get("username", "")).strip()
     password = str(form.get("password", ""))
-    if not authenticate(request.app["users"], username, password):
+    # PBKDF2 is deliberately expensive. Keep it off the gateway event loop.
+    matched = await asyncio.to_thread(authenticate, request.app["users"], username, password)
+    if not matched:
+        _record_login_failure(request.app["login_failures"], client)
         return web.Response(text=login_page("Sign-in failed."), content_type="text/html", status=401)
+    request.app["login_failures"].pop(client, None)
     response = web.HTTPFound("/")
     response.set_cookie(
         COOKIE_NAME,
@@ -203,7 +216,7 @@ async def proxy(request: web.Request) -> web.StreamResponse:
         return await _proxy_websocket(request, user)
 
     origin, upstream_path = _upstream_target(request)
-    target = urljoin(origin + "/", upstream_path.lstrip("/"))
+    target = _upstream_url(origin, upstream_path)
     headers = _forward_headers(request.headers, user)
     timeout = request.app.get("client_timeout")
     session_kwargs = {}
@@ -239,7 +252,7 @@ async def _proxy_websocket(request: web.Request, user: str) -> web.WebSocketResp
     """Proxy a browser websocket to the UI backend after login."""
     origin, upstream_path = _upstream_target(request)
     origin = origin.replace("http://", "ws://").replace("https://", "wss://")
-    target = urljoin(origin + "/", upstream_path.lstrip("/"))
+    target = _upstream_url(origin, upstream_path)
     client_ws = web.WebSocketResponse()
     await client_ws.prepare(request)
     headers = _forward_headers(request.headers, user)
@@ -276,8 +289,11 @@ async def _proxy_websocket(request: web.Request, user: str) -> web.WebSocketResp
 
 
 def _current_user(request: web.Request) -> str | None:
-    """Return the signed-in username, if the session cookie is valid."""
-    return read_session(request.app["secret"], request.cookies.get(COOKIE_NAME))
+    """Return the signed-in username when the cookie is valid and the user is still configured."""
+    username = read_session(request.app["secret"], request.cookies.get(COOKIE_NAME))
+    if username is None or username not in request.app["users"]:
+        return None
+    return username
 
 
 def _upstream_target(request: web.Request) -> tuple[str, str]:
@@ -306,13 +322,56 @@ def _copy_upstream_headers(headers: object, response: web.StreamResponse) -> Non
             response.headers[key] = value
 
 
+def _upstream_url(origin: str, path_qs: str) -> str:
+    """Join a loopback origin with a request path that cannot name another host."""
+    path = path_qs.split("?", 1)[0]
+    if not path.startswith("/") or path.startswith("//") or "://" in path or "\\" in path:
+        raise web.HTTPBadRequest(text="The hosted gateway only proxies local paths.")
+    target = origin.rstrip("/") + path_qs
+    expected = urlparse(origin)
+    actual = urlparse(target)
+    if actual.scheme != expected.scheme or actual.netloc != expected.netloc:
+        raise web.HTTPBadRequest(text="The hosted gateway only proxies local paths.")
+    return target
+
+
+def _same_origin_login(request: web.Request) -> bool:
+    """Return True when the login post comes from this gateway's own origin."""
+    origin = request.headers.get("Origin", "").strip()
+    candidate = origin or request.headers.get("Referer", "").strip()
+    if not candidate:
+        return False
+    parsed = urlparse(candidate)
+    return parsed.scheme == request.scheme and parsed.netloc == request.host
+
+
+def _login_blocked(failures: dict[str, list[float]], client: str, now: float | None = None) -> bool:
+    """Return True when this client has too many recent failed logins."""
+    current = time.time() if now is None else now
+    recent = [stamp for stamp in failures.get(client, []) if current - stamp < LOGIN_FAILURE_WINDOW_SECONDS]
+    failures[client] = recent
+    return len(recent) >= LOGIN_FAILURE_LIMIT
+
+
+def _record_login_failure(failures: dict[str, list[float]], client: str, now: float | None = None) -> None:
+    """Record one failed login for rate limiting."""
+    current = time.time() if now is None else now
+    failures.setdefault(client, []).append(current)
+
+
 def _forward_headers(headers: object, user: str) -> dict[str, str]:
     """Copy request headers for the upstream call and attach the signed-in user."""
     forwarded: dict[str, str] = {}
     items = headers.items()  # type: ignore[attr-defined]
     for key, value in items:
         lowered = key.lower()
-        if lowered in HOP_BY_HOP or lowered == "cookie" or lowered == "accept-encoding":
+        if (
+            lowered in HOP_BY_HOP
+            or lowered == "cookie"
+            or lowered == "accept-encoding"
+            or lowered == "user_id"
+            or lowered == "x-mas-studio-user"
+        ):
             continue
         forwarded[key] = value
     forwarded["Accept-Encoding"] = "identity"

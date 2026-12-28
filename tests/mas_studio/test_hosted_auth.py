@@ -49,6 +49,8 @@ def test_missing_session_secret_fails_closed() -> None:
         require_session_secret({})
     with pytest.raises(HostedAuthError):
         require_session_secret({"MAS_STUDIO_SESSION_SECRET": "short"})
+    with pytest.raises(HostedAuthError):
+        require_session_secret({"MAS_STUDIO_SESSION_SECRET": "replace-with-a-long-random-secret"})
 
 
 def test_users_are_required_and_hashed() -> None:
@@ -59,6 +61,8 @@ def test_users_are_required_and_hashed() -> None:
     assert not authenticate(users, "nobody", "password-one")
     with pytest.raises(HostedAuthError):
         load_users({})
+    with pytest.raises(HostedAuthError):
+        load_users({"MAS_STUDIO_USERS": "alice:password-one,alice:password-two"})
 
 
 def test_session_cookie_round_trip() -> None:
@@ -67,6 +71,8 @@ def test_session_cookie_round_trip() -> None:
     assert read_session(SECRET, cookie, now=1_001) == "alice"
     assert read_session(SECRET, cookie, now=1_000 + 12 * 60 * 60 + 1) is None
     assert read_session(SECRET, cookie + "x", now=1_001) is None
+    dotted = issue_session(SECRET, "alice.ops", now=1_000)
+    assert read_session(SECRET, dotted, now=1_001) == "alice.ops"
 
 
 def test_ui_rewrite_changes_the_served_title() -> None:
@@ -109,7 +115,14 @@ def test_hosted_environment_uses_multiuser_hardening(monkeypatch: pytest.MonkeyP
     assert os.environ["AGENT_NETWORK_DESIGNER_USE_RESERVATIONS"] == "true"
     assert os.environ["AGENT_NETWORK_DESIGNER_TOOLBOX_INFO_FILE"].endswith("empty_toolbox.hocon")
     assert os.environ["MCP_SERVERS_INFO_FILE"].endswith("empty_mcp.hocon")
+    assert os.environ["AGENT_FORWARDED_REQUEST_METADATA"] == "request_id user_id"
     runtime = Path(os.environ["MAS_STUDIO_HOSTED_RUNTIME"])
+    assert not (runtime / "coded_tools" / "file_management").exists()
+    assert not (runtime / "package_coded_tools" / "file_management").exists()
+    assert not (runtime / "package_coded_tools" / "anthropic_code_execution.py").exists()
+    assert str(runtime / "coded_tools") in os.environ["AGENT_TOOL_PATH"]
+    assert "mas_studio.coded_tools" not in os.environ["AGENT_TOOL_PATH"]
+    assert os.environ["PYTHONPATH"].split(os.pathsep)[0] == str(runtime)
     llm_config = (runtime / "config" / "llm_config.hocon").read_text(encoding="utf-8")
     assert "127.0.0.1:11434" in llm_config
     assert "gpt-5.2" not in llm_config
@@ -153,7 +166,10 @@ def test_hosted_rejects_public_cloud_credentials() -> None:
 async def test_gateway_rejects_anonymous_ui_and_api_and_allows_login() -> None:  # pylint: disable=too-many-locals
     """Unauthenticated UI and API calls fail. A signed-in request reaches the upstream."""
 
+    seen_user_ids: list[str] = []
+
     async def upstream(request: web.Request) -> web.Response:
+        seen_user_ids.append(request.headers.get("user_id", ""))
         if request.path.endswith("/connectivity"):
             return web.json_response({"connectivity_info": [{"ok": True}]})
         if request.path == "/":
@@ -175,22 +191,35 @@ async def test_gateway_rejects_anonymous_ui_and_api_and_allows_login() -> None: 
         await client.start_server()
         try:
             anonymous_ui = await client.get("/", allow_redirects=False)
-            assert anonymous_ui.status in {302, 401}
+            assert anonymous_ui.status == 302
+            assert anonymous_ui.headers.get("Location") == "/login"
             anonymous_api = await client.get("/api/v1/basic/hello_world/connectivity")
             assert anonymous_api.status == 401
             anonymous_agent = await client.get("/agent/api/v1/basic/hello_world/connectivity")
             assert anonymous_agent.status == 401
 
+            gateway_origin = str(client.make_url("/")).rstrip("/")
             failed = await client.post(
                 "/login",
                 data={"username": "alice", "password": "wrong-password"},
+                headers={"Origin": gateway_origin},
             )
             assert failed.status == 401
             assert "mas-studio" in await failed.text()
 
+            cross_site = await client.post(
+                "/login",
+                data={"username": "alice", "password": "password-one"},
+                headers={"Origin": "https://evil.example"},
+                allow_redirects=False,
+            )
+            assert cross_site.status == 403
+            assert COOKIE_NAME not in cross_site.cookies
+
             login = await client.post(
                 "/login",
                 data={"username": "alice", "password": "password-one"},
+                headers={"Origin": gateway_origin},
                 allow_redirects=False,
             )
             assert login.status == 302
@@ -202,14 +231,199 @@ async def test_gateway_rejects_anonymous_ui_and_api_and_allows_login() -> None: 
             body = await page.text()
             assert "<title>mas-studio flow</title>" in body
 
+            removed = create_app(users={}, secret=SECRET, ui_origin=origin, agent_origin=origin)
+            removed_client = TestClient(TestServer(removed))
+            await removed_client.start_server()
+            try:
+                stale = await removed_client.get("/", headers=headers, allow_redirects=False)
+                assert stale.status == 302
+            finally:
+                await removed_client.close()
+
             connectivity = await client.get(
                 "/api/v1/basic/hello_world/connectivity",
-                headers=headers,
+                headers={**headers, "User_Id": "mallory"},
             )
             assert connectivity.status == 200
             payload = await connectivity.json()
-            assert payload["connectivity_info"][0]["ok"] is True
+            connectivity_info = payload.get("connectivity_info")
+            assert connectivity_info is not None
+            assert connectivity_info[0].get("ok") is True
+            assert seen_user_ids[-1] == "alice"
+
+            foreign = await client.get(
+                "/http://example.invalid/latest/meta-data/",
+                headers=headers,
+            )
+            assert foreign.status == 400
+
+            missing_origin = await client.post(
+                "/login",
+                data={"username": "alice", "password": "password-one"},
+                allow_redirects=False,
+            )
+            assert missing_origin.status == 403
+            assert COOKIE_NAME not in missing_origin.cookies
         finally:
             await client.close()
     finally:
         await upstream_server.close()
+
+
+@pytest.mark.asyncio
+async def test_repeated_failed_logins_are_limited() -> None:
+    """Repeated failed logins from one client are refused before another password check."""
+    users = load_users({"MAS_STUDIO_USERS": "alice:password-one"})
+    gateway = create_app(
+        users=users,
+        secret=SECRET,
+        ui_origin="http://127.0.0.1:9",
+        agent_origin="http://127.0.0.1:9",
+    )
+    client = TestClient(TestServer(gateway))
+    await client.start_server()
+    try:
+        gateway_origin = str(client.make_url("/")).rstrip("/")
+        for _ in range(5):
+            failed = await client.post(
+                "/login",
+                data={"username": "alice", "password": "wrong-password"},
+                headers={"Origin": gateway_origin},
+            )
+            assert failed.status == 401
+        blocked = await client.post(
+            "/login",
+            data={"username": "alice", "password": "password-one"},
+            headers={"Origin": gateway_origin},
+            allow_redirects=False,
+        )
+        assert blocked.status == 429
+        assert COOKIE_NAME not in blocked.cookies
+    finally:
+        await client.close()
+
+
+def test_hosted_agent_server_uses_the_configured_http_port(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The hosted agent server passes the configured HTTP port to the runtime."""
+    import sys
+
+    from mas_studio.hosted import agent_server
+    from mas_studio.runner import neuro_san_server_wrapper
+
+    seen: dict[str, object] = {}
+
+    class FakeWrapper:
+        """Record the port the hosted server process would start with."""
+
+        def run(self) -> None:
+            """Capture argv and the agent HTTP port."""
+            seen["argv"] = list(sys.argv)
+            seen["port"] = os.environ.get("AGENT_HTTP_PORT")
+
+    monkeypatch.setenv("NEURO_SAN_SERVER_HTTP_PORT", "18080")
+    monkeypatch.delenv("MAS_STUDIO_HOSTED_RUNTIME", raising=False)
+    monkeypatch.setattr(agent_server, "install_loopback_binds", lambda: None)
+    monkeypatch.setattr(agent_server, "install_hosted_tool_guards", lambda: None)
+    monkeypatch.setattr(neuro_san_server_wrapper, "NeuroSanServerWrapper", FakeWrapper)
+    original_argv = list(sys.argv)
+    try:
+        agent_server.main()
+    finally:
+        sys.argv = original_argv
+    assert seen["port"] == "18080"
+    assert seen["argv"] == [original_argv[0], "--http_port", "18080"]
+
+
+def test_hosted_tool_guard_disables_shell_middleware() -> None:
+    """Hosted startup refuses the shell middleware outside the Docker image."""
+    from langchain.agents.middleware import ShellToolMiddleware
+
+    from mas_studio.hosted.tool_guard import install_hosted_tool_guards
+
+    already_imported = ShellToolMiddleware
+    install_hosted_tool_guards()
+    from langchain.agents.middleware import ShellToolMiddleware as guarded
+
+    with pytest.raises(RuntimeError, match="disabled"):
+        guarded()
+    with pytest.raises(RuntimeError, match="disabled"):
+        already_imported()
+
+
+def test_hosted_tool_guard_loads_before_langchain_middleware() -> None:
+    """A fresh hosted process can install the shell stub before LangChain imports it."""
+    import subprocess
+    import sys
+
+    script = (
+        "from mas_studio.hosted.tool_guard import install_hosted_tool_guards\n"
+        "install_hosted_tool_guards()\n"
+        "from langchain.agents.middleware import ShellToolMiddleware\n"
+        "try:\n"
+        "    ShellToolMiddleware()\n"
+        "except RuntimeError as exc:\n"
+        "    assert 'disabled' in str(exc)\n"
+        "else:\n"
+        "    raise SystemExit('shell middleware was not disabled')\n"
+    )
+    completed = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=REPO_ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
+
+
+def test_generated_session_secret_is_accepted() -> None:
+    """A generated session secret is accepted at startup."""
+    secret = "0123456789abcdef0123456789abcdef"
+    assert require_session_secret({"MAS_STUDIO_SESSION_SECRET": secret}) == secret.encode("utf-8")
+
+
+@pytest.mark.asyncio
+async def test_login_checks_the_password_off_the_event_loop(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Password checks run in a worker thread instead of on the gateway event loop."""
+    import asyncio
+
+    from mas_studio.hosted import gateway as gateway_module
+
+    scheduled: list[object] = []
+    real_to_thread = asyncio.to_thread
+
+    async def spy(func: object, /, *args: object, **kwargs: object) -> object:
+        scheduled.append(func)
+        return await real_to_thread(func, *args, **kwargs)
+
+    monkeypatch.setattr(gateway_module.asyncio, "to_thread", spy)
+    users = load_users({"MAS_STUDIO_USERS": "alice:password-one"})
+    gateway = create_app(
+        users=users,
+        secret=SECRET,
+        ui_origin="http://127.0.0.1:9",
+        agent_origin="http://127.0.0.1:9",
+    )
+    client = TestClient(TestServer(gateway))
+    await client.start_server()
+    try:
+        gateway_origin = str(client.make_url("/")).rstrip("/")
+        failed = await client.post(
+            "/login",
+            data={"username": "alice", "password": "wrong-password"},
+            headers={"Origin": gateway_origin},
+        )
+        assert failed.status == 401
+        assert authenticate in scheduled
+    finally:
+        await client.close()
+
+
+def test_hosted_launch_keeps_the_node_frontend() -> None:
+    """Hosted launch starts the Node frontend and the flow API."""
+    launch = (REPO_ROOT / "mas_studio" / "hosted" / "launch.py").read_text(encoding="utf-8")
+    assert "frontend" in launch and "server.js" in launch
+    assert "mas_studio.flow" in launch
+    assert "nsflow.backend" not in launch
+    assert "ui_server" not in launch
+    assert not (REPO_ROOT / "mas_studio" / "hosted" / "ui_server.py").exists()

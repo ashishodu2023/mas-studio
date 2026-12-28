@@ -30,10 +30,9 @@ from mas_studio.hosted.isolation import isolate_hosted_environment
 def apply_hosted_environment(root_dir: Path) -> None:
     """Apply the multi-user server settings used by the hosted deploy.
 
-    Reservations, the multi-user manifest overlay, the multi-user designer
-    toolbox, and AGENT_TOOL_PATH_ONLY match the container hardening. Explicit
-    environment values already set by the operator are left in place, except
-    the hosted launch always keeps the agent server and the UI on loopback.
+    Reservations, the multi-user manifests, the empty hosted toolbox, and
+    AGENT_TOOL_PATH_ONLY keep the hosted process on the multi-user path.
+    The hosted launch always keeps the agent server and the UI on loopback.
     """
     project = ProjectEnvironment(str(root_dir))
     project.set_pythonpath()
@@ -50,8 +49,8 @@ def apply_hosted_environment(root_dir: Path) -> None:
             str(registries / "manifest_hosted.hocon"),
         ]
     )
-    os.environ.setdefault("AGENT_TOOL_PATH", project.resolve_tool_path())
     os.environ["AGENT_TOOL_PATH_ONLY"] = "true"
+    os.environ["AGENT_FORWARDED_REQUEST_METADATA"] = "request_id user_id"
     os.environ["AGENT_TOOLBOX_INFO_FILE"] = str(HOSTED_DIR / "empty_toolbox.hocon")
     # Hosted designer tools and MCP lists stay empty so the process does not
     # fetch a public URL or call a public MCP service.
@@ -86,3 +85,4 @@ def apply_hosted_environment(root_dir: Path) -> None:
         generated.write_text("{\n}\n", encoding="utf-8")
 
     isolate_hosted_environment(root_dir)
+    # Isolation points AGENT_TOOL_PATH at the hosted runtime after this returns.

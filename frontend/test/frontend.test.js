@@ -43,6 +43,11 @@ before(async () => {
       }));
       return;
     }
+    if (req.url === "/api/flow/user") {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ user_id: req.headers.user_id || "" }));
+      return;
+    }
     if (req.url === "/api/flow/networks") {
       res.writeHead(200, { "content-type": "application/json" });
       res.end(JSON.stringify({
@@ -92,4 +97,10 @@ test("the Node frontend serves the landing page and proxies the Python backend",
   const networks = await fetch(`http://127.0.0.1:${uiPort}/api/flow/networks`);
   const catalog = await networks.json();
   assert.deepEqual(catalog.networks.map((item) => item.id), ["basic/hello_world", "basic/music_nerd"]);
+
+  const forwarded = await fetch(`http://127.0.0.1:${uiPort}/api/flow/user`, {
+    headers: { user_id: "alice" },
+  });
+  const identity = await forwarded.json();
+  assert.equal(identity.user_id, "alice");
 });

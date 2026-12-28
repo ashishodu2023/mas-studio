@@ -32,6 +32,8 @@ PBKDF2_ITERATIONS = 200_000
 USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 MIN_PASSWORD_LENGTH = 8
 MIN_SECRET_LENGTH = 32
+PLACEHOLDER_SECRET = "replace-with-a-long-random-secret"
+PLACEHOLDER_MARKERS = ("replace", "changeme", "placeholder", "example-secret")
 
 
 class HostedAuthError(ValueError):
@@ -39,7 +41,7 @@ class HostedAuthError(ValueError):
 
 
 def require_session_secret(environ: dict[str, str] | None = None) -> bytes:
-    """Return the session secret, or raise when it is missing or too short."""
+    """Return the session secret, or raise when it is missing, short, or a placeholder."""
     source = os.environ if environ is None else environ
     secret = source.get("MAS_STUDIO_SESSION_SECRET", "").strip()
     if len(secret) < MIN_SECRET_LENGTH:
@@ -47,6 +49,9 @@ def require_session_secret(environ: dict[str, str] | None = None) -> bytes:
             "MAS_STUDIO_SESSION_SECRET must be set to at least "
             f"{MIN_SECRET_LENGTH} characters before the hosted app starts."
         )
+    lowered = secret.lower()
+    if secret == PLACEHOLDER_SECRET or any(marker in lowered for marker in PLACEHOLDER_MARKERS):
+        raise HostedAuthError("MAS_STUDIO_SESSION_SECRET must be a generated secret, not the documented placeholder.")
     return secret.encode("utf-8")
 
 
@@ -81,6 +86,8 @@ def load_users(environ: dict[str, str] | None = None) -> dict[str, str]:
             raise HostedAuthError(f"Hosted username is not allowed: {username}")
         if len(password) < MIN_PASSWORD_LENGTH:
             raise HostedAuthError(f"Hosted password for {username} must be at least {MIN_PASSWORD_LENGTH} characters.")
+        if username in users:
+            raise HostedAuthError(f"Hosted username is listed more than once: {username}")
         users[username] = hash_password(password)
     if not users:
         raise HostedAuthError("Set MAS_STUDIO_USERS or MAS_STUDIO_USERS_FILE with at least one username:password.")
@@ -130,7 +137,8 @@ def read_session(secret: bytes, cookie_value: str | None, now: int | None = None
     """Return the username from a valid session cookie, or None."""
     username = None
     if cookie_value:
-        parts = cookie_value.split(".")
+        # Usernames may contain dots, so the expiry and signature are the last two fields.
+        parts = cookie_value.rsplit(".", 2)
         if len(parts) == 3 and USERNAME_PATTERN.fullmatch(parts[0]):
             try:
                 expires = int(parts[1])

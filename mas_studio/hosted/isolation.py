@@ -27,6 +27,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 HOSTED_DIR = Path(__file__).resolve().parent
+EXCLUDED_TOOL_NAMES = frozenset({"file_management", "anthropic_code_execution.py", "copyist.py", "__pycache__"})
 DEFAULT_LOCAL_MODEL_URL = "http://127.0.0.1:11434/v1"
 DEFAULT_LOCAL_MODEL = "local-model"
 LOCAL_MODEL_KEY = "local-model"
@@ -137,6 +138,22 @@ def isolate_hosted_environment(root_dir: Path) -> Path:
     os.environ["AGENT_FETCHABLE_TOOL_SCHEMES"] = ""
     runtime = prepare_hosted_runtime(root_dir, model_url)
     os.environ["MAS_STUDIO_HOSTED_RUNTIME"] = str(runtime)
+    _prepend_pythonpath(runtime)
+    # Directory tool roots must sit under PYTHONPATH. The runtime copies omit
+    # the file tools that the Docker image leaves out of the build.
+    roots: list[str] = []
+    for name in ("coded_tools", "package_coded_tools"):
+        tool_root = runtime / name
+        if tool_root.is_dir():
+            roots.append(str(tool_root))
+    designer_tools = root_dir / "mas_studio" / "agent_network_designer" / "tools"
+    if designer_tools.is_dir() and any(designer_tools.glob("*.py")):
+        roots.append("mas_studio.agent_network_designer.tools")
+    if not roots:
+        fallback = runtime / "coded_tools"
+        fallback.mkdir(exist_ok=True)
+        roots.append(str(fallback))
+    os.environ["AGENT_TOOL_PATH"] = os.pathsep.join(roots)
     return runtime
 
 
@@ -144,10 +161,16 @@ def prepare_hosted_runtime(root_dir: Path, model_url: str) -> Path:
     """Build a runtime tree whose llm_config points at the local model."""
     runtime = Path(os.environ.get("MAS_STUDIO_HOSTED_RUNTIME") or tempfile.mkdtemp(prefix="mas-studio-hosted-"))
     runtime.mkdir(parents=True, exist_ok=True)
-    for name in ("registries", "coded_tools", "middleware", "skills", "mas_studio", "deploy"):
+    for name in ("registries", "middleware", "skills", "mas_studio", "deploy"):
         source = root_dir / name
         if source.exists():
             _replace_link(runtime / name, source)
+    coded_tools = root_dir / "coded_tools"
+    if coded_tools.is_dir():
+        _link_tools_without_file_access(runtime / "coded_tools", coded_tools)
+    package_tools = root_dir / "mas_studio" / "coded_tools"
+    if package_tools.is_dir():
+        _link_tools_without_file_access(runtime / "package_coded_tools", package_tools)
     config_dir = runtime / "config"
     if config_dir.exists() and not config_dir.is_symlink():
         shutil.rmtree(config_dir)
@@ -200,6 +223,37 @@ def _endpoint_is_local(value: str) -> bool:
     """Return True when an endpoint URL stays on a local or private host."""
     parsed = urlparse(value if "://" in value else f"https://{value}")
     return bool(parsed.hostname) and _is_local_host(parsed.hostname)
+
+
+def _link_tools_without_file_access(link_dir: Path, source: Path) -> None:
+    """Expose coded tools in the hosted runtime without filesystem tools."""
+    if link_dir.is_symlink() or link_dir.is_file():
+        link_dir.unlink()
+    elif link_dir.is_dir():
+        shutil.rmtree(link_dir)
+    link_dir.mkdir()
+    for item in source.iterdir():
+        if item.name in EXCLUDED_TOOL_NAMES:
+            continue
+        if item.is_dir() and _contains_excluded_tool(item):
+            _link_tools_without_file_access(link_dir / item.name, item)
+            continue
+        _replace_link(link_dir / item.name, item)
+
+
+def _contains_excluded_tool(directory: Path) -> bool:
+    """Return True when a tool directory contains a hosted exclusion."""
+    for item in directory.rglob("*"):
+        if item.name in EXCLUDED_TOOL_NAMES:
+            return True
+    return False
+
+
+def _prepend_pythonpath(runtime: Path) -> None:
+    """Put the hosted runtime first on PYTHONPATH so its tool roots resolve."""
+    runtime_text = str(runtime)
+    existing = [part for part in os.environ.get("PYTHONPATH", "").split(os.pathsep) if part and part != runtime_text]
+    os.environ["PYTHONPATH"] = os.pathsep.join([runtime_text, *existing])
 
 
 def _replace_link(link: Path, target: Path) -> None:
