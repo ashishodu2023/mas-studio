@@ -1,6 +1,6 @@
 # OpenFGA Authorization Plugin
 
-This plugin integrates a Neuro SAN server with an [OpenFGA](https://openfga.dev/) server for
+This plugin integrates a mas-studio server with an [OpenFGA](https://openfga.dev/) server for
 controlling authorization access for agents.
 
 ## Clarifications
@@ -8,13 +8,13 @@ controlling authorization access for agents.
 ### Authentication != Authorization
 
 Note that _authorization_ - the ability to determine permission to access a resource (in
-Neuro SAN's case an agent network) - is not to be confused with _authentication_ -
+mas-studio's case an agent network) - is not to be confused with _authentication_ -
 the ability to determine a user's identity.
 
 Authentication/user identity verification, while an important part of any trusted system,
-is _not_ a responsibility within the core capabilities of a Neuro SAN server.
+is _not_ a responsibility within the core capabilities of a mas-studio server.
 
-Most often a Neuro SAN server is a single component in a larger cluster deployment where
+Most often a mas-studio server is a single component in a larger cluster deployment where
 authentication is handled upon any request entering the cluster.
 Consider a chat with your friendly neighborhood dev-ops professional if what you are
 really interested in is authentication.
@@ -23,7 +23,7 @@ really interested in is authentication.
 
 - **Role-Based Access Control** - Control per-user authorization for per-agent access.
 - **Open Source Standards** - OpenFGA is a freely available authorization server.
-- **Container Based** - OpenFGA is a container image completely separate from the Neuro SAN server.
+- **Container Based** - OpenFGA is a container image completely separate from the mas-studio server.
 - **Database-Persisted** - The most common OpenFGA implementations are persisted with a Postgres database.
 
 ## Prerequisites
@@ -35,7 +35,7 @@ You need to have docker already installed and running on your system.
 This example supports the installation steps for running an OpenFGA authorization server
 in a Docker container.
 
-1. Install the Python requirements for the Neuro SAN OpenFGA Authorization plugin in your virtual environment.
+1. Install the Python requirements for the mas-studio OpenFGA Authorization plugin in your virtual environment.
 
 ```bash
 pip install -r neuro_san_studio/plugins/openfga/requirements.txt
@@ -81,10 +81,10 @@ neuro_san_openfga
 
 
 3. In another shell, but using the same virtual environment, set some environment variables that
-enable the use of the OpenFGA server for authorization within your Neuro SAN server:
+enable the use of the OpenFGA server for authorization within your mas-studio server:
 
 ```bash
-# What class neuro-san server should use for authorization
+# What class the agent server should use for authorization
 export AGENT_AUTHORIZER=neuro_san.service.authorization.openfga.open_fga_authorizer.OpenFgaAuthorizer
 
 # The request metadata field to use as the user id for authorization
@@ -118,7 +118,7 @@ export FGA_STORE_NAME=default
 4. In a shell with the same virtual env and environment variables set,
    run the authorize.py utility to get initial permissions into the OpenFGA database for your user.
    Without any arguments, it will read in the manifest and authorize the current user for each network.
-   This command is given from the neuro-san-studio repo top-level directory.
+   This command is given from the mas-studio repo top-level directory.
 
 ```bash
 python neuro_san_studio/plugins/openfga/authorize.py
@@ -132,15 +132,15 @@ python neuro_san_studio/plugins/openfga/authorize.py
     The authorize.py app will report whether it created relations or they were already there.
 
 5. In a shell with the same virtual env and environment variables set,
-   now run your neuro-san server.
+   now run your agent server.
 
-   This command is given from the neuro-san-studio repo top-level directory.
+   This command is given from the mas-studio repo top-level directory.
 
 ```bash
 python -m neuro_san.service.main_loop.server_main_loop
 ```
 
-6. In yet another shell, try running a listing of the agents against your running Neuro SAN server
+6. In yet another shell, try running a listing of the agents against your running mas-studio server
    with your existing user.
 
 ```bash
@@ -210,7 +210,7 @@ tool installed.  See https://openfga.dev/docs/getting-started/cli for more info.
    There will not be any real output from this step, but the file sample_authorization_model.json
    will be (re-)created in the plugins/authorization/openfga directory.
 
-3. Re-run your OpenFGA and neuro-san servers with the same env vars as described in previous sections
+3. Re-run your OpenFGA and agent servers with the same env vars as described in previous sections
 
 ### Run tests on the OpenFGA model
 
@@ -253,10 +253,10 @@ are defined correctly.  We have included one test with this example. To run it:
     - [Install Docker Desktop on Mac](https://docs.docker.com/desktop/setup/install/mac-install/)
     - [Install Docker Desktop on Windows](https://docs.docker.com/desktop/setup/install/windows-install/)
 
-- [The Neuro SAN Dockerfile](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/deploy/Dockerfile)
+- [The mas-studio Dockerfile](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/deploy/Dockerfile)
   has the documentation for each of the environment variables mentioned above.
 
-- [The Neuro SAN Authorizer interface](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/service/authorization/interfaces/authorizer.py)
+- [The mas-studio Authorizer interface](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/service/authorization/interfaces/authorizer.py)
   contains documentation and examples for each of the methods of the Authorizer interface
 
 - [The OpenFGA implementation of the Authorizer interface](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/service/authorization/openfga/open_fga_authorizer.py)

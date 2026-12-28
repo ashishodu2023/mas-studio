@@ -1,6 +1,6 @@
 # CrewAI A2A Research Report Agent
 
-A research report generation system using CrewAI agents integrated with the A2A (Agent-to-Agent) protocol. This project demonstrates how to connect agents from another framework with Neuro-SAN using A2A protocal.
+A research report generation system using CrewAI agents integrated with the A2A (Agent-to-Agent) protocol. This project demonstrates how to connect agents from another framework with mas-studio using A2A protocal.
 
 ## Overview
 
@@ -46,12 +46,12 @@ The server will:
 - Go to registries/manifest.hocon
 - Find `a2a_research_report.hocn` and change its value to `true`
 
-### 3. Run Nsflow
+### 3. Run the web UI
 
-nsflow is a developer-oriented web client. From the root of the repo, run the command:
+The web UI is the local browser client. From the root of the repo, run the command:
 
 ```bash
-python -m neuro_san_studio run
+mas-studio run
 ```
 
 and select `a2a_research_report`

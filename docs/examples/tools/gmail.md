@@ -129,5 +129,5 @@ to the valid tool in toolbox.
 - [LangChain Gmail Toolkit Documentation](https://python.langchain.com/docs/integrations/tools/gmail/)
 Overview and usage examples of the Gmail tools from the LangChain ecosystem.
 
-- [Toolbox implemenation](https://github.com/cognizant-ai-lab/neuro-san-studio/blob/main/docs/user_guide.md#toolbox)
-Learn how Neuro-SAN integrates tools from langchain including setup, configuration, and tool extension.
+- [Toolbox implemenation](https://github.com/ashishodu2023/mas-studio/blob/main/docs/user_guide.md#toolbox)
+Learn how mas-studio integrates tools from langchain including setup, configuration, and tool extension.

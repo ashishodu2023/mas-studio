@@ -58,7 +58,7 @@ Authentication is handled through either:
 
 For detailed authentication setup, see:
 
-- [Neuro-SAN Authentication Guide](https://github.com/cognizant-ai-lab/neuro-san-studio/blob/main/docs/user_guide.md#authentication)
+- [mas-studio Authentication Guide](https://github.com/ashishodu2023/mas-studio/blob/main/docs/user_guide.md#authentication)
 
 ---
 
@@ -181,7 +181,7 @@ When developing or debugging the Google Maps Platform Grounding Lite agent, keep
 
 - **Maps Grounding Lite API**: Verify that the Maps Grounding Lite API is enabled in your Google Cloud project.
 
-- **Neuro-SAN Version**: Confirm that neuro-san>=0.6.24 is installed.
+- **mas-studio Version**: Confirm that neuro-san>=0.6.24 is installed.
 
 - **Authentication Setup**: Ensure either sly data or MCP_SERVERS_INFO_FILE is properly configured for MCP server
 authentication.
@@ -225,7 +225,7 @@ authentication.
 - [Google Maps AI Grounding Lite Documentation](https://developers.google.com/maps/ai/grounding-lite)  
   Complete guide to Google Maps Platform Grounding Lite and its capabilities.
 
-- [Neuro-SAN Authentication Guide](https://github.com/cognizant-ai-lab/neuro-san-studio/blob/main/docs/user_guide.md#authentication)  
+- [mas-studio Authentication Guide](https://github.com/ashishodu2023/mas-studio/blob/main/docs/user_guide.md#authentication)  
   Detailed instructions for setting up authentication with MCP servers.
 
 - [Model Context Protocol (MCP)](https://modelcontextprotocol.io/)  
@@ -234,5 +234,5 @@ authentication.
 - [Google Cloud Console](https://console.cloud.google.com/)  
   Manage your Google Cloud project and enable required APIs.
 
-- [Agent HOCON Reference](https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/agent_hocon_reference.md)  
+- [Agent HOCON Reference](https://github.com/ashishodu2023/mas-studio/blob/main/docs/agent_hocon_reference.md)  
   Schema specifications for agent configuration files.

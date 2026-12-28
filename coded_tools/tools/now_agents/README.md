@@ -1,6 +1,6 @@
 # ServiceNow AI Agents Integration Module
 
-Complete integration module for ServiceNow AI agents with the Neuro SAN framework. This module enables discovery, interaction, and response retrieval from ServiceNow's Agentic AI platform.
+Complete integration module for ServiceNow AI agents with the mas-studio framework. This module enables discovery, interaction, and response retrieval from ServiceNow's Agentic AI platform.
 
 ## 📁 Module Structure
 
@@ -243,7 +243,7 @@ SERVICENOW_PWD="your-password"
 SERVICENOW_CALLER_EMAIL="caller@company.com"
 SERVICENOW_GET_AGENTS_QUERY="active=true"
 
-# Optional: LLM Provider (for Neuro SAN orchestration)
+# Optional: LLM Provider (for mas-studio orchestration)
 OPENAI_API_KEY="your-openai-api-key"
 ```
 
@@ -379,7 +379,7 @@ Result: {"result": []} (from retrieve_message)
 
 ## 🚀 Development Notes
 
-- **Framework Integration**: Follows Neuro SAN `CodedTool` interface patterns
+- **Framework Integration**: Follows mas-studio `CodedTool` interface patterns
 - **Async Support**: All tools support both sync and async invocation modes
 - **Session Management**: Uses `sly_data` parameter for state persistence across tool calls
 - **Error Handling**: Comprehensive error handling with detailed logging and debugging output

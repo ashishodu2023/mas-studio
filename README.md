@@ -4,15 +4,12 @@
   <img src="docs/images/mas-studio-icon.png" alt="mas-studio icon" width="96" height="96">
 </p>
 
-mas-studio is a local studio for designing and running multi-agent networks. It is derived from
-[neuro-san-studio](https://github.com/cognizant-ai-lab/neuro-san-studio) at commit
-`b01dc2b2e02583355a5826af87b520ccff0fbbc8`, and it keeps that project's Apache-2.0 license and
-copyright notices. mas-studio is not Neuro SAN, Cognizant, or nsflow, and it is not an official
-release of those projects.
+mas-studio is a local studio for designing and running multi-agent networks. It keeps the
+Apache-2.0 license and the original copyright notices on derived files.
 
-The agent runtime comes from the `neuro-san` package. The local web UI comes from the `nsflow`
-package. This repository supplies the mas-studio command line, the starter catalog, and the
-local launch defaults.
+This repository supplies the mas-studio command line, the starter catalog, and the local
+launch defaults. The runtime and the web UI are installed from the packages pinned in
+`requirements.txt`.
 
 ## Install
 
@@ -96,4 +93,4 @@ real key. Unit tests do not.
 ## License
 
 Apache License 2.0. See [LICENSE.txt](LICENSE.txt). Files changed for mas-studio keep the
-original Cognizant copyright notices and are marked as modified.
+original copyright notices and are marked as modified.

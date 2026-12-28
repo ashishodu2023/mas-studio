@@ -12,7 +12,7 @@ rebuilding the image.
 ## Volume Mount Example
 
 ```bash
-APP_SOURCE=/usr/local/neuro-san/myapp
+APP_SOURCE=/usr/local/mas-studio/myapp
 docker run -v /path/to/your/config:${APP_SOURCE}/config ...
 ```
 

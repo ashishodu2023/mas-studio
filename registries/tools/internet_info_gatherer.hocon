@@ -1,4 +1,4 @@
-# Copyright © 2025-2026 Cognizant Technology Solutions Corp, www.cognizant.com.
+# Copyright © 2025-2026 the original authors Technology Solutions Corp, www.cognizant.com.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -16,7 +16,7 @@
 # Modified for mas-studio.
 
 # Requirements to use this agent network:
-#   - neuro-san >= 0.6.24
+#   - the runtime >= 0.6.24
 #   - Nothing else: the you.com MCP server's free tier needs no API key or OAuth, and
 #     web_fetch's packages (aiohttp, beautifulsoup4, pypdf) ship in requirements.txt.
 #

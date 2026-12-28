@@ -88,7 +88,7 @@ an agent to a remote MCP server.
 
 ### MCP Tool: https://agenttools.wolfram.com/mcp
 
-The agent's `tools` field is a single MCP server URL. neuro-san connects to it via the
+The agent's `tools` field is a single MCP server URL. the runtime connects to it via the
 streamable HTTP transport. The URL is a canonical MCP server URI (it contains `mcp` as a
 path segment), so it can be passed as a plain string. For non-canonical URLs, use the
 dictionary form `{"url": "https://example.com"}` instead.
@@ -103,7 +103,7 @@ When developing or debugging with this network, keep the following in mind:
   `agenttools.wolfram.com`. Make sure the host running the agent can reach it (no
   firewall, proxy, or DNS issues).
 
-- **Streamable HTTP only**: neuro-san's hocon-only MCP wiring supports streamable HTTP(S)
+- **Streamable HTTP only**: the runtime's hocon-only MCP wiring supports streamable HTTP(S)
   transport. For other transports (stdio, SSE), implement the connection inside a coded
   tool instead.
 
@@ -124,7 +124,7 @@ When developing or debugging with this network, keep the following in mind:
 
 ## Resources
 
-- [Agent Network Hocon specification](https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/agent_hocon_reference.md)
+- [Agent Network Hocon specification](https://github.com/ashishodu2023/mas-studio/blob/main/docs/agent_hocon_reference.md)
 
 - [Wolfram Cloud MCP overview](https://www.wolfram.com/artificial-intelligence/mcp/cloud/)
   Background on what the Wolfram MCP server exposes and how it differs from a typical

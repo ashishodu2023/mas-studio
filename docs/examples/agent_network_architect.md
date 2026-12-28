@@ -5,7 +5,7 @@ of agent networks. It performs the following key actions:
 
 - Invokes the external `agent_network_designer` agent to generate a `.hocon` configuration file.
 - Uses the `agent_network_html_generator` toolbox tool to create an HTML visualization of the network.
-- Demonstrates the functionality of the generated network by calling the `NsflowSelenium` coded tool.
+- Demonstrates the functionality of the generated network by calling the `the browser demo tool` coded tool.
 - Sends an email with the `.hocon` and HTML files attached using the `send_gmail_hocon_html` coded tool.
 
 ---
@@ -39,14 +39,14 @@ To run this agent, ensure the following are installed and configured:
 
 - Install Chrome browser
 
-**Additional setup for NsflowSelenium:**
+**Additional setup for the browser demo tool:**
 
-- Start the `nsflow` service in a separate terminal.
-- Use **non-default** ports for neuro-san HTTP and nsflow. The default ports are 8080 for HTTP and
-4173 for nsflow. For example, you can run:
+- Start the web UI service in a separate terminal.
+- Use **non-default** ports for agent server HTTP and the web UI. The default ports are 8080 for HTTP and
+4173 for the web UI. For example, you can run:
 
     ```bash
-    python -m neuro_san_studio run --server-http-port 8081 --nsflow-port 4174
+    mas-studio run --server-http-port 8081 --ui-port 4174
     ```
 
 ---
@@ -74,7 +74,7 @@ To run this agent, ensure the following are installed and configured:
    - Opens the HTML file in Chrome.
 
 3. **agent_network_tester**
-   - Calls the `NsflowSelenium` coded tool to launch the agent network in a Chrome instance.
+   - Calls the `the browser demo tool` coded tool to launch the agent network in a Chrome instance.
    - Uses Selenium to submit a query and capture the agent's response.
    - Automatically closes the browser after interaction.
    - Wait times for each step (element detection, input submission, browser close) are configurable in the `.hocon` file.

@@ -1,4 +1,4 @@
-# Copyright © 2025-2026 Cognizant Technology Solutions Corp, www.cognizant.com.
+# Copyright © 2025-2026 the original authors Technology Solutions Corp, www.cognizant.com.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,8 +15,8 @@
 # END COPYRIGHT
 # Modified for mas-studio.
 {
-    # Refer to this document for neuro-san specifications for the agent manifest.hocon file 
-    # that is used as configuration for neuro-san servers
+    # Refer to this document for the runtime specifications for the agent manifest.hocon file 
+    # that is used as configuration for the runtime servers
     # https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/manifest_hocon_reference.md
 
     #

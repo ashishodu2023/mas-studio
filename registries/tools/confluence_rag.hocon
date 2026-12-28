@@ -1,4 +1,4 @@
-# Copyright © 2025-2026 Cognizant Technology Solutions Corp, www.cognizant.com.
+# Copyright © 2025-2026 the original authors Technology Solutions Corp, www.cognizant.com.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -129,7 +129,7 @@
                 # Set to true to save the generated vector store as a JSON file
                 "save_vector_store": true,
 
-                # Directory to save and load the vector store (use absolute path or path relative to "neuro-san-studio/coded_tools/")
+                # Directory to save and load the vector store (use absolute path or path relative to "mas-studio/coded_tools/")
                 # Must be ".json"
                 "vector_store_path": "confluence_vector_store.json"
             }

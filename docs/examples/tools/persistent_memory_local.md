@@ -1,6 +1,6 @@
 # Persistent Memory (Local) — file-backed memory
 
-`PersistentMemoryMiddleware` attaches long-term memory to any Neuro-san-studio
+`PersistentMemoryMiddleware` attaches long-term memory to any mas-studio
 agent. Once added to an agent's `middleware` block, the agent retains
 important topics and the facts associated with them across sessions. The
 middleware injects a preamble into the system prompt that instructs the LLM

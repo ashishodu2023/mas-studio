@@ -75,8 +75,8 @@ This section outlines the recommended workflow for contributing to this project.
 2. **Clone your fork**:
 
    ```bash
-   git clone https://github.com/your-username/neuro-san-studio.git
-   cd neuro-san-studio
+   git clone https://github.com/your-username/mas-studio.git
+   cd mas-studio
    ```
 
 3. **Set up the development environment**:
@@ -154,7 +154,7 @@ To keep your fork up to date with the upstream repository:
 
 ```bash
 # Add the upstream repository
-git remote add upstream https://github.com/cognizant-ai-lab/neuro-san-studio.git
+git remote add upstream https://github.com/ashishodu2023/mas-studio.git
 
 # Fetch changes from upstream
 git fetch upstream
@@ -251,7 +251,7 @@ After reorganization, verify the changes:
 
 ```bash
 # Check that the agent loads correctly
-python -m neuro_san_studio run
+mas-studio run
 
 # Run integration tests
 pytest tests/integration/test_integration_test_hocons.py -k "agent_name"

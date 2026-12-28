@@ -1,6 +1,6 @@
 # validate
 
-Validates the *structure* of an agent network HOCON file against neuro-san's agent network validation rules. Use it to
+Validates the *structure* of an agent network HOCON file against the runtime's agent network validation rules. Use it to
 catch problems before starting a server, for example:
 
 - Agents that are referenced but not defined (missing nodes)
@@ -14,7 +14,7 @@ server does. See "Class check" below.
 
 Unlike [`check-config`](./check_config.md), `validate` does **not** call any LLM, so it needs no API keys.
 
-Under the hood this command delegates to neuro-san's `HoconValidatorCli` (the tool also available as
+Under the hood this command delegates to the runtime's `HoconValidatorCli` (the tool also available as
 `python -m neuro_san.client.hocon_validator_cli`), so it stays in sync with the library's validation rules. On top of
 that, it reads the project's manifest so that references to other agent networks are recognized. See "External agent
 references" below.
@@ -89,7 +89,7 @@ The structure checks never import the network's code, so a `"class"` that points
 renamed would only fail when the server first uses it. After the structure checks pass, `validate` therefore loads
 each coded tool and middleware class the network names, the way the server does:
 
-- A coded tool's `"class"` is looked up from `AGENT_TOOL_PATH` and the network's name with neuro-san's own lookup, and
+- A coded tool's `"class"` is looked up from `AGENT_TOOL_PATH` and the network's name with the runtime's own lookup, and
   must be a `CodedTool`. With `AGENT_TOOL_PATH_ONLY=true`, a reference is only looked up under `AGENT_TOOL_PATH`, as on
   the server, so a fully-qualified reference fails.
 - An LLM agent's `"middleware"`, when it is not empty, must be a list of dictionaries, and the `"class"` of each

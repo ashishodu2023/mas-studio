@@ -94,7 +94,7 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
                 "You cannot specify --server-host or --server-http-port when using --client-only mode."
             )
         if server_only and "nsflow_port" in overrides:
-            raise typer.BadParameter("You cannot specify --nsflow-port when using --server-only mode.")
+            raise typer.BadParameter("You cannot specify --ui-port when using --server-only mode.")
 
     @staticmethod
     @app.command(
@@ -116,7 +116,8 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
         server_http_port: Optional[int] = typer.Option(
             None, "--server-http-port", help="Port number for the agent server HTTP endpoint."
         ),
-        nsflow_port: Optional[int] = typer.Option(None, "--nsflow-port", help="Port number for the local web UI."),
+        ui_port: Optional[int] = typer.Option(None, "--ui-port", help="Port number for the local web UI."),
+        nsflow_port: Optional[int] = typer.Option(None, "--nsflow-port", hidden=True),
         log_level: Optional[str] = typer.Option(None, "--log-level", help="Log level for all processes."),
         thinking_file: Optional[str] = typer.Option(None, "--thinking-file", help="Path to the agent thinking file."),
         client_only: bool = typer.Option(
@@ -141,7 +142,7 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
         run_flags: dict = {
             "server_host": server_host,
             "server_http_port": server_http_port,
-            "nsflow_port": nsflow_port,
+            "nsflow_port": ui_port if ui_port is not None else nsflow_port,
             "log_level": log_level,
             "thinking_file": thinking_file,
             "client_only": client_only,
@@ -266,12 +267,12 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
         host: Optional[str] = typer.Option(
             None,
             "--host",
-            help="Hostname of the neuro-san server (for http/https connections).",
+            help="Hostname of the agent server (for http/https connections).",
         ),
         port: Optional[int] = typer.Option(
             None,
             "--port",
-            help="Port of the neuro-san server.",
+            help="Port of the agent server.",
         ),
         one_shot: bool = typer.Option(
             False,

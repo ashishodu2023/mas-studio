@@ -1,4 +1,4 @@
-# Copyright © 2025-2026 Cognizant Technology Solutions Corp, www.cognizant.com.
+# Copyright © 2025-2026 the original authors Technology Solutions Corp, www.cognizant.com.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,8 +15,8 @@
 # END COPYRIGHT
 # Modified for mas-studio.
 {
-    # Refer to this document for neuro-san specifications for the agent manifest.hocon file 
-    # that is used as configuration for neuro-san servers
+    # Refer to this document for the runtime specifications for the agent manifest.hocon file 
+    # that is used as configuration for the runtime servers
     # https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/manifest_hocon_reference.md
 
     #
@@ -118,7 +118,7 @@
     
     # Google Workspace assistant backed by Google's hosted MCP servers (Gmail, Calendar,
     # Drive, Docs, Sheets). No server-side credentials: connect each server with your Google
-    # account in an OAuth-capable client (e.g. nsflow), which passes the bearer tokens via
+    # account in an OAuth-capable client (e.g. the web UI), which passes the bearer tokens via
     # sly_data http_headers per the network's sly_data_schema. Chat is gated until the
     # required servers are connected. See docs/examples/tools/google_workspace.md.
     "tools/google_workspace.hocon": false,

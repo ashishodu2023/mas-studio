@@ -78,7 +78,7 @@ class ReadJobLog(CodedTool):
         logger = AndLogger(logging.getLogger(self.__class__.__name__))
         job_log_path = ConsultantJobFiles().path("log")
         if job_log_path is None:
-            return "Error: Not running as an nsflow job -- there is no per-job log to read."
+            return "Error: Not running as a web UI job -- there is no per-job log to read."
 
         requested_tail_lines: Any = args.get("tail_lines")
         if requested_tail_lines is None:

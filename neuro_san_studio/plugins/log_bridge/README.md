@@ -1,6 +1,6 @@
 # Log Bridge Plugin
 
-This plugin provides a Rich-based structured logging bridge for Neuro SAN Studio, replacing raw subprocess output with colored, pretty-printed, and severity-aware console logs.
+This plugin provides a Rich-based structured logging bridge for mas-studio, replacing raw subprocess output with colored, pretty-printed, and severity-aware console logs.
 
 ## Features
 
@@ -11,7 +11,7 @@ This plugin provides a Rich-based structured logging bridge for Neuro SAN Studio
 - **Multi-line JSON reassembly** using brace-balanced collection across lines
 - **Per-process log file mirroring** — raw output is tee'd to individual log files for post-mortem analysis
 - **Configurable themes and formatting** via the `log_cfg` dictionary (colors, timestamp style, file rotation)
-- **Non-invasive integration** — falls back to basic streaming when disabled; no changes to core Neuro SAN code
+- **Non-invasive integration** — falls back to basic streaming when disabled; no changes to core mas-studio code
 
 ## Installation
 
@@ -108,18 +108,18 @@ Each attached subprocess stream (stdout, stderr) maintains independent state for
 The runner (`neuro_san_studio/commands/run.py`) integrates the Log Bridge in two places:
 
 1. **Initialization** — when `LOGBRIDGE_ENABLED` is truthy, a `ProcessLogBridge` instance is created with the configured log level and a runner-wide log file path (`logs/runner.log`)
-2. **Process attachment** — each launched subprocess (server, web client, nsflow) is attached via `log_bridge.attach_process_logger(process, name, log_file)`, which spawns drain threads for both stdout and stderr
+2. **Process attachment** — each launched subprocess (server, web client, the web UI) is attached via `log_bridge.attach_process_logger(process, name, log_file)`, which spawns drain threads for both stdout and stderr
 
 ### Design Decisions
 
 - **Daemon threads for pipe draining**: Ensures subprocess output is consumed without blocking the main runner, and threads exit automatically when the main process terminates
 - **Tee pattern**: Raw lines are written to per-process log files before any parsing, preserving original output for debugging even if the pretty-printer encounters issues
-- **Brace-balanced JSON reassembly**: Handles JSON payloads that span multiple lines (common in Neuro SAN's structured logging) without requiring a fixed line count or delimiter
+- **Brace-balanced JSON reassembly**: Handles JSON payloads that span multiple lines (common in mas-studio's structured logging) without requiring a fixed line count or delimiter
 - **Graceful error handling**: All I/O operations in the bridge are wrapped in broad exception handlers to ensure logging never crashes the application
 
 ## Usage
 
-The Log Bridge is **enabled by default**. When you start Neuro SAN Studio:
+The Log Bridge is **enabled by default**. When you start mas-studio:
 
 ```bash
 python -m neuro_san_studio run

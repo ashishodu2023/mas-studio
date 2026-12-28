@@ -114,7 +114,7 @@ class ImportCommand:  # pylint: disable=too-few-public-methods
         print()
         CliStatus.info("Next steps:")
         print("        - Run 'mas-studio run' to start the server")
-        print("        - If neuro-san server is running, the manifest will auto-reload.")
+        print("        - If the agent server is running, the manifest will auto-reload.")
         print()
 
     def _verify_project_initialized(self) -> bool:

@@ -345,7 +345,7 @@ file name or the reservation id only once the load has produced a definition
   - `agent_network_definition`: the definition is validated and saved without the LLM. If it fails validation,
     the LLM fixes the definition before the save
   - `agent_network_hocon_file` or `agent_reservations`, and no definition: the network is only loaded. Its
-    definition, name and metadata are returned, and nothing is validated, saved or deployed. nsflow's Load Existing
+    definition, name and metadata are returned, and nothing is validated, saved or deployed. the web UI's Load Existing
     sends this load-only request, so it works only when the server serves `agent_network_designer`. A request that
     names nothing to load, such as a reservation entry with no `reservation_id`, ends the turn with an error
   - both: the definition is saved and nothing is loaded. When the request names a file, a warning says that the
@@ -390,7 +390,7 @@ also written into the manifest of generated networks as a double-quoted key, whi
 back, so the block survives a save the same way the definition and the name do: `description`, `tags` and any
 other key are written as sent, `sample_queries` is replaced only when `agent_network_query_generator` ran on
 that turn, and in file mode `date_created` is stamped once and `date_modified` on every save. A temporary
-network gets no studio dates in its deployed spec (neuro-san records `stored_at`), but the HOCON text returned
+network gets no studio dates in its deployed spec (the runtime records `stored_at`), but the HOCON text returned
 for download always carries a `date_created`, as a saved file would. The resulting block
 is returned under `agent_network_metadata` for the client to send back with its next request. A
 `skip_designer` save that carries the block therefore leaves `metadata` intact. A client that sends no

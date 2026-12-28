@@ -10,7 +10,7 @@ i.e. an agent that calls Python code. The agent network allows for:
 
 ## Prerequisite: Set up Visual Question Answering (VQA)
 
-1. Clone `ml-fastvlm` repository in the same folder as `neuro-san-studio`. E.g., both `neuro-san-studio` and
+1. Clone `ml-fastvlm` repository in the same folder as `mas-studio`. E.g., both `mas-studio` and
 `ml-fastvlm` are cloned in `~/MyProjects` folder.
 
 ```bash

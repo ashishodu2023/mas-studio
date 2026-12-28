@@ -4,7 +4,7 @@ Runs fixtures against an agent network and can update the network to address fai
 fixtures by default and generates fixtures only when none exist or `--force-generate` is supplied. When `--use-case`
 is supplied, Agent Network Designer creates the network before Consultant tests it.
 
-See the [Agent Network Consultant guide](../examples/agent_network_consultant.md) for setup, workflow, nsflow
+See the [Agent Network Consultant guide](../examples/agent_network_consultant.md) for setup, workflow, the web UI
 integration, and output locations.
 
 ## Usage

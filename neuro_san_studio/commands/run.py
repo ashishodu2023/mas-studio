@@ -284,7 +284,7 @@ class NeuroSanRunner:
         print(f"AGENT_MANIFEST_FILE set to: {os.environ['AGENT_MANIFEST_FILE']}")
         print(f"AGENT_TOOL_PATH set to: {os.environ['AGENT_TOOL_PATH']}")
         print(f"MCP_SERVERS_INFO_FILE set to: {os.environ['MCP_SERVERS_INFO_FILE']}")
-        print(f"NEURO_SAN_SERVER_CONNECTION set to: {os.environ['NEURO_SAN_SERVER_CONNECTION']}")
+        print(f"Agent server connection set to: {os.environ['NEURO_SAN_SERVER_CONNECTION']}")
         print(f"AGENT_MANIFEST_UPDATE_PERIOD_SECONDS set to: {os.environ['AGENT_MANIFEST_UPDATE_PERIOD_SECONDS']}")
         print(f"AGENT_MANIFEST_CONCURRENCY_CONTEXT set to: {os.environ['AGENT_MANIFEST_CONCURRENCY_CONTEXT']}")
         print(f"LOG_LEVEL set to: {os.environ['LOG_LEVEL']}\n")
@@ -300,23 +300,23 @@ class NeuroSanRunner:
             os.environ["NSFLOW_PLUGIN_CRUSE"] = str(self.args["nsflow_plugin_cruse"])
             os.environ["VITE_API_PROTOCOL"] = str(self.args["vite_api_protocol"])
             os.environ["VITE_WS_PROTOCOL"] = str(self.args["vite_ws_protocol"])
-            print(f"NSFLOW_HOST set to: {os.environ['NSFLOW_HOST']}")
-            print(f"NSFLOW_PORT set to: {os.environ['NSFLOW_PORT']}")
-            print(f"NSFLOW_PLUGIN_CRUSE set to: {os.environ['NSFLOW_PLUGIN_CRUSE']}")
+            print(f"Web UI host set to: {os.environ['NSFLOW_HOST']}")
+            print(f"Web UI port set to: {os.environ['NSFLOW_PORT']}")
+            print(f"Web UI CRUSE plugin set to: {os.environ['NSFLOW_PLUGIN_CRUSE']}")
             print(f"VITE_API_PROTOCOL set to: {os.environ['VITE_API_PROTOCOL']}")
             print(f"VITE_WS_PROTOCOL set to: {os.environ['VITE_WS_PROTOCOL']}")
             # Set env variable for using nsflow in client-only mode
             if self.args["client_only"]:
                 os.environ["NSFLOW_CLIENT_ONLY"] = "True"
-                print(f"NSFLOW_CLIENT_ONLY set to: {os.environ['NSFLOW_CLIENT_ONLY']}")
+                print(f"Web UI client-only set to: {os.environ['NSFLOW_CLIENT_ONLY']}")
 
         # Server-only env variables
         if not self.args["client_only"]:
             os.environ["NEURO_SAN_SERVER_HOST"] = self.args["server_host"]
             os.environ["NEURO_SAN_SERVER_HTTP_PORT"] = str(self.args["server_http_port"])
 
-            print(f"NEURO_SAN_SERVER_HOST set to: {os.environ['NEURO_SAN_SERVER_HOST']}")
-            print(f"NEURO_SAN_SERVER_HTTP_PORT set to: {os.environ['NEURO_SAN_SERVER_HTTP_PORT']}\n")
+            print(f"Agent server host set to: {os.environ['NEURO_SAN_SERVER_HOST']}")
+            print(f"Agent server HTTP port set to: {os.environ['NEURO_SAN_SERVER_HTTP_PORT']}\n")
 
         print("\n" + "=" * 50 + "\n")
 
@@ -366,7 +366,7 @@ class NeuroSanRunner:
             "--http_port",
             str(self.args["server_http_port"]),
         ]
-        self.server_process = self.start_process(command, "NeuroSan", "logs/server.log")
+        self.server_process = self.start_process(command, "agent-server", "logs/server.log")
         print("Agent server HTTP started on port: ", self.args["server_http_port"])
 
     def start_nsflow(self):
@@ -377,7 +377,7 @@ class NeuroSanRunner:
             "-u",
             "-m",
             "uvicorn",
-            "nsflow.backend.main:app",
+            "mas_studio.ui_server:app",
             "--host",
             str(self.args["nsflow_host"]),
             "--port",
@@ -386,7 +386,7 @@ class NeuroSanRunner:
         if self.args.get("reload"):
             command.append("--reload")
 
-        self.nsflow_process = self.start_process(command, "nsflow", "logs/nsflow.log")
+        self.nsflow_process = self.start_process(command, "web-ui", "logs/ui.log")
         print(f"Local web UI started on {self.args['nsflow_host']}:{self.args['nsflow_port']}")
         print("Open http://localhost:4173/ after the UI finishes starting.")
 
@@ -405,7 +405,7 @@ class NeuroSanRunner:
             self.server_process.wait(timeout=10)
 
         if self.nsflow_process:
-            print(f"Stopping NSFLOW (PID {self.nsflow_process.pid})...")
+            print(f"Stopping web UI (PID {self.nsflow_process.pid})...")
             if self.is_windows:
                 self.nsflow_process.terminate()
             else:
@@ -545,7 +545,16 @@ class NeuroSanRunner:
 
     def run(self):
         """Run the local agent server and web UI."""
-        print("\nInitial Run Config:\n" + "\n".join(f"{key}: {value}" for key, value in self.args.items()) + "\n")
+        display_keys = {
+            "nsflow_host": "ui_host",
+            "nsflow_port": "ui_port",
+            "nsflow_plugin_cruse": "ui_plugin_cruse",
+        }
+        print(
+            "\nInitial Run Config:\n"
+            + "\n".join(f"{display_keys.get(key, key)}: {value}" for key, value in self.args.items())
+            + "\n"
+        )
 
         self._ensure_generated_manifest()
         if not self.args["client_only"]:
@@ -580,8 +589,8 @@ class NeuroSanRunner:
         if not has_process_logger:
             simple_logger = SimpleProcessLogger()
             for name, proc in [
-                ("NeuroSan", self.server_process),
-                ("nsflow", self.nsflow_process),
+                ("agent-server", self.server_process),
+                ("web-ui", self.nsflow_process),
             ]:
                 if proc is not None:
                     log_file = str(self.logs_dir / f"{name.lower()}.log")

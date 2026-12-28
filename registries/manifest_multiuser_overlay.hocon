@@ -1,4 +1,4 @@
-# Copyright © 2025-2026 Cognizant Technology Solutions Corp, www.cognizant.com.
+# Copyright © 2025-2026 the original authors Technology Solutions Corp, www.cognizant.com.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -16,7 +16,7 @@
 {
     # This manifest file lists agent networks that we do *not* want to serve up
     # in a multi-user deployment.  The idea is that the main manifest.hocon is
-    # what most developers will want to use in their nsflow-based dev environments,
+    # what most developers will want to use in their the web UI-based dev environments,
     # and that one grows organically as we add new agent networks.
     #
     # However, every once in a while someone develops an agent network that does not scale up

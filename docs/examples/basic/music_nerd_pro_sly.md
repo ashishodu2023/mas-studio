@@ -39,7 +39,7 @@ to its upstream caller so that the caller can keep track of the state:
 
 ```
 
-It means that the "upstream" caller of the frontman, e.g. a neuro-san client session, will receive
+It means that the "upstream" caller of the frontman, e.g. a runtime client session, will receive
 a `running_cost` variable in its `returned_sly_data`, if the sly data contains one.
 
 ## Example conversation

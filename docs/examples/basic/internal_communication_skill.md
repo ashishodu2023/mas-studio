@@ -269,7 +269,7 @@ Format specification for SKILL.md files
 - [Progressive Disclosure Pattern](https://agentskills.io/specification#progressive-disclosure)     
 Best practices for multi-file skills
 
-- [Agent Network Hocon specification](https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/agent_hocon_reference.md#middleware)     
+- [Agent Network Hocon specification](https://github.com/ashishodu2023/mas-studio/blob/main/docs/agent_hocon_reference.md#middleware)     
 Middleware configuration in agent networks
 
 ---

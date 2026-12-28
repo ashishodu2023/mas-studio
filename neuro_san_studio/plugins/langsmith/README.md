@@ -2,7 +2,7 @@
 
 [LangSmith](https://smith.langchain.com/) is LangChain's built-in observability platform for tracing, monitoring, and debugging LLM applications.
 
-Since Neuro SAN uses LangChain internally, LangSmith tracing works out of the box with no plugin required — just set environment variables.
+Since mas-studio uses LangChain internally, LangSmith tracing works out of the box with no plugin required — just set environment variables.
 
 For the official setup guide, see the [LangSmith Observability Quickstart](https://docs.langchain.com/langsmith/observability-quickstart).
 
@@ -19,7 +19,7 @@ LANGSMITH_API_KEY=lsv2_pt_...
 LANGSMITH_PROJECT=my-project
 ```
 
-That's it. All LangChain `Runnable.invoke()` / `.ainvoke()` calls (including those inside Neuro SAN's `RunContextRunnable`) are automatically traced.
+That's it. All LangChain `Runnable.invoke()` / `.ainvoke()` calls (including those inside mas-studio's `RunContextRunnable`) are automatically traced.
 
 ## Configuration
 

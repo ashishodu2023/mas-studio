@@ -1,4 +1,4 @@
-# Copyright © 2025-2026 Cognizant Technology Solutions Corp, www.cognizant.com.
+# Copyright © 2025-2026 the original authors Technology Solutions Corp, www.cognizant.com.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,7 +15,7 @@
 # END COPYRIGHT
 
 # Requirements to use this agent network:
-#   - neuro-san >= 0.6.24
+#   - the runtime >= 0.6.24
 #   - This network targets the hosted FXMacroData MCP server, which works without an API key for US data:
 #     USD announcements for the most recent 90 days (each release readable 15 minutes after publication),
 #     the USD release calendar, Federal Reserve press releases and FX market sessions.

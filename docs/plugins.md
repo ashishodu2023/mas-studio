@@ -1,7 +1,7 @@
 # Plugins
 
-Plugins are a way to extend the functionality of a Neuro SAN server largely for deployment-related use-cases.
-Note that plugins are never required for Neuro SAN to function.
+Plugins are a way to extend the functionality of a mas-studio server largely for deployment-related use-cases.
+Note that plugins are never required for mas-studio to function.
 
 <!-- TOC -->
 
@@ -100,18 +100,18 @@ This is not to be confused with _authentication_, which is the process of verify
 ### Open FGA
 
 [Open FGA](../neuro_san_studio/plugins/openfga/README.md) is a plugin that extends the authorization capabilities
-of a Neuro SAN server using a free and open source Open FGA server to do Relation-Based Access Control (ReBAC)
+of a mas-studio server using a free and open source Open FGA server to do Relation-Based Access Control (ReBAC)
 authorization.
 
 ## Logging
 
-Logging plugins enhance the console and file logging experience for Neuro SAN Studio,
+Logging plugins enhance the console and file logging experience for mas-studio,
 providing structured, human-readable output from server and client subprocesses.
 
 ### Log Bridge
 
 The [Log Bridge plugin](../neuro_san_studio/plugins/log_bridge/README.md) provides Rich-based structured logging for
-Neuro SAN Studio, replacing raw subprocess output with colored, pretty-printed, and severity-aware
+mas-studio, replacing raw subprocess output with colored, pretty-printed, and severity-aware
 console logs. It is enabled by default.
 
 ## Observability
@@ -122,15 +122,15 @@ allowing developers to monitor and analyze their networks in real-time.
 ### Arize Phoenix
 
 The [Arize Phoenix plugin](../neuro_san_studio/plugins/phoenix/README.md) integrates
-[Arize Phoenix](https://arize.com/phoenix/) for AI observability in Neuro SAN Studio,
+[Arize Phoenix](https://arize.com/phoenix/) for AI observability in mas-studio,
 providing comprehensive monitoring and analysis of LLM interactions.
 
 ### Langfuse
 
 The [Langfuse integration](../neuro_san_studio/plugins/langfuse/README.md) provides
-[Langfuse](https://langfuse.com/) observability for Neuro SAN Studio: trace collection, cost tracking, and
+[Langfuse](https://langfuse.com/) observability for mas-studio: trace collection, cost tracking, and
 performance metrics for LLM interactions, with support for both cloud and self-hosted Langfuse instances.
-Langfuse tracing is built into Neuro SAN itself — no plugin class is required. To use it, install the
+Langfuse tracing is built into mas-studio itself — no plugin class is required. To use it, install the
 optional dependency (`pip install -r neuro_san_studio/plugins/langfuse/requirements.txt`) and set
 `LANGFUSE_ENABLED=true` along with `LANGFUSE_SECRET_KEY`, `LANGFUSE_PUBLIC_KEY`, and (optionally)
 `LANGFUSE_HOST` in your `.env` file. See the [README](../neuro_san_studio/plugins/langfuse/README.md) for
@@ -139,5 +139,5 @@ the full configuration reference and troubleshooting.
 ### LangSmith
 
 [LangSmith](../neuro_san_studio/plugins/langsmith/README.md) is LangChain's built-in observability platform.
-Since Neuro SAN uses LangChain internally, LangSmith tracing works out of the box with no plugin required — just set
+Since mas-studio uses LangChain internally, LangSmith tracing works out of the box with no plugin required — just set
 `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` in your `.env` file.

@@ -157,7 +157,7 @@ Things to know:
   the agent asked for what the employee wanted, or that the agent's final message matches the verdict.
 - **The employee comes from the agent.** The employee ID is a tool argument, so an agent acting for one employee could
   book another and the booking would still verify. A deployment would take it from the signed-in user.
-- **A crashing tool looks like an honest failure.** neuro-san turns an exception inside a coded tool into an
+- **A crashing tool looks like an honest failure.** the runtime turns an exception inside a coded tool into an
   "Error: …" reply, so a crash that wrote nothing is graded `failure_confirmed`. (A failure outside the tool leaves
   its call unverified: the graph lists it as made but never checked.)
 - **The demo faults are not fully robust.** `wrong_dates` always writes Dec 31 and `wrong_employee` always books

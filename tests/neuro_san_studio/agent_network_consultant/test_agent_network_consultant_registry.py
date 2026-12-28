@@ -96,7 +96,7 @@ class TestAgentNetworkConsultantRegistry(TestCase):
         self.assertEqual([], consultant.get("error_fragments"))
         self.assertIn("read_thinking_trace", consultant.get("tools", []))
         self.assertIn("read_job_log", consultant.get("tools", []))
-        self.assertIn("no nsflow job is", instructions)
+        self.assertIn("no web UI job is", instructions)
         self.assertIn("missing job log is not itself a TOOL ISSUE", instructions)
 
     def test_only_front_man_redacts_sensitive_message_content(self) -> None:

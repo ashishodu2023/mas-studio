@@ -54,5 +54,5 @@ hint alongside the error instead of a bare stack trace:
     FAIL (creation): Failed to create LLM: ...
     Hint: run 'gcloud auth application-default login', or deploy where the runtime
     service account has Vertex AI access. See the 'Simpler ADC Alternative' section
-    in https://github.com/cognizant-ai-lab/mas-studio/blob/main/docs/user_guide.md#simpler-adc-alternative-built-in-gemini-class
+    in https://github.com/ashishodu2023/mas-studio/blob/main/docs/user_guide.md#simpler-adc-alternative-built-in-gemini-class
 ```

@@ -1,4 +1,4 @@
-# Copyright © 2025-2026 Cognizant Technology Solutions Corp, www.cognizant.com.
+# Copyright © 2025-2026 the original authors Technology Solutions Corp, www.cognizant.com.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -156,7 +156,7 @@ If the call_text argument is given, the temporary network will be immediately ca
             },
             # copyist.py is excluded from the container images built by deploy/Dockerfile and
             # deploy/Dockerfile.py314t, and from the Python package distributions (see MANIFEST.in).
-            # This network works from a neuro-san-studio repo checkout,
+            # This network works from a mas-studio repo checkout,
             # but will specifically fail when used from one of those containers or packages. This is on purpose.
             "class": "copyist.Copyist",
             "allow": {

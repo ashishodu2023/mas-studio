@@ -3,8 +3,8 @@
 Here are a few examples ordered by level of complexity.
 
 > **💡 Quick Start:** All these agent networks can be imported into your project using the
-> [`ns import`](./cli/import.md) command. Run `ns import` for an interactive checkbox interface,
-> or `ns import <name>` to import specific networks from neuro-san-studio.
+> [`mas-studio import`](./cli/import.md) command. Run `mas-studio import` for an interactive checkbox interface,
+> or `mas-studio import <name>` to import specific networks from mas-studio.
 
 <!-- TOC -->
 
@@ -87,7 +87,7 @@ Here are a few examples ordered by level of complexity.
 
 ## 🔰 Basic Examples
 
-Introductory examples designed to help users get started with Neuro SAN.
+Introductory examples designed to help users get started with mas-studio.
 Ordered by simplicity — the simplest examples come first.
 
 ### Hello World
@@ -333,7 +333,7 @@ language. It can search, read, draft, and send emails by delegating tasks to spe
 [Google Workspace Assistant](examples/tools/google_workspace.md) is a single-agent system that manages a user's Gmail,
 Calendar, Drive, Docs, and Sheets through Google's hosted Workspace MCP servers, so one request can span services —
 find a report in Drive and email a link to it, or turn a Doc's meeting notes into Calendar events. Authentication is
-per user and per conversation: an OAuth-capable client such as nsflow connects each server with the user's Google
+per user and per conversation: an OAuth-capable client such as the web UI connects each server with the user's Google
 account and passes the bearer tokens through `sly_data`, with no server-side credentials at all.
 
 **Tags:** `tool`, `Google Workspace`, `MCP`, `OAuth`
@@ -378,7 +378,7 @@ streamable http to calculate BMI. It serves as an example of how to connect to M
 
 [A2A RESEARCH REPORT](examples/tools/a2a_research_report.md) is an agent that uses a coded tool as an A2A client to connect
 to crewAI agents in an A2A server to write a report on a provided topic. This is an example of how to link
-neuro-san with other agentic frameworks.
+the runtime with other agentic frameworks.
 
 **Tags:** `tool`, `A2A`, `CrewAI`
 
@@ -614,15 +614,15 @@ your registries directory and give you some usage examples.
 
 [Agent Network Architect](examples/agent_network_architect.md) is an automated, multi-agent system that designs, visualizes,
 tests, and shares agent networks. It begins by generating a .hocon configuration file using an external designer agent, then
-creates an interactive HTML graph of the network, runs a live demonstration using Selenium with Nsflow, and optionally emails
+creates an interactive HTML graph of the network, runs a live demonstration using Selenium with the web UI, and optionally emails
 the results. This network streamlines the end-to-end workflow for building and showcasing agent systems.
 
-**Tags:** `tool`, `external_network`, `HTML`, `nsflow`, `Gmail`
+**Tags:** `tool`, `external_network`, `HTML`, the web UI, `Gmail`
 
 ### Copy Cat
 
 [Copy Cat](examples/experimental/copy_cat.md) is a simple example of an agent network that uses the
-Neuro SAN Reservations API to create other agent networks which become available on a temporary basis.
+mas-studio Reservations API to create other agent networks which become available on a temporary basis.
 
 **Tags:** `example`, `experimental`, `reservations`, `agents-creating-agents`
 

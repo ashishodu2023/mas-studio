@@ -1,6 +1,6 @@
 # CRUSE Widget Agent
 
-The **CRUSE Widget Agent** is a specialized agent designed to generate context-aware interactive widgets for the CRUSE (Context Reactive User Experience) Interface in nsflow. It analyzes conversation context to determine when users need to provide structured input, then creates appropriate JSON schema definitions for dynamic form widgets.
+The **CRUSE Widget Agent** is a specialized agent designed to generate context-aware interactive widgets for the CRUSE (Context Reactive User Experience) Interface in the web UI. It analyzes conversation context to determine when users need to provide structured input, then creates appropriate JSON schema definitions for dynamic form widgets.
 
 The widget agent transforms user interactions by providing:
 - **Structured Data Collection** - Rich form inputs instead of natural language
@@ -8,7 +8,7 @@ The widget agent transforms user interactions by providing:
 - **Professional UI** - Automatically generated, production-ready form components
 - **Validation** - Built-in field validation and error handling
 
-The CRUSE Interface is available at `/cruse` in nsflow and displays these widgets inline within the chat conversation.
+The CRUSE Interface is available at `/cruse` in the web UI and displays these widgets inline within the chat conversation.
 
 ---
 

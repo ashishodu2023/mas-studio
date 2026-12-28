@@ -1,7 +1,7 @@
-# Neuro AI Multi-Agent Accelerator – Getting Started
+# mas-studio – Getting Started
 
-Welcome to the **Neuro AI Multi-Agent Accelerator** tutorial. In this guide, we will walk you through the process of
-setting up a **Data-Driven Multi-Agent Network** using the `neuro-san` library, managing it via web-based clients,
+Welcome to the **mas-studio** tutorial. In this guide, we will walk you through the process of
+setting up a **Data-Driven Multi-Agent Network** using the runtime library, managing it via web-based clients,
 and customizing how Large Language Model (LLM) based Agents coordinate with each other to solve tasks. We will also
 explore switching LLM providers (like Ollama and Anthropic), adding custom-coded Tools, and running everything from a
 single command.
@@ -12,7 +12,7 @@ single command.
 
 <!-- TOC -->
 
-* [Neuro AI Multi-Agent Accelerator – Getting Started](#neuro-ai-multi-agent-accelerator--getting-started)
+* [mas-studio – Getting Started](#mas-studio--getting-started)
     * [Table of Contents](#table-of-contents)
     * [1. Introduction](#1-introduction)
     * [2. Project Structure](#2-project-structure)
@@ -34,7 +34,7 @@ single command.
         * [Available Models and Preset Parameters](#available-models-and-preset-parameters)
         * [API Keys & Environment Variables](#api-keys--environment-variables)
         * [Using Local LLMs via Ollama](#using-local-llms-via-ollama)
-    * [7. How to use tools in Neuro-San](#7-how-to-use-tools-in-neuro-san)
+    * [7. How to use tools in mas-studio](#7-how-to-use-tools-in-mas-studio)
         * [Custom Tools](#custom-tools)
             * [Defining Functions in Agent Network (HOCON)](#defining-functions-in-agent-network-hocon)
             * [Schema of Parameters](#schema-of-parameters)
@@ -53,7 +53,7 @@ single command.
             * [Tools in Skills Middleware](#tools-in-skills-middleware)
     * [9. How to Access the Logs](#9-how-to-access-the-logs)
     * [10. How to Stop the servers](#10-how-to-stop-the-servers)
-    * [11. Key Aspects of Neuro AI Multi-Agent Accelerator](#11-key-aspects-of-neuro-ai-multi-agent-accelerator)
+    * [11. Key Aspects of mas-studio](#11-key-aspects-of-mas-studio)
     * [12. End Notes](#12-end-notes)
 
 <!-- TOC -->
@@ -62,12 +62,12 @@ single command.
 
 ## 1. Introduction
 
-**Neuro-San** is a multi-agent orchestration library that enables you to build **data-driven agent networks**. These
+**mas-studio** is a multi-agent orchestration library that enables you to build **data-driven agent networks**. These
 networks of agents can use **LLMs** (Large Language Models) and **coded tools** to coordinate and solve complex tasks
 autonomously.
 
 Users can interact with these multi-agent networks through web-based clients:
-[nsflow](https://github.com/cognizant-ai-lab/nsflow) or [MAUI](https://github.com/cognizant-ai-lab/neuro-san-ui).
+[the web UI](https://github.com/ashishodu2023/mas-studio) or [MAUI](https://github.com/ashishodu2023/mas-studio).
 This entire setup is easily configurable using **HOCON** (`.hocon`) files.
 
 **Note**: This tutorial is written with the help of the agent network example
@@ -115,8 +115,8 @@ Follow these steps to set up and activate your Python virtual environment:
 
 ```bash
 # 1) Clone your project repository (if applicable)
-git clone https://github.com/cognizant-ai-lab/neuro-san-studio
-cd neuro-san-studio
+git clone https://github.com/ashishodu2023/mas-studio
+cd mas-studio
 
 # 2) Create a dedicated Python virtual environment
 python -m venv venv
@@ -155,7 +155,7 @@ out which sub-agents (or tools) are best suited to answer it, and orchestrate th
 
 ### Function Calling with Agents
 
-In Neuro AI Multi-Agent Accelerator, Agents may declare a function with defined parameters. Other agents can call this
+In mas-studio, Agents may declare a function with defined parameters. Other agents can call this
 function by providing the required parameters. This allows complex tasks to be broken into sub-tasks, each handled by
 specialized agents or tools.
 
@@ -230,7 +230,7 @@ you also link to or embed the coded tool).
 # Make sure your venv is active
 export AGENT_MANIFEST_FILE="./registries/manifest.hocon"
 export AGENT_TOOL_PATH="./coded_tools"
-python -m neuro_san_studio run
+mas-studio run
 ```
 
 Since this agent has no further sub-agents or coded tools, it will simply respond to queries but won’t be able to do
@@ -427,7 +427,7 @@ of the LLMs.
 ```bash
 export AGENT_MANIFEST_FILE="./registries/manifest.hocon"
 export AGENT_TOOL_PATH="./coded_tools"
-python -m neuro_san_studio run
+mas-studio run
 ```
 
 Now, the top-level **Math Geek** agent will parse user queries, pass them to **problem_formulator**, which in turn calls
@@ -437,7 +437,7 @@ the **CalculatorTool**. The final answer is then relayed back to the user.
 
 ## 6. How to Switch LLMs in the Agent Network
 
-Because **Neuro AI Multi-Agent Accelerator** uses `neuro-san`, it is LLM-agnostic, you can switch to different models or
+Because **mas-studio** uses the runtime, it is LLM-agnostic, you can switch to different models or
 providers by changing the `model_name` of `llm_config` in your `.hocon` file.
 
 ```hocon
@@ -451,7 +451,7 @@ providers by changing the `model_name` of `llm_config` in your `.hocon` file.
 ### Available Models and Preset Parameters
 
 All available models and their corresponding providers are defined in the
-[default LLM info file](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon).
+[default LLM info file](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon).
 
 Each entry includes **preset parameters** that determine how the model should be used,
 such as token limits or default temperature values.
@@ -478,8 +478,8 @@ More details can be found in the following resources:
 * [User Guide: LLM Configuration](user_guide.md#llm-configuration)
 * [API Key Documentation](api_key.md)
 * [.env.example](../.env.example)
-* [LLM Info HOCON Reference Guide](https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/llm_info_hocon_reference.md)
-* [Agent HOCON Reference Guide](https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/agent_hocon_reference.md)
+* [LLM Info HOCON Reference Guide](https://github.com/ashishodu2023/mas-studio/blob/main/docs/llm_info_hocon_reference.md)
+* [Agent HOCON Reference Guide](https://github.com/ashishodu2023/mas-studio/blob/main/docs/agent_hocon_reference.md)
 
 ### Using Local LLMs via Ollama
 
@@ -489,11 +489,11 @@ These models can be configured in the same way, provided they are correctly inst
 
 ---
 
-## 7. How to use tools in Neuro-San
+## 7. How to use tools in mas-studio
 
-Neuro-San supports two types of tools that agents can call during execution:
+mas-studio supports two types of tools that agents can call during execution:
 
-1. **Custom Tools** – Built using Neuro-San’s `CodedTool` interface. These allow you to define your own logic in Python
+1. **Custom Tools** – Built using mas-studio’s `CodedTool` interface. These allow you to define your own logic in Python
 and integrate it with the agent.
 2. **Prebuilt Tools (via toolbox)** – Tools that are already implemented and configured for reuse. These include:
 
@@ -506,7 +506,7 @@ APIs, performing custom calculations, or interacting with internal systems.
 
 ### Custom Tools
 
-In Neuro-San, custom tool integration is done through **Coded Tools** — Python class that implement the `CodedTool` interface.
+In mas-studio, custom tool integration is done through **Coded Tools** — Python class that implement the `CodedTool` interface.
 
 These tools allow agents to perform specialized operations like API calls, database queries, or computations that go
 beyond the LLM’s native capabilities.
@@ -536,7 +536,7 @@ However, users can **manually provide additional arguments** using the `args` fi
 
 #### Schema of Parameters
 
-Neuro-San supports the following data types:  
+mas-studio supports the following data types:  
 `string`, `int`, `float`, `boolean`, `array` (list), `object` (dict)
 
 * `array` must include an `items` field to define the element type
@@ -555,7 +555,7 @@ Neuro-San supports the following data types:
 
 * Inherit from `CodedTool`
 * Implement either `invoke` or `async_invoke`
-  > Neuro-San prefers `async_invoke`, and falls back to `invoke` if unavailable
+  > mas-studio prefers `async_invoke`, and falls back to `invoke` if unavailable
 * Access LLM and user-provided arguments via `args`
 
 When `invoke` performs blocking I/O, such as synchronous HTTP requests, subprocess calls, or polling with
@@ -697,7 +697,7 @@ class DateTime(CodedTool):
 
 ### Prebuilt Tools (via Toolbox)
 
-Neuro-San includes a powerful **Toolbox** system that allows you to reuse existing tools across agent networks without
+mas-studio includes a powerful **Toolbox** system that allows you to reuse existing tools across agent networks without
 redefining them every time.
 
 These tools are already integrated and can be plugged into agents directly via configuration.
@@ -730,7 +730,7 @@ included in the langchain tools class or the Toolbox config file.
 #### Toolbox Configuration
 
 Toolbox tools are defined in a centralized configuration file.
-This [file](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/internals/run_context/langchain/toolbox/toolbox_info.hocon)
+This [file](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/run_context/langchain/toolbox/toolbox_info.hocon)
 includes definitions for both LangChain tools and shared coded tools. If the tool is defined in the toolbox config, you
 don’t need to redefine it in the agent network — just reference it by name.
 
@@ -781,7 +781,7 @@ See also
 
 * [Toolbox](user_guide.md#toolbox) section of the user guide
 * [Toolbox Info HOCON File Reference](
-    https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/toolbox_info_hocon_reference.md) documentation
+    https://github.com/ashishodu2023/mas-studio/blob/main/docs/toolbox_info_hocon_reference.md) documentation
 
 ---
 
@@ -798,7 +798,7 @@ instructions or tools. This is useful for cross-cutting concerns such as:
 
 A middleware hooks into six points of the agent lifecycle:
 
-> **Note**: The asynchronous variants (`abefore_agent`, etc.) are preferred in the Neuro SAN server environment.
+> **Note**: The asynchronous variants (`abefore_agent`, etc.) are preferred in the mas-studio server environment.
 
 | Hook              | When it runs                        |
 |-------------------|-------------------------------------|
@@ -971,7 +971,7 @@ of the user guide.
 By default, when you run:
 
 ```bash
-python -m neuro_san_studio run
+mas-studio run
 ```
 
 * The server logs go to logs/server.log.
@@ -987,16 +987,16 @@ Additionally, you will see logs on your terminal. Checking these files is useful
 
 ## 10. How to Stop the servers
 
-When you are running the server in the foreground (via `python -m neuro_san_studio run`), simply press:
+When you are running the server in the foreground (via `mas-studio run`), simply press:
 
 * `CTRL + C` on Windows/Mac/Linux terminals
-* This will terminate both the nsflow client and the `neuro_san` server gracefully.
+* This will terminate both the web UI client and the agent server gracefully.
 
 If you launched them separately, you would stop each process individually (again by `CTRL + C` or sending a kill signal).
 
 ---
 
-## 11. Key Aspects of Neuro AI Multi-Agent Accelerator
+## 11. Key Aspects of mas-studio
 
 * **Flexibility of Use**: Define any agent network structure using `.hocon` files, easily adjustable for different use
 cases and tasks.
@@ -1021,6 +1021,6 @@ You’ve now seen how to:
 * Check logs and stop the server.
 
 Feel free to be creative, explore adding more complex agents, linking them in various ways, or building advanced coded
-tools. We hope you find Neuro AI Multi-Agent Accelerator intuitive, powerful, and adaptable to your needs.
+tools. We hope you find mas-studio intuitive, powerful, and adaptable to your needs.
 
 ---

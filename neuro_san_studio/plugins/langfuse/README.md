@@ -4,7 +4,7 @@ Provides observability and tracing for AI/ML workloads using [Langfuse](https://
 
 ## Overview
 
-Langfuse tracing is built into neuro-san itself — there is no plugin class to load.
+Langfuse tracing is built into the runtime itself — there is no plugin class to load.
 Installing the optional dependency and setting the environment variables below enables
 comprehensive monitoring and analysis of LLM interactions, including:
 
@@ -25,7 +25,7 @@ pip install -r neuro_san_studio/plugins/langfuse/requirements.txt
 or, when installing the package:
 
 ```bash
-pip install "neuro-san-studio[langfuse]"
+pip install "mas-studio[langfuse]"
 ```
 
 The deployment Docker image (`deploy/Dockerfile`) installs it by default.
@@ -92,7 +92,7 @@ Note: when deploying with `deploy/run.sh`, only `LANGFUSE_ENABLED`, `LANGFUSE_SE
 ### Duplicate traces
 
 If every observation in a trace appears exactly twice, a second LangChain
-`CallbackHandler` is registered in the server process on top of neuro-san's built-in
+`CallbackHandler` is registered in the server process on top of the runtime's built-in
 one (LangChain dedupes handlers by object identity only). Make sure no custom code
 registers its own Langfuse handler via `register_configure_hook` — the old studio
 `LangfusePlugin` did exactly this and was removed for that reason (see issue #1292).

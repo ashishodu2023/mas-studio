@@ -112,4 +112,4 @@ class TestReadJobLog(IsolatedAsyncioTestCase):
         with patch.dict("os.environ", {"NSFLOW_JOB_ID": "", "NSFLOW_JOB_DIR": ""}):
             result: str = await ReadJobLog().async_invoke({}, {})
 
-        self.assertEqual(result, "Error: Not running as an nsflow job -- there is no per-job log to read.")
+        self.assertEqual(result, "Error: Not running as a web UI job -- there is no per-job log to read.")

@@ -67,7 +67,7 @@ class PhoenixPlugin(BasePlugin):
         """
         return {
             # Phoenix / OpenTelemetry defaults
-            "otel_service_name": os.getenv("OTEL_SERVICE_NAME", "neuro-san-demos"),
+            "otel_service_name": os.getenv("OTEL_SERVICE_NAME", "mas-studio"),
             "otel_service_version": os.getenv("OTEL_SERVICE_VERSION", "dev"),
             "otel_exporter_otlp_traces_endpoint": os.getenv(
                 "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
@@ -111,7 +111,7 @@ class PhoenixPlugin(BasePlugin):
             # Already configured by us or someone else
             return
 
-        service_name = os.getenv("OTEL_SERVICE_NAME", "neuro-san-demos")
+        service_name = os.getenv("OTEL_SERVICE_NAME", "mas-studio")
         service_version = os.getenv("OTEL_SERVICE_VERSION", "dev")
 
         # pylint: disable=invalid-name
@@ -266,7 +266,7 @@ class PhoenixPlugin(BasePlugin):
     def set_environment_variables(self) -> None:
         """Set Phoenix and OpenTelemetry environment variables."""
         # Phoenix / OpenTelemetry envs
-        os.environ["OTEL_SERVICE_NAME"] = self.config.get("otel_service_name", "neuro-san-demos")
+        os.environ["OTEL_SERVICE_NAME"] = self.config.get("otel_service_name", "mas-studio")
         os.environ["OTEL_SERVICE_VERSION"] = self.config.get("otel_service_version", "dev")
         os.environ["OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"] = self.config.get(
             "otel_exporter_otlp_traces_endpoint", "http://localhost:6006/v1/traces"

@@ -1,6 +1,6 @@
-# Contributing to Neuro SAN Studio
+# Contributing to mas-studio
 
-Thank you for your interest in contributing to Neuro SAN Studio! This document provides guidelines and instructions for contributing to the project.
+Thank you for your interest in contributing to mas-studio! This document provides guidelines and instructions for contributing to the project.
 
 ## Table of Contents
 
@@ -19,17 +19,17 @@ This project adheres to the [Contributor Covenant Code of Conduct v2.1](CODE_OF_
 
 We are committed to providing a welcoming and inclusive environment for all contributors, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, religion, or sexual identity and orientation.
 
-Please report any unacceptable behavior to **labgithub@cognizant.com**.
+Please report any unacceptable behavior on the [mas-studio issue tracker](https://github.com/ashishodu2023/mas-studio/issues).
 
 ## Getting Started
 
 Before you begin contributing, please:
 
 1. Read the [README.md](README.md) to understand the project
-2. Review the [User Guide](docs/user_guide.md) to understand how Neuro SAN works
+2. Review the [User Guide](docs/user_guide.md) to understand how mas-studio works
 3. Check out the [Tutorial](docs/tutorial.md) to get hands-on experience
-4. Browse existing [Issues](https://github.com/cognizant-ai-lab/neuro-san-studio/issues) and [Pull Requests](https://github.com/cognizant-ai-lab/neuro-san-studio/pulls)
-5. Browse existing [Discussions](https://github.com/cognizant-ai-lab/neuro-san-studio/discussions) to see if your topic has already been addressed
+4. Browse existing [Issues](https://github.com/ashishodu2023/mas-studio/issues) and [Pull Requests](https://github.com/ashishodu2023/mas-studio/pulls)
+5. Browse existing [Discussions](https://github.com/ashishodu2023/mas-studio/discussions) to see if your topic has already been addressed
 
 ## Development Environment Setup
 
@@ -43,13 +43,13 @@ Before you begin contributing, please:
 
 1. **Fork the repository**
 
-   Visit [https://github.com/cognizant-ai-lab/neuro-san-studio](https://github.com/cognizant-ai-lab/neuro-san-studio) and click the "Fork" button.
+   Visit [https://github.com/ashishodu2023/mas-studio](https://github.com/ashishodu2023/mas-studio) and click the "Fork" button.
 
 2. **Clone your fork**
 
    ```bash
-   git clone https://github.com/your-username/neuro-san-studio.git
-   cd neuro-san-studio
+   git clone https://github.com/your-username/mas-studio.git
+   cd mas-studio
    ```
 
 3. **Set up the development environment**
@@ -94,7 +94,7 @@ Before you begin contributing, please:
 6. **Add upstream remote**
 
    ```bash
-   git remote add upstream https://github.com/cognizant-ai-lab/neuro-san-studio.git
+   git remote add upstream https://github.com/ashishodu2023/mas-studio.git
    ```
 
 ## How to Contribute
@@ -113,9 +113,9 @@ We welcome various types of contributions:
 
 ### Finding Something to Work On
 
-- Check the [Issues](https://github.com/cognizant-ai-lab/neuro-san-studio/issues) page for open issues
+- Check the [Issues](https://github.com/ashishodu2023/mas-studio/issues) page for open issues
 - Look for issues labeled `good first issue` or `help wanted`
-- If you have a new idea, open a new [discussion](https://github.com/cognizant-ai-lab/neuro-san-studio/discussions) first to discuss it with maintainers
+- If you have a new idea, open a new [discussion](https://github.com/ashishodu2023/mas-studio/discussions) first to discuss it with maintainers
 
 ### Creating a Branch
 
@@ -169,7 +169,7 @@ make test-integration   # run integration test
 make test-smoke         # run packaged-install smoke tests (builds a wheel and installs it; slow)
 
 required to run the following steps 1st:
-- goto top level neuro-san-studio
+- goto top level mas-studio
 - make install
 - ". venv/bin/activate"
 - export PYTHONPATH=`pwd`
@@ -262,7 +262,7 @@ One-line commit messages are usually sufficient, but if your commit is complex, 
    ```
 
 2. **Create a Pull Request**
-   - Go to the [repository](https://github.com/cognizant-ai-lab/neuro-san-studio)
+   - Go to the [repository](https://github.com/ashishodu2023/mas-studio)
    - Click "New Pull Request"
    - Select your fork and branch
    - Fill out the PR template with:
@@ -345,8 +345,8 @@ git rebase main
 ### Getting Help
 
 - **Documentation**: Check [docs/](docs/) for guides and tutorials
-- **Issues**: Search existing [issues](https://github.com/cognizant-ai-lab/neuro-san-studio/issues) or create a new one
-- **Discussions**: Use [GitHub Discussions](https://github.com/cognizant-ai-lab/neuro-san-studio/discussions) for questions and ideas
+- **Issues**: Search existing [issues](https://github.com/ashishodu2023/mas-studio/issues) or create a new one
+- **Discussions**: Use [GitHub Discussions](https://github.com/ashishodu2023/mas-studio/discussions) for questions and ideas
 
 ### Communication Channels
 
@@ -356,26 +356,21 @@ git rebase main
 
 ### Links
 
-- **Main Library**: [Neuro SAN](https://github.com/cognizant-ai-lab/neuro-san)
-- **YouTube**: [Decision AI](https://www.youtube.com/@decision-ai)
-- **Website**: [Cognizant AI Lab](https://www.cognizant.com/us/en/ai-lab)
-- **X**: [@cognizantailab](https://x.com/cognizantailab)
-- **LinkedIn**: [Cognizant AI Lab](https://www.linkedin.com/showcase/cognizant-ai-lab)
-- **Blog**: [Medium](https://medium.com/@evolutionmlmail)
+- **Repository**: [mas-studio](https://github.com/ashishodu2023/mas-studio)
 
 ## License
 
-By contributing to Neuro SAN Studio, you agree that your contributions will be licensed under the project's [Apache 2.0 License](LICENSE.txt).
+By contributing to mas-studio, you agree that your contributions will be licensed under the project's [Apache 2.0 License](LICENSE.txt).
 
 ## Questions?
 
 If you have questions about contributing, please:
 
 1. Check existing documentation
-2. Search [GitHub Discussions](https://github.com/cognizant-ai-lab/neuro-san-studio/discussions) for similar questions
-3. Ask in [GitHub Discussions](https://github.com/cognizant-ai-lab/neuro-san-studio/discussions) - this is the best place for questions!
+2. Search [GitHub Discussions](https://github.com/ashishodu2023/mas-studio/discussions) for similar questions
+3. Ask in [GitHub Discussions](https://github.com/ashishodu2023/mas-studio/discussions) - this is the best place for questions!
 4. Search existing issues (for bug reports only)
 
 For general support, see [SUPPORT.md](SUPPORT.md).
 
-Thank you for contributing to Neuro SAN Studio!
+Thank you for contributing to mas-studio!

@@ -1,6 +1,6 @@
 # Phoenix AI Observability Plugin
 
-This plugin integrates [Arize Phoenix](https://arize.com/phoenix/) for AI observability in Neuro SAN Studio, providing comprehensive monitoring and analysis of LLM interactions.
+This plugin integrates [Arize Phoenix](https://arize.com/phoenix/) for AI observability in mas-studio, providing comprehensive monitoring and analysis of LLM interactions.
 
 ## Features
 
@@ -9,7 +9,7 @@ This plugin integrates [Arize Phoenix](https://arize.com/phoenix/) for AI observ
 - **Web UI** for inspecting agent conversations and LLM calls at `http://localhost:6006`
 - **Performance metrics** including latency, token usage, and cost estimates
 - **Trace visualization** for understanding multi-agent interactions
-- **Plugin-based architecture** for clean, non-invasive integration with Neuro SAN Studio
+- **Plugin-based architecture** for clean, non-invasive integration with mas-studio
 - **Dual initialization modes** with automatic fallback for maximum compatibility
 
 ## Installation
@@ -27,7 +27,7 @@ PHOENIX_ENABLED=true
 PHOENIX_AUTOSTART=true
 ```
 
-**Note:** Phoenix is now integrated as a plugin that initializes when the Neuro SAN server starts. The plugin handles all instrumentation automatically when enabled.
+**Note:** Phoenix is now integrated as a plugin that initializes when the mas-studio server starts. The plugin handles all instrumentation automatically when enabled.
 
 ## Configuration
 
@@ -48,7 +48,7 @@ PHOENIX_AUTOSTART=true
 | `PHOENIX_PORT` | `6006` | Phoenix server port |
 | `PHOENIX_PROJECT_NAME` | `default` | Project name for grouping traces |
 | `PHOENIX_OTEL_REGISTER` | `true` | Use phoenix.otel.register() for initialization (fallback to manual if false) |
-| `OTEL_SERVICE_NAME` | `neuro-san-demos` | Service name for OpenTelemetry |
+| `OTEL_SERVICE_NAME` | `mas-studio` | Service name for OpenTelemetry |
 | `OTEL_SERVICE_VERSION` | `dev` | Service version |
 | `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | `http://localhost:6006/v1/traces` | OTLP traces endpoint |
 
@@ -65,7 +65,7 @@ PHOENIX_AUTOSTART=true
 PHOENIX_ENABLED=true
 PHOENIX_AUTOSTART=true
 PHOENIX_PROJECT_NAME=my-project
-OTEL_SERVICE_NAME=neuro-san-studio
+OTEL_SERVICE_NAME=mas-studio
 OTEL_SERVICE_VERSION=1.0.0
 ```
 
@@ -75,7 +75,7 @@ OTEL_SERVICE_VERSION=1.0.0
 
 Phoenix observability is implemented as a self-contained plugin following a refactoring in [PR #404](https://github.com/cognizant-ai-lab/neuro-san-studio/pull/404). The design prioritizes:
 
-- **Non-invasive integration**: Phoenix initialization occurs only when the Neuro SAN server starts, not during pip operations or tests
+- **Non-invasive integration**: Phoenix initialization occurs only when the mas-studio server starts, not during pip operations or tests
 - **Centralized logic**: All Phoenix-related code is consolidated in the `neuro_san_studio/plugins/phoenix/` directory
 - **Clean lifecycle management**: The `PhoenixPlugin` class encapsulates server startup, configuration, and shutdown
 
@@ -125,11 +125,11 @@ Once installed and configured, Phoenix will automatically:
 3. Collect traces and send them to Phoenix via OpenTelemetry
 4. Provide a web UI at `http://localhost:6006`
 
-The plugin initializes when the Neuro SAN server starts, ensuring observability is available throughout your agent network's lifecycle.
+The plugin initializes when the mas-studio server starts, ensuring observability is available throughout your agent network's lifecycle.
 
 ### Viewing Traces
 
-1. Start Neuro SAN Studio with Phoenix enabled
+1. Start mas-studio with Phoenix enabled
 2. Open `http://localhost:6006` in your browser
 3. Run your agents and see traces appear in real-time
 

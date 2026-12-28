@@ -23,7 +23,7 @@ This agent network requires the following setup:
 ### Python Dependencies
 
 This agent network requires langchain-anthropic for Anthropic's built-in tool integration.
-This is already included with neuro-san-studio, so no need to install anything new.
+This is already included with mas-studio, so no need to install anything new.
 
 ### Environment Variable
 
@@ -131,5 +131,5 @@ When developing or debugging the Web Search Assistant, keep the following in min
 - [Web Search Tool Specifications](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/web-search-tool)  
   Detailed specifications and parameters for Anthropic's web search tool.
 
-- [Coded Tools Implementation Guide](https://github.com/cognizant-ai-lab/neuro-san-studio/blob/main/docs/user_guide.md#coded-tools)  
-  Learn how to implement and integrate custom coded tools in Neuro-SAN Studio.
+- [Coded Tools Implementation Guide](https://github.com/ashishodu2023/mas-studio/blob/main/docs/user_guide.md#coded-tools)  
+  Learn how to implement and integrate custom coded tools in mas-studio.

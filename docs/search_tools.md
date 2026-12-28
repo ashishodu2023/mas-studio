@@ -1,6 +1,6 @@
-# Neuro SAN Search Tools
+# mas-studio Search Tools
 
-Neuro SAN offers search capability via the following search engines:
+mas-studio offers search capability via the following search engines:
 
 1. [Anthropic Search](#anthropic-search) — Web search via Anthropic's search tool
 2. [Brave Search](#brave-search) — Search using Brave Search API
@@ -28,9 +28,9 @@ _Environment Variables:_
 
 Get an API key by visiting [https://console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys).
 Once you have the API key, set it using the `ANTHROPIC_API_KEY` environment variable. The required
-langchain-anthropic package is already included with neuro-san-studio.
+langchain-anthropic package is already included with mas-studio.
 
-_Example Usage in Neuro San Studio_:
+_Example Usage in mas-studio_:
 
 - [anthropic\_web_search.hocon](../neuro_san_studio/coded_tools/anthropic_web_search.py),
 - available as a tool in [toolbox_info.hocon](../neuro_san_studio/toolbox/toolbox_info.hocon)
@@ -58,7 +58,7 @@ Optionally, you can override the default value by setting `BRAVE_URL` environmen
 a self-hosted Brave Search API clone, or if you want to Switch to a different search engine, like DuckDuckGo). You
 can also configure the request timeout (in seconds) using `BRAVE_TIMEOUT`; the default is 30 seconds.
 
-_Example Usage in Neuro San Studio:_
+_Example Usage in mas-studio:_
 
 - [brave\_search.hocon](../registries/tools/brave_search.hocon),
 - [real\_estate.hocon](../registries/industry/real_estate.hocon),
@@ -82,7 +82,7 @@ Instead, it scrapes:
 
 [https://www.google.com/search?q=<query](https://www.google.com/search?q=<query)\>
 
-_Example Usage in Neuro San Studio_:
+_Example Usage in mas-studio_:
 
 - [ddgs_search.hocon](../registries/tools/ddgs_search.hocon),
 - [agent\_network\_designer.hocon](../registries/agent_network_designer.hocon),
@@ -131,7 +131,7 @@ _Getting an API Key:_
    tool the server exposes for your connection.
 5. For full pricing details, see [https://www.firecrawl.dev/pricing](https://www.firecrawl.dev/pricing)
 
-_Example Usage in Neuro San Studio:_
+_Example Usage in mas-studio:_
 
 - [firecrawl\_search.hocon](../registries/tools/firecrawl_search.hocon),
 - see also [MCP server configuration](../neuro_san_studio/mcp/mcp_info.hocon)
@@ -162,7 +162,7 @@ To use this search tool, you must
 `GOOGLE_SEARCH_TIMEOUT` environment variables. Otherwise, the default values of
 [https://www.googleapis.com/customsearch/v1](https://www.googleapis.com/customsearch/v1) and `30` are used.
 
-_Example Usage in Neuro San Studio_:
+_Example Usage in mas-studio_:
 
 - [google\_search.hocon](../registries/tools/google_search.hocon),
 - available as a tool in [toolbox\_info.hocon](../neuro_san_studio/toolbox/toolbox_info.hocon)
@@ -181,7 +181,7 @@ _Environment Variables:_
 To use this search tool, obtain an API key from: [https://serper.dev/](https://serper.dev/). Once you have the API
 key, set it using the SERPER\_API\_KEY environment variable.
 
-_Example Usage in Neuro San Studio_:
+_Example Usage in mas-studio_:
 
 - Available as a tool in [toolbox\_info.hocon](../neuro_san_studio/toolbox/toolbox_info.hocon)
 
@@ -197,9 +197,9 @@ _Environment Variables:_
 To use this search tool, obtain an API key from:
 [https://platform.openai.com/api-keys](https://platform.openai.com/api-keys). Once you have the API key, set it using
 the `OPENAI_API_KEY` environment variable. The required
-langchain-openai package is already included with neuro-san-studio.
+langchain-openai package is already included with mas-studio.
 
-_Example Usage in Neuro San Studio:_
+_Example Usage in mas-studio:_
 
 - [openai\_web\_search.hocon](../registries/tools/openai_web_search.hocon),
 - available as a tool in [toolbox\_info.hocon](../neuro_san_studio/toolbox/toolbox_info.hocon)
@@ -208,7 +208,7 @@ _Example Usage in Neuro San Studio:_
 
 Serply (serply.io) is a third-party Google Search API service. Like Serper, it does not run a search engine of its
 own: it returns real Google Search results as structured JSON so that you do not have to scrape Google yourself.
-It integrates with Neuro SAN via the Model Context Protocol (MCP), exposing its search verticals as separate tools
+It integrates with mas-studio via the Model Context Protocol (MCP), exposing its search verticals as separate tools
 through a single MCP server at `https://api.serply.io/mcp`:
 
 - **`google_search`** — Google organic web results, with geographic and language localization.
@@ -246,7 +246,7 @@ Serply authenticates with a bare `X-Api-Key` header rather than `Authorization: 
 The server's own documentation, including the full tool list and their arguments, is at
 [https://serply.io/mcp](https://serply.io/mcp).
 
-_Example Usage in Neuro San Studio:_
+_Example Usage in mas-studio:_
 
 - [serply\_search.hocon](../registries/tools/serply_search.hocon),
 - see also [MCP server configuration](../neuro_san_studio/mcp/mcp_info.hocon)
@@ -266,13 +266,13 @@ To use this search tool, obtain an API key from: [https://www.tavily.com/](https
 the API key, set it using the TAVILY\_API\_KEY environment variable. You must also have langchain-tavily installed
 in your virtual environment.
 
-_Example Usage in Neuro San Studio_:
+_Example Usage in mas-studio_:
 
 - Available as a tool in [toolbox\_info.hocon](../neuro_san_studio/toolbox/toolbox_info.hocon)
 
 ## You.com Search
 
-You.com is a developer-focused search platform designed for AI agents and automation. It integrates with Neuro SAN
+You.com is a developer-focused search platform designed for AI agents and automation. It integrates with mas-studio
 via the Model Context Protocol (MCP), exposing three tools through a single MCP server at `https://api.you.com/mcp`:
 
 - **`you-search`** (Web Search API) — Real-time web and news search with advanced filtering options including site
@@ -318,7 +318,7 @@ omit the `Authorization` header — see the commented "free tier" example in
 [mcp\_info.hocon](../neuro_san_studio/mcp/mcp_info.hocon). Only `you-search` and `you-discover` are available on
 this profile.
 
-_Example Usage in Neuro San Studio:_
+_Example Usage in mas-studio:_
 
 - [you\_search.hocon](../registries/tools/you_search.hocon),
 - [internet\_info\_gatherer.hocon](../registries/tools/internet_info_gatherer.hocon) (free tier), used by

@@ -1,6 +1,6 @@
 # Persistent Memory (Mem0) — cloud-backed memory
 
-`PersistentMemoryMiddleware` with the `mem0` backend gives a Neuro-san-studio
+`PersistentMemoryMiddleware` with the `mem0` backend gives a mas-studio
 agent long-term memory that lives in the [Mem0](https://mem0.ai) cloud
 instead of on local disk. Every read and write goes through the Mem0 HTTP
 API: each topic is one Mem0 memory entry, scoped by `app_id` (the agent

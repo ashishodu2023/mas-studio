@@ -1,4 +1,4 @@
-# Copyright © 2025-2026 Cognizant Technology Solutions Corp, www.cognizant.com.
+# Copyright © 2025-2026 the original authors Technology Solutions Corp, www.cognizant.com.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -141,7 +141,7 @@ The network's top-level metadata block, normally the value this network returned
 after the previous save. Send it back unchanged so a save that does not regenerate a value keeps it:
 description, tags and any other key are written as sent; sample_queries is replaced only on a turn
 where the query generator ran; date_created and date_modified are the server's (file mode only).
-reservation and stored_at belong to neuro-san's reservation storage and are ignored if present.
+reservation and stored_at belong to the runtime's reservation storage and are ignored if present.
 Leave the key out only when you hold no block at all: in file mode the server then keeps the block of the
 file it overwrites. A client that sends the key, even as an empty object, owns the block and nothing is read
 from disk, unless the request also names a network to load (agent_network_hocon_file or agent_reservations):
@@ -165,7 +165,7 @@ the loaded network's block then replaces it. A temporary network has nothing to 
 A list of reservation structures describing the temporary agent networks that were created by interacting
 with this agent. By convention, the last one in the list is a top-level handle which may reference any others listed.
 When a reservation is loaded, its metadata block is returned under agent_network_metadata (without the
-reservation and stored_at keys neuro-san's storage adds) and replaces any block sent with the same request.
+reservation and stored_at keys the runtime's storage adds) and replaces any block sent with the same request.
 With skip_designer and no agent_network_definition, the network is only loaded and returned, not saved.
 """,
                             "items": {
@@ -187,7 +187,7 @@ This can be used to invoke the newly created network later on the same server/cl
 Optional per-MCP-server HTTP headers, keyed by server URL, e.g.
 {"https://mcp.example.com/mcp": {"Authorization": "Bearer <token>"}}.
 Lets the designer list tools from OAuth-protected MCP servers and declare them in
-generated networks. nsflow injects headers for every connected server automatically
+generated networks. the web UI injects headers for every connected server automatically
 when chatting with this network; other clients may supply them explicitly.
 No specific URLs are declared here because the set depends on what the user has connected.
 """
@@ -237,7 +237,7 @@ loads a network (see skip_designer in the input schema).
                             "type": "object",
                             "description": """
 The network's top-level metadata block exactly as written into the saved network and as connectivity()
-serves it, minus the reservation and stored_at keys neuro-san's reservation storage adds to a temporary
+serves it, minus the reservation and stored_at keys the runtime's reservation storage adds to a temporary
 network. Send it back unchanged with the next request (see the input schema). Present after a save attempt,
 a rejected temporary-network deploy included, and after a network was loaded from agent_network_hocon_file
 or a reservation; absent otherwise.
@@ -358,7 +358,7 @@ Operational notes:
                 },
                 "to_downstream": {
                     # http_headers carries the per-conversation MCP auth headers an OAuth-capable
-                    # client (nsflow) injects into sly_data for the designer (nsflow injects ALL
+                    # client (the web UI) injects into sly_data for the designer (the web UI injects ALL
                     # connected servers' tokens when chatting with this network). It must flow to
                     # /agent_network_editor so its get_mcp_tool can list OAuth-protected MCP
                     # servers' tools. The other support networks ignore it, and no to_upstream /

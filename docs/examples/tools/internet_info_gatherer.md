@@ -24,7 +24,7 @@ None — this network runs out of the box:
 
 - The you.com MCP server's free tier (`/mcp/free`) needs no API key and no OAuth.
 - `web_fetch`'s packages (`aiohttp`, `beautifulsoup4`, `pypdf`) ship in `requirements.txt`.
-- `python -m neuro_san_studio run` automatically points `AGENT_TOOLBOX_INFO_FILE` at this repo's
+- `mas-studio run` automatically points `AGENT_TOOLBOX_INFO_FILE` at this repo's
   [toolbox_info.hocon](../../../neuro_san_studio/toolbox/toolbox_info.hocon), where `web_fetch` is defined. If you
   override that variable with your own toolbox file, keep a `web_fetch` entry in it.
 

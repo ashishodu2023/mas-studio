@@ -77,7 +77,7 @@ Both space_key and page_id can be found in the URL of a Confluence page:
 - `ocr_languages` (str): Optional Tesseract language selection for image and SVG attachments.
 
 - `save_vector_store` (bool): Save the vector store to a JSON file.
-- `vector_store_path`(str): Path to save/load the vector store (absolute or relative to `neuro-san-studio/neuro_san_studio/coded_tools/pdf_rag/`).
+- `vector_store_path`(str): Path to save/load the vector store (absolute or relative to `mas-studio/neuro_san_studio/coded_tools/pdf_rag/`).
 
 ---
 

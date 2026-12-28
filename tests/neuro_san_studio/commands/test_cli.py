@@ -483,7 +483,7 @@ class TestMainEntryPoint:
     _BUILTIN_RUN_FLAGS = (
         "--server-host",
         "--server-http-port",
-        "--nsflow-port",
+        "--ui-port",
         "--log-level",
         "--thinking-file",
         "--client-only",

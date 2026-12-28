@@ -1,4 +1,4 @@
-# Copyright © 2025-2026 Cognizant Technology Solutions Corp, www.cognizant.com.
+# Copyright © 2025-2026 the original authors Technology Solutions Corp, www.cognizant.com.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,14 +15,14 @@
 # END COPYRIGHT
 
 # Requirements to use this agent network:
-#   - neuro-san >= 0.6.24
+#   - the runtime >= 0.6.24
 #   - A Google account with access to Gmail, Calendar, Drive, Docs, and Sheets.
 #   - Per-user OAuth tokens for Google's hosted Workspace MCP servers. No server-side
 #     credentials or extra packages are needed: authentication is per conversation.
 #
 # Supported authentication methods:
 #   1. OAuth token exchange in the client application. An OAuth-capable client such as
-#      nsflow connects each MCP server below with the user's Google account and passes
+#      the web UI connects each MCP server below with the user's Google account and passes
 #      the resulting bearer tokens via the sly_data "http_headers" input, following the
 #      schema in the agent function definition below.
 #   2. MCP_SERVERS_INFO_FILE with static headers. See
@@ -30,7 +30,7 @@
 #      Note that Google access tokens are short-lived, so the OAuth client flow (which
 #      refreshes tokens automatically) is the practical path.
 #
-# Note: nsflow forces an OAuth connect (blocking chat until it succeeds) for every MCP
+# Note: the web UI forces an OAuth connect (blocking chat until it succeeds) for every MCP
 # server URL listed under `sly_data_schema.http_headers.required`. All five services are
 # required here because the agent's instructions span them; if you only care about a
 # subset, remove the unused URLs from this file's `tools`, `properties`, and `required`
@@ -74,7 +74,7 @@
                 },
 
                 # The schema for the sly_data this network needs as input. Generic clients
-                # read it to know what private data to pass outside the chat stream; nsflow
+                # read it to know what private data to pass outside the chat stream; the web UI
                 # reads the URL keys and the `required` list to know which MCP servers the
                 # user must OAuth-connect before chatting, then injects each server's bearer
                 # token on every message.
@@ -141,7 +141,7 @@
                                     "required": ["Authorization"]
                                 }
                             },
-                            # URLs listed here gate chatting: nsflow forces an OAuth connect and
+                            # URLs listed here gate chatting: the web UI forces an OAuth connect and
                             # redirects to home until each is connected. Set to [] to disable the
                             # gate (declared tokens are still injected opportunistically when
                             # passed); omit `required` entirely to gate every URL declared under

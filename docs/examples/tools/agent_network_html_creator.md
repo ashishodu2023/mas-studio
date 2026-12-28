@@ -17,7 +17,7 @@ To run this agent, ensure the following:
 
 - **Chrome** browser is installed.
 
-- `neuro-san` **version 0.5.37 or higher** is available.
+- the runtime **version 0.5.37 or higher** is available.
 
 ---
 
@@ -44,7 +44,7 @@ the name from `sly_data`.
 
 If you encounter issues, check the following:
 
-- Confirm that `neuro-san` **>= 0.5.37** is installed.
+- Confirm that the runtime **>= 0.5.37** is installed.
 
 - Ensure **Chrome** browser is installed and accessible.
 

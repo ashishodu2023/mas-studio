@@ -215,7 +215,7 @@ Controls token usage vs. cross-skill synthesis:
 - [Agent Skills Specification](https://agentskills.io/specification)    
 Complete format specification for SKILL.md files and skill structure
 
-- [Agent Network Hocon specification](https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/agent_hocon_reference.md#middleware)     
+- [Agent Network Hocon specification](https://github.com/ashishodu2023/mas-studio/blob/main/docs/agent_hocon_reference.md#middleware)     
 How to define middleware instances in agent network configurations
 
 - [AgentMiddleware Overview](https://docs.langchain.com/oss/python/langchain/middleware/overview)   
