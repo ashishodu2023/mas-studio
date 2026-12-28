@@ -21,9 +21,12 @@ test("the page title and brand are mas-studio flow", async () => {
   assert.match(script, /Chat needs a local model/);
   assert.match(styles, /--header: #2c1458/);
   assert.match(styles, /--paper: #f4eefc/);
-  assert.doesNotMatch(html, /Cognizant|Neuro|SAN|nsflow/);
-  assert.doesNotMatch(script, /Cognizant|Neuro AI|nsflow/);
-  assert.doesNotMatch(styles, /Cognizant|Neuro|nsflow/);
+  assert.doesNotMatch(html, /Cognizant|Neuro|\bSAN\b|nsflow/);
+  assert.doesNotMatch(script, /Cognizant|Neuro|\bSAN\b|nsflow/);
+  assert.doesNotMatch(styles, /Cognizant|Neuro|\bSAN\b|nsflow/);
+  assert.match(script, /textContent/);
+  assert.doesNotMatch(script, /innerHTML/);
+  assert.match(script, /Chat did not answer/);
 });
 
 let backend;

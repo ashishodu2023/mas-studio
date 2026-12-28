@@ -2,12 +2,30 @@ const app = document.getElementById("app");
 const statusLine = document.getElementById("status-line");
 
 function networkPath(id) {
-  return `/networks/${id}`;
+  return `/networks/${String(id).split("/").map(encodeURIComponent).join("/")}`;
 }
 
 function currentNetworkId() {
   const match = window.location.pathname.match(/^\/networks\/(.+)$/);
   return match ? decodeURIComponent(match[1]) : "";
+}
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) {
+    node.className = className;
+  }
+  if (text !== undefined) {
+    node.textContent = text;
+  }
+  return node;
+}
+
+function link(href, text, className) {
+  const node = element("a", className, text);
+  node.href = href;
+  node.dataset.link = "";
+  return node;
 }
 
 async function fetchJson(path, options) {
@@ -41,123 +59,160 @@ async function loadStatus() {
   }
 }
 
+function bannerFor(message) {
+  return element("p", "banner", message);
+}
+
 function renderEmpty(message) {
-  app.innerHTML = `
-    <section class="empty">
-      <h1>mas-studio flow</h1>
-      <p>${message}</p>
-      <a class="back" href="/" data-link>Back to starter networks</a>
-    </section>
-  `;
+  const section = element("section", "empty");
+  section.append(
+    element("h1", "", "mas-studio flow"),
+    element("p", "", message),
+    link("/", "Back to starter networks", "back"),
+  );
+  app.replaceChildren(section);
 }
 
 function renderLanding(networks, status) {
-  const banner = status && !status.chat_available
-    ? `<p class="banner">${status.chat_message || "Chat needs a local model."}</p>`
-    : "";
-  const cards = networks.map((network) => `
-    <article class="card">
-      <h2><a href="${networkPath(network.id)}" data-link>${network.title}</a></h2>
-      <p>${network.description}</p>
-      <a class="open" href="${networkPath(network.id)}" data-link>Open network</a>
-    </article>
-  `).join("");
-  const body = cards
-    ? `<section class="grid">${cards}</section>`
-    : `<section class="empty"><p>No starter networks are available.</p></section>`;
-  app.innerHTML = `
-    <h1>Starter networks</h1>
-    <p class="lead">Open a network and use the chat panel. mas-studio flow talks to the local Python backend.</p>
-    ${banner}
-    ${body}
-  `;
+  const nodes = [
+    element("h1", "", "Starter networks"),
+    element(
+      "p",
+      "lead",
+      "Open a network and use the chat panel. mas-studio flow talks to the local Python backend.",
+    ),
+  ];
+  if (status && !status.chat_available) {
+    nodes.push(bannerFor(status.chat_message || "Chat needs a local model."));
+  }
+  if (!networks.length) {
+    const empty = element("section", "empty");
+    empty.append(element("p", "", "No starter networks are available."));
+    nodes.push(empty);
+    app.replaceChildren(...nodes);
+    return;
+  }
+  const grid = element("section", "grid");
+  for (const network of networks) {
+    const card = element("article", "card");
+    const title = element("h2");
+    title.append(link(networkPath(network.id), network.title || ""));
+    card.append(
+      title,
+      element("p", "", network.description || ""),
+      link(networkPath(network.id), "Open network", "open"),
+    );
+    grid.append(card);
+  }
+  nodes.push(grid);
+  app.replaceChildren(...nodes);
 }
 
-function renderNetwork(network, status) {
+function addChatBubble(log, text, fromUser) {
+  const bubble = element("p", fromUser ? "bubble user" : "bubble", text);
+  log.append(bubble);
+}
+
+function renderNetwork(network) {
   const chatBlocked = !network.chat_available;
-  const banner = chatBlocked
-    ? `<p class="banner">${network.chat_message || "Chat needs a local model."}</p>`
-    : "";
-  const samples = (network.sample_queries || []).map((query) => `<li>${query}</li>`).join("");
-  app.innerHTML = `
-    <a class="back" href="/" data-link>Back to starter networks</a>
-    <div class="layout">
-      <section class="panel">
-        <p class="network-id">${network.id}</p>
-        <h1>${network.title}</h1>
-        <p>${network.description}</p>
-        ${samples ? `<h2>Sample queries</h2><ul class="samples">${samples}</ul>` : ""}
-      </section>
-      <section class="panel">
-        <h2>Chat</h2>
-        ${banner}
-        <div class="chat-log" id="chat-log"><p class="chat-empty">Send a message to start.</p></div>
-        <form class="chat" id="chat-form">
-          <input id="chat-input" name="message" placeholder="Type a message" ${chatBlocked ? "disabled" : ""}>
-          <button type="submit" ${chatBlocked ? "disabled" : ""}>Send</button>
-        </form>
-      </section>
-    </div>
-  `;
-  const form = document.getElementById("chat-form");
+  const back = link("/", "Back to starter networks", "back");
+  const layout = element("div", "layout");
+  const details = element("section", "panel");
+  details.append(
+    element("p", "network-id", network.id || ""),
+    element("h1", "", network.title || ""),
+    element("p", "", network.description || ""),
+  );
+  const samples = network.sample_queries || [];
+  if (samples.length) {
+    const list = element("ul", "samples");
+    for (const query of samples) {
+      list.append(element("li", "", query));
+    }
+    details.append(element("h2", "", "Sample queries"), list);
+  }
+
+  const chat = element("section", "panel");
+  chat.append(element("h2", "", "Chat"));
+  if (chatBlocked) {
+    chat.append(bannerFor(network.chat_message || "Chat needs a local model."));
+  }
+  const log = element("div", "chat-log");
+  log.id = "chat-log";
+  log.append(element("p", "chat-empty", "Send a message to start."));
+  const form = element("form", "chat");
+  form.id = "chat-form";
+  const input = element("input");
+  input.id = "chat-input";
+  input.name = "message";
+  input.placeholder = "Type a message";
+  input.disabled = chatBlocked;
+  const send = element("button", "", "Send");
+  send.type = "submit";
+  send.disabled = chatBlocked;
+  form.append(input, send);
+  chat.append(log, form);
+  layout.append(details, chat);
+  app.replaceChildren(back, layout);
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (chatBlocked) {
       return;
     }
-    const input = document.getElementById("chat-input");
     const message = input.value.trim();
     if (!message) {
       return;
     }
-    const log = document.getElementById("chat-log");
     const empty = log.querySelector(".chat-empty");
     if (empty) {
       empty.remove();
     }
-    log.insertAdjacentHTML("beforeend", `<p class="bubble user">${escapeHtml(message)}</p>`);
+    addChatBubble(log, message, true);
     input.value = "";
-    const { response, payload } = await fetchJson("/api/flow/chat", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ network: network.id, message }),
-    });
-    const reply = response.ok ? payload.reply : (payload.error || "Chat needs a local model.");
-    log.insertAdjacentHTML("beforeend", `<p class="bubble">${escapeHtml(reply)}</p>`);
+    try {
+      const { response, payload } = await fetchJson("/api/flow/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ network: network.id, message }),
+      });
+      const reply = response.ok ? payload.reply : (payload.error || "Chat needs a local model.");
+      addChatBubble(log, reply || "Chat needs a local model.", false);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "Chat did not answer.";
+      addChatBubble(log, `Chat did not answer. ${detail}`, false);
+    }
   });
-}
-
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 }
 
 async function render() {
   const status = await loadStatus();
   const networkId = currentNetworkId();
-  if (!networkId) {
-    const { payload } = await fetchJson("/api/flow/networks");
-    renderLanding(payload.networks || [], status);
-    return;
+  try {
+    if (!networkId) {
+      const { payload } = await fetchJson("/api/flow/networks");
+      renderLanding(payload.networks || [], status);
+      return;
+    }
+    const { response, payload } = await fetchJson(`/api/flow/networks/${networkId}`);
+    if (!response.ok) {
+      renderEmpty("That network is not available.");
+      return;
+    }
+    renderNetwork(payload);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "The page did not load.";
+    renderEmpty(`mas-studio flow could not load this page. ${detail}`);
   }
-  const { response, payload } = await fetchJson(`/api/flow/networks/${networkId}`);
-  if (!response.ok) {
-    renderEmpty("That network is not available.");
-    return;
-  }
-  renderNetwork(payload, status);
 }
 
 document.body.addEventListener("click", (event) => {
-  const link = event.target.closest("[data-link]");
-  if (!link) {
+  const target = event.target.closest("[data-link]");
+  if (!target) {
     return;
   }
   event.preventDefault();
-  window.history.pushState({}, "", link.getAttribute("href"));
+  window.history.pushState({}, "", target.getAttribute("href"));
   render();
 });
 

@@ -18,6 +18,7 @@
 """Hosted login checks that do not start the agent server."""
 
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -76,16 +77,20 @@ def test_session_cookie_round_trip() -> None:
     assert read_session(SECRET, dotted, now=1_001) == "alice.ops"
 
 
-def test_login_page_uses_the_studio_look() -> None:
-    """The hosted login page uses the mas-studio icon and the purple studio header."""
-    page = login_page()
-    assert "<title>mas-studio</title>" in page
-    assert "/mas-studio-icon.png" in page
-    assert "mas-studio flow" in page
-    assert "--header: #2c1458" in page
-    assert "Sign in" in page
-    for forbidden in ("Cognizant", "Neuro AI", "nsflow", "NeuroSan"):
-        assert forbidden not in page
+class TestLoginPageStudioLook:  # pylint: disable=too-few-public-methods
+    """Hosted login page branding."""
+
+    def test_login_page_uses_the_studio_look(self) -> None:
+        """The hosted login page uses the mas-studio icon and the purple studio header."""
+        page = login_page()
+        assert "<title>mas-studio</title>" in page
+        assert "/mas-studio-icon.png" in page
+        assert "mas-studio flow" in page
+        assert "--header: #2c1458" in page
+        assert "Sign in" in page
+        for forbidden in ("Cognizant", "Neuro AI", "nsflow", "NeuroSan"):
+            assert forbidden not in page
+        assert re.search(r"\bSAN\b", page) is None
 
 
 def test_ui_rewrite_changes_the_served_title() -> None:
