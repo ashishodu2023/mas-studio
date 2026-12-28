@@ -273,7 +273,7 @@ async def test_gateway_rejects_anonymous_ui_and_api_and_allows_login() -> None: 
 @pytest.mark.asyncio
 async def test_repeated_failed_logins_are_limited() -> None:
     """Repeated failed logins from one client are refused before another password check."""
-    users = load_users({"MAS_STUDIO_USERS": "alice:password-one"})
+    users = load_users({"MAS_STUDIO_USERS": "alice:password-one,bob:password-two"})
     gateway = create_app(
         users=users,
         secret=SECRET,
@@ -299,8 +299,110 @@ async def test_repeated_failed_logins_are_limited() -> None:
         )
         assert blocked.status == 429
         assert COOKIE_NAME not in blocked.cookies
+
+        other_user = await client.post(
+            "/login",
+            data={"username": "bob", "password": "wrong-password"},
+            headers={"Origin": gateway_origin},
+        )
+        assert other_user.status == 401
     finally:
         await client.close()
+
+
+@pytest.mark.asyncio
+async def test_https_login_behind_a_local_proxy_is_accepted() -> None:
+    """A public HTTPS sign-in is accepted when TLS ends at a local reverse proxy."""
+    users = load_users({"MAS_STUDIO_USERS": "alice:password-one"})
+    gateway = create_app(
+        users=users,
+        secret=SECRET,
+        ui_origin="http://127.0.0.1:9",
+        agent_origin="http://127.0.0.1:9",
+    )
+    client = TestClient(TestServer(gateway))
+    await client.start_server()
+    try:
+        host = client.make_url("/").authority
+        login = await client.post(
+            "/login",
+            data={"username": "alice", "password": "password-one"},
+            headers={
+                "Origin": f"https://{host}",
+                "X-Forwarded-Proto": "https",
+                "X-Forwarded-Host": host,
+            },
+            allow_redirects=False,
+        )
+        assert login.status == 302
+        assert COOKIE_NAME in login.cookies
+    finally:
+        await client.close()
+
+
+@pytest.mark.asyncio
+async def test_login_burst_cannot_bypass_the_failure_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Concurrent failed logins are counted before the password checks finish."""
+    import asyncio
+
+    from mas_studio.hosted import gateway as gateway_module
+
+    started = 0
+
+    async def slow_check(func: object, /, *args: object, **kwargs: object) -> object:
+        nonlocal started
+        started += 1
+        await asyncio.sleep(0.05)
+        return func(*args, **kwargs)
+
+    monkeypatch.setattr(gateway_module.asyncio, "to_thread", slow_check)
+    users = load_users({"MAS_STUDIO_USERS": "alice:password-one"})
+    gateway = create_app(
+        users=users,
+        secret=SECRET,
+        ui_origin="http://127.0.0.1:9",
+        agent_origin="http://127.0.0.1:9",
+    )
+    client = TestClient(TestServer(gateway))
+    await client.start_server()
+    try:
+        gateway_origin = str(client.make_url("/")).rstrip("/")
+
+        async def fail_once() -> int:
+            response = await client.post(
+                "/login",
+                data={"username": "alice", "password": "wrong-password"},
+                headers={"Origin": gateway_origin},
+            )
+            return response.status
+
+        statuses = await asyncio.gather(*[fail_once() for _ in range(8)])
+        assert statuses.count(401) == 5
+        assert statuses.count(429) == 3
+        assert started == 5
+    finally:
+        await client.close()
+
+
+def test_failed_login_map_stays_bounded() -> None:
+    """Expired and excess client entries are removed from the failed-login map."""
+    from mas_studio.hosted.gateway import LOGIN_FAILURE_MAP_LIMIT
+    from mas_studio.hosted.gateway import _prune_login_failures
+    from mas_studio.hosted.gateway import _reserve_login_attempt
+
+    failures: dict[str, list[float]] = {}
+    for index in range(LOGIN_FAILURE_MAP_LIMIT + 25):
+        assert _reserve_login_attempt(failures, f"client-{index}", now=1000.0)
+    assert len(failures) == LOGIN_FAILURE_MAP_LIMIT
+    _prune_login_failures(failures, now=1000.0 + 61)
+    assert failures == {}
+
+
+def test_hosted_tool_guard_does_not_need_deploy_stubs() -> None:
+    """Wheel installs can disable middleware without the deploy directory."""
+    source = (REPO_ROOT / "mas_studio" / "hosted" / "tool_guard.py").read_text(encoding="utf-8")
+    assert "deploy" not in source
+    assert "disabled_shell_tool" not in source
 
 
 def test_hosted_agent_server_uses_the_configured_http_port(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -43,7 +43,10 @@ It serves `basic/hello_world` and `basic/music_nerd`. It does not serve the
 internet information network, and it does not load public MCP servers.
 Model calls go only to the local model URL.
 The hosted launch also leaves out filesystem coded tools and refuses shell
-and file middleware, including when it starts outside the Docker image.
+and file middleware, including when it starts outside the Docker image and
+from a wheel install. When TLS ends at a local reverse proxy, the gateway
+uses `X-Forwarded-Proto` and `X-Forwarded-Host` to accept the public HTTPS
+sign-in.
 It forwards the signed-in `user_id` through the Node frontend and the flow
 API so a per-user memory network can keep records separate.
 

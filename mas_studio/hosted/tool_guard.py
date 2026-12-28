@@ -20,47 +20,35 @@
 from __future__ import annotations
 
 import importlib
-import importlib.util
-import sys
-from pathlib import Path
-from types import ModuleType
-
-DEPLOY_DIR = Path(__file__).resolve().parents[2] / "deploy"
 
 
 def install_hosted_tool_guards() -> None:
     """Refuse shell and file middleware in this process without changing the install."""
-    shell = _load_stub("langchain.agents.middleware.shell_tool", DEPLOY_DIR / "disabled_shell_tool.py")
-    file_search = _load_stub("langchain.agents.middleware.file_search", DEPLOY_DIR / "disabled_file_search.py")
-    middleware = importlib.import_module("langchain.agents.middleware")
-    _refuse_construction(getattr(middleware, "ShellToolMiddleware", None), shell.ShellToolMiddleware)
-    _refuse_construction(
-        getattr(middleware, "FilesystemFileSearchMiddleware", None),
-        file_search.FilesystemFileSearchMiddleware,
+    _refuse_middleware("langchain.agents.middleware", "ShellToolMiddleware", "Shell middleware")
+    _refuse_middleware(
+        "langchain.agents.middleware",
+        "FilesystemFileSearchMiddleware",
+        "Filesystem search middleware",
     )
-    middleware.ShellToolMiddleware = shell.ShellToolMiddleware
-    middleware.FilesystemFileSearchMiddleware = file_search.FilesystemFileSearchMiddleware
     _disable_anthropic_file_tools()
 
 
-def _refuse_construction(existing: object, stub: object) -> None:
-    """Make an already imported middleware class refuse construction."""
-    if existing is None or existing is stub:
+def _refuse_middleware(module_name: str, class_name: str, label: str) -> None:
+    """Replace one middleware constructor with a refusal."""
+    try:
+        module = importlib.import_module(module_name)
+    except ImportError:
         return
-    existing.__init__ = stub.__init__
+    middleware = getattr(module, class_name, None)
+    if middleware is None:
+        return
 
+    def _refuse(self: object, *args: object, **kwargs: object) -> None:
+        """Refuse construction. Nested because it replaces a method on the imported class."""
+        del self, args, kwargs
+        raise RuntimeError(f"{label} is disabled for hosted mas-studio.")
 
-def _load_stub(module_name: str, stub_path: Path) -> ModuleType:
-    """Load a deploy stub and register it under the installed module name."""
-    spec = importlib.util.spec_from_file_location(module_name, stub_path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"Cannot load hosted middleware stub {stub_path}")
-    module = importlib.util.module_from_spec(spec)
-    # Execute before publishing the stub. The stub imports langchain middleware
-    # helpers, and that package imports shell_tool while it initializes.
-    spec.loader.exec_module(module)
-    sys.modules[module_name] = module
-    return module
+    middleware.__init__ = _refuse
 
 
 def _disable_anthropic_file_tools() -> None:

@@ -51,6 +51,7 @@ PUBLIC_PATHS = {"/login", "/logout", "/healthz", "/mas-studio-icon.png"}
 ICON_PATH = Path(__file__).with_name("mas-studio-icon.png")
 LOGIN_FAILURE_LIMIT = 5
 LOGIN_FAILURE_WINDOW_SECONDS = 60
+LOGIN_FAILURE_MAP_LIMIT = 1024
 
 # Product strings that ship inside the prebuilt UI package. The hosted gateway
 # rewrites them when it serves the UI, because this repository does not contain
@@ -173,16 +174,16 @@ async def login_post(request: web.Request) -> web.Response:
     """Check the submitted credentials and set a session cookie."""
     if not _same_origin_login(request):
         return web.Response(text=login_page("Sign-in failed."), content_type="text/html", status=403)
-    client = request.remote or "unknown"
-    if _login_blocked(request.app["login_failures"], client):
-        return web.Response(text=login_page("Sign-in failed."), content_type="text/html", status=429)
     form = await request.post()
     username = str(form.get("username", "")).strip()
     password = str(form.get("password", ""))
+    client = _login_client(request, username)
+    # Reserve the attempt before the password check so a burst cannot pass the limit.
+    if not _reserve_login_attempt(request.app["login_failures"], client):
+        return web.Response(text=login_page("Sign-in failed."), content_type="text/html", status=429)
     # PBKDF2 is deliberately expensive. Keep it off the gateway event loop.
     matched = await asyncio.to_thread(authenticate, request.app["users"], username, password)
     if not matched:
-        _record_login_failure(request.app["login_failures"], client)
         return web.Response(text=login_page("Sign-in failed."), content_type="text/html", status=401)
     request.app["login_failures"].pop(client, None)
     response = web.HTTPFound("/")
@@ -336,27 +337,75 @@ def _upstream_url(origin: str, path_qs: str) -> str:
 
 
 def _same_origin_login(request: web.Request) -> bool:
-    """Return True when the login post comes from this gateway's own origin."""
+    """Return True when the login post comes from this gateway's public origin."""
     origin = request.headers.get("Origin", "").strip()
     candidate = origin or request.headers.get("Referer", "").strip()
     if not candidate:
         return False
     parsed = urlparse(candidate)
-    return parsed.scheme == request.scheme and parsed.netloc == request.host
+    scheme, host = _public_origin(request)
+    return parsed.scheme == scheme and parsed.netloc == host
 
 
-def _login_blocked(failures: dict[str, list[float]], client: str, now: float | None = None) -> bool:
-    """Return True when this client has too many recent failed logins."""
+def _public_origin(request: web.Request) -> tuple[str, str]:
+    """Return the browser-facing scheme and host, including TLS ended at a proxy."""
+    scheme = request.scheme
+    host = request.host
+    if _from_loopback_proxy(request):
+        forwarded_proto = request.headers.get("X-Forwarded-Proto", "").split(",", 1)[0].strip().lower()
+        forwarded_host = request.headers.get("X-Forwarded-Host", "").split(",", 1)[0].strip()
+        if forwarded_proto in {"http", "https"}:
+            scheme = forwarded_proto
+        if forwarded_host:
+            host = forwarded_host
+    return scheme, host
+
+
+def _from_loopback_proxy(request: web.Request) -> bool:
+    """Return True when the immediate peer is a local reverse proxy."""
+    return (request.remote or "") in {"127.0.0.1", "::1"}
+
+
+def _login_client(request: web.Request, username: str) -> str:
+    """Return the rate-limit key for one username and one client address."""
+    address = request.remote or "unknown"
+    if _from_loopback_proxy(request):
+        forwarded = request.headers.get("X-Forwarded-For", "").split(",", 1)[0].strip()
+        if forwarded:
+            address = forwarded
+    return f"{address}\n{username}"
+
+
+def _reserve_login_attempt(failures: dict[str, list[float]], client: str, now: float | None = None) -> bool:
+    """Record one login attempt and return False when this client is already limited."""
     current = time.time() if now is None else now
-    recent = [stamp for stamp in failures.get(client, []) if current - stamp < LOGIN_FAILURE_WINDOW_SECONDS]
+    _prune_login_failures(failures, current)
+    recent = failures.get(client, [])
+    if len(recent) >= LOGIN_FAILURE_LIMIT:
+        return False
+    recent.append(current)
     failures[client] = recent
-    return len(recent) >= LOGIN_FAILURE_LIMIT
+    _prune_login_failures(failures, current)
+    return True
 
 
-def _record_login_failure(failures: dict[str, list[float]], client: str, now: float | None = None) -> None:
-    """Record one failed login for rate limiting."""
-    current = time.time() if now is None else now
-    failures.setdefault(client, []).append(current)
+def _prune_login_failures(failures: dict[str, list[float]], now: float) -> None:
+    """Drop expired attempts and keep the failure map within its size limit."""
+    stale = []
+    for client, stamps in failures.items():
+        recent = [stamp for stamp in stamps if now - stamp < LOGIN_FAILURE_WINDOW_SECONDS]
+        if recent:
+            failures[client] = recent
+        else:
+            stale.append(client)
+    for client in stale:
+        failures.pop(client, None)
+    overflow = len(failures) - LOGIN_FAILURE_MAP_LIMIT
+    if overflow <= 0:
+        return
+    oldest = sorted(failures, key=lambda client: max(failures[client]))
+    for client in oldest[:overflow]:
+        failures.pop(client, None)
 
 
 def _forward_headers(headers: object, user: str) -> dict[str, str]:
