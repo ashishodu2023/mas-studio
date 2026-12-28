@@ -1,0 +1,57 @@
+# Hosted mas-studio
+
+`mas-studio host` starts the multi-user app. The web UI and the agent API are
+reachable only after login. The login gateway is the public port. The UI and the
+agent server listen on loopback.
+
+## Required settings
+
+Set these before starting:
+
+- `MAS_STUDIO_SESSION_SECRET`: at least 32 characters. Signs the session cookie.
+- `MAS_STUDIO_USERS`: comma-separated `username:password` entries, or
+  `MAS_STUDIO_USERS_FILE` with one `username:password` per line.
+- One model credential, the same as a local run. See [api_key.md](api_key.md).
+
+Passwords must be at least 8 characters. Do not commit real passwords or the
+session secret.
+
+## Start
+
+```bash
+export MAS_STUDIO_SESSION_SECRET="replace-with-a-long-random-secret"
+export MAS_STUDIO_USERS="alice:replace-this-password,bob:replace-this-password"
+export OPENAI_API_KEY="..."
+mas-studio host
+```
+
+Open [http://localhost:8000/](http://localhost:8000/). Unauthenticated requests to
+the UI and to `/api/` are rejected. After sign-in, the gateway proxies the UI and
+the agent API. Direct agent API calls use the `/agent/` prefix, for example
+`/agent/api/v1/basic/hello_world/connectivity`.
+
+The hosted launch turns on designer reservations, applies
+`registries/manifest_multiuser_overlay.hocon`, selects the multi-user designer
+toolbox, and sets `AGENT_TOOL_PATH_ONLY=true`.
+
+## Container
+
+```bash
+./deploy/build.sh
+SERVICE_ENV_FILE=./hosted.env ./deploy/run.sh
+```
+
+The image keeps the multi-user hardening in `deploy/`: file-management and code
+execution tools are left out, and shell and filesystem middleware are stubbed.
+The container entrypoint starts the UI, the agent server, and the login gateway.
+Publish port 8000. Ports 8080, 8081, and 4173 stay inside the container.
+
+`hosted.env` must include the session secret, the user list, and a model
+credential.
+
+## UI title
+
+The hosted gateway serves the mas-studio icon and rewrites the prebuilt UI title
+to mas-studio when it proxies the page. The UI package itself is a dependency.
+Its source is not in this repository, so the files inside that package still
+contain the upstream title until that package is rebuilt.

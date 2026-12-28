@@ -14,13 +14,14 @@
 # limitations under the License.
 #
 # END COPYRIGHT
+# Modified for mas-studio.
 
 # Script that runs the docker file locally with proper mounts
 # Usage: run.sh <CONTAINER_VERSION>
 #
 
 # If either of these change, also change the env var in build.sh
-export SERVICE_TAG=${SERVICE_TAG:-neuro-san-studio}
+export SERVICE_TAG=${SERVICE_TAG:-mas-studio}
 export SERVICE_VERSION=${SERVICE_VERSION:-0.0.1}
 
     # Check for an environment file to pass to the docker run command.
@@ -96,6 +97,10 @@ function run() {
         -e OPENAI_API_KEY \
         -e OPENAI_API_BASE \
         -e ANTHROPIC_API_KEY \
+        -e MAS_STUDIO_USERS \
+        -e MAS_STUDIO_USERS_FILE \
+        -e MAS_STUDIO_SESSION_SECRET \
+        -e MAS_STUDIO_COOKIE_SECURE \
         -e LANGFUSE_ENABLED \
         -e LANGFUSE_SECRET_KEY \
         -e LANGFUSE_PUBLIC_KEY \
@@ -110,7 +115,7 @@ function run() {
         -e TOOL_REGISTRY_FILE=$1 \
         ${env_file_cmd} \
         -p $SERVICE_HTTP_PORT:$SERVICE_HTTP_PORT \
-            neuro-san/${SERVICE_TAG}:$CONTAINER_VERSION"
+            ${SERVICE_TAG}:$CONTAINER_VERSION"
 
     if [ "${OS}" == "Darwin" ];then
         # Host networking does not work for non-Linux operating systems

@@ -1,0 +1,321 @@
+# Copyright © 2025-2026 Cognizant Technology Solutions Corp, www.cognizant.com.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# END COPYRIGHT
+# New file for the mas-studio hosted app.
+
+"""Login gateway in front of the hosted mas-studio UI and agent API."""
+
+from __future__ import annotations
+
+import asyncio
+import html
+from pathlib import Path
+from urllib.parse import urljoin
+
+from aiohttp import ClientSession
+from aiohttp import WSMsgType
+from aiohttp import web
+
+from mas_studio.hosted.auth import COOKIE_NAME
+from mas_studio.hosted.auth import authenticate
+from mas_studio.hosted.auth import issue_session
+from mas_studio.hosted.auth import read_session
+
+HOP_BY_HOP = {
+    "connection",
+    "keep-alive",
+    "proxy-authenticate",
+    "proxy-authorization",
+    "te",
+    "trailers",
+    "transfer-encoding",
+    "upgrade",
+    "host",
+    "content-length",
+    "content-encoding",
+}
+PUBLIC_PATHS = {"/login", "/logout", "/healthz", "/mas-studio-icon.png"}
+ICON_PATH = Path(__file__).with_name("mas-studio-icon.png")
+
+# Product strings that ship inside the prebuilt UI package. The hosted gateway
+# rewrites them when it serves the UI, because this repository does not contain
+# that UI source.
+UI_REWRITES = (
+    ("<title>Neuro AI MAA</title>", "<title>mas-studio</title>"),
+    ("Neuro AI - Multi-Agent Accelerator Client", "mas-studio"),
+    ('href="/nsflow.svg"', 'href="/mas-studio-icon.png"'),
+)
+
+
+def login_page(error: str = "") -> str:
+    """Return the mas-studio login page."""
+    error_html = f'<p class="error">{html.escape(error)}</p>' if error else ""
+    return f"""<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>mas-studio</title>
+    <link rel="icon" href="/mas-studio-icon.png">
+    <style>
+      body {{ font-family: sans-serif; background: #f6f3fb; color: #2b2140; margin: 0; }}
+      main {{ max-width: 22rem; margin: 12vh auto; background: white; padding: 2rem;
+             border-radius: 12px; box-shadow: 0 8px 24px rgba(80, 40, 140, 0.12); }}
+      img {{ display: block; margin: 0 auto 1rem; }}
+      h1 {{ text-align: center; font-size: 1.4rem; margin: 0 0 1.25rem; }}
+      label {{ display: block; margin: 0.75rem 0 0.25rem; }}
+      input {{ width: 100%; box-sizing: border-box; padding: 0.5rem; }}
+      button {{ margin-top: 1.25rem; width: 100%; padding: 0.6rem; background: #6d3cc7;
+               color: white; border: 0; border-radius: 6px; }}
+      .error {{ color: #9b1c1c; }}
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/mas-studio-icon.png" alt="mas-studio" width="72" height="72">
+      <h1>mas-studio</h1>
+      {error_html}
+      <form method="post" action="/login">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit">Sign in</button>
+      </form>
+    </main>
+  </body>
+</html>
+"""
+
+
+def rewrite_ui_body(body: bytes, content_type: str) -> bytes:
+    """Rewrite hosted UI product strings in HTML and JavaScript responses."""
+    lowered = content_type.lower()
+    if "text/html" not in lowered and "javascript" not in lowered:
+        return body
+    text = body.decode("utf-8", errors="surrogateescape")
+    for old, new in UI_REWRITES:
+        text = text.replace(old, new)
+    return text.encode("utf-8", errors="surrogateescape")
+
+
+def _wants_html(request: web.Request) -> bool:
+    """Return True when the client is a browser navigation rather than an API call."""
+    if (
+        request.path.startswith("/api/")
+        or request.path.startswith("/agent/")
+        or request.path == "/agent"
+        or request.path.startswith("/mcp")
+    ):
+        return False
+    accept = request.headers.get("Accept", "")
+    return "text/html" in accept or accept in ("", "*/*")
+
+
+def create_app(
+    *,
+    users: dict[str, str],
+    secret: bytes,
+    ui_origin: str,
+    agent_origin: str,
+    cookie_secure: bool = False,
+) -> web.Application:
+    """Build the hosted gateway application."""
+    app = web.Application()
+    app["users"] = users
+    app["secret"] = secret
+    app["ui_origin"] = ui_origin.rstrip("/")
+    app["agent_origin"] = agent_origin.rstrip("/")
+    app["cookie_secure"] = cookie_secure
+    app.router.add_get("/healthz", healthz)
+    app.router.add_get("/mas-studio-icon.png", icon)
+    app.router.add_get("/login", login_get)
+    app.router.add_post("/login", login_post)
+    app.router.add_route("*", "/logout", logout)
+    app.router.add_route("*", "/{path:.*}", proxy)
+    return app
+
+
+async def healthz(_request: web.Request) -> web.Response:
+    """Liveness probe for the gateway. It does not expose the UI or the agent API."""
+    return web.json_response({"status": "ok", "product": "mas-studio"})
+
+
+async def icon(_request: web.Request) -> web.FileResponse:
+    """Serve the mas-studio icon."""
+    return web.FileResponse(ICON_PATH)
+
+
+async def login_get(request: web.Request) -> web.Response:
+    """Show the login form, or send an already signed-in user to the UI."""
+    if _current_user(request):
+        raise web.HTTPFound("/")
+    return web.Response(text=login_page(), content_type="text/html")
+
+
+async def login_post(request: web.Request) -> web.Response:
+    """Check the submitted credentials and set a session cookie."""
+    form = await request.post()
+    username = str(form.get("username", "")).strip()
+    password = str(form.get("password", ""))
+    if not authenticate(request.app["users"], username, password):
+        return web.Response(text=login_page("Sign-in failed."), content_type="text/html", status=401)
+    response = web.HTTPFound("/")
+    response.set_cookie(
+        COOKIE_NAME,
+        issue_session(request.app["secret"], username),
+        httponly=True,
+        samesite="Lax",
+        secure=bool(request.app["cookie_secure"]),
+        path="/",
+    )
+    raise response
+
+
+async def logout(_request: web.Request) -> web.Response:
+    """Clear the session cookie."""
+    response = web.HTTPFound("/login")
+    response.del_cookie(COOKIE_NAME, path="/")
+    raise response
+
+
+async def proxy(request: web.Request) -> web.StreamResponse:
+    """Require login, then proxy the UI and the agent API."""
+    user = _current_user(request)
+    if user is None:
+        if _wants_html(request):
+            raise web.HTTPFound("/login")
+        return web.json_response({"error": "login required"}, status=401)
+
+    if request.headers.get("Upgrade", "").lower() == "websocket":
+        return await _proxy_websocket(request, user)
+
+    origin, upstream_path = _upstream_target(request)
+    target = urljoin(origin + "/", upstream_path.lstrip("/"))
+    headers = _forward_headers(request.headers, user)
+    timeout = request.app.get("client_timeout")
+    session_kwargs = {}
+    if timeout is not None:
+        session_kwargs["timeout"] = timeout
+    async with ClientSession(**session_kwargs) as session:
+        async with session.request(
+            request.method,
+            target,
+            headers=headers,
+            data=request.content if request.can_read_body else None,
+            allow_redirects=False,
+        ) as upstream:
+            content_type = upstream.headers.get("Content-Type", "")
+            rewrite = "text/html" in content_type.lower() or "javascript" in content_type.lower()
+            response = web.StreamResponse(status=upstream.status, reason=upstream.reason)
+            _copy_upstream_headers(upstream.headers, response)
+            if rewrite:
+                body = rewrite_ui_body(await upstream.read(), content_type)
+                response.headers["Content-Length"] = str(len(body))
+                await response.prepare(request)
+                await response.write(body)
+                await response.write_eof()
+                return response
+            await response.prepare(request)
+            async for chunk in upstream.content.iter_chunked(64 * 1024):
+                await response.write(chunk)
+            await response.write_eof()
+            return response
+
+
+async def _proxy_websocket(request: web.Request, user: str) -> web.WebSocketResponse:
+    """Proxy a browser websocket to the UI backend after login."""
+    origin, upstream_path = _upstream_target(request)
+    origin = origin.replace("http://", "ws://").replace("https://", "wss://")
+    target = urljoin(origin + "/", upstream_path.lstrip("/"))
+    client_ws = web.WebSocketResponse()
+    await client_ws.prepare(request)
+    headers = _forward_headers(request.headers, user)
+    async with ClientSession() as session:
+        async with session.ws_connect(target, headers=headers) as upstream:
+
+            async def client_to_upstream() -> None:
+                async for message in client_ws:
+                    if message.type == WSMsgType.TEXT:
+                        await upstream.send_str(message.data)
+                    elif message.type == WSMsgType.BINARY:
+                        await upstream.send_bytes(message.data)
+                    elif message.type in (WSMsgType.CLOSE, WSMsgType.ERROR):
+                        break
+
+            async def upstream_to_client() -> None:
+                async for message in upstream:
+                    if message.type == WSMsgType.TEXT:
+                        await client_ws.send_str(message.data)
+                    elif message.type == WSMsgType.BINARY:
+                        await client_ws.send_bytes(message.data)
+                    elif message.type in (WSMsgType.CLOSE, WSMsgType.ERROR):
+                        break
+
+            await asyncio.wait(
+                [
+                    asyncio.create_task(client_to_upstream()),
+                    asyncio.create_task(upstream_to_client()),
+                ],
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+    await client_ws.close()
+    return client_ws
+
+
+def _current_user(request: web.Request) -> str | None:
+    """Return the signed-in username, if the session cookie is valid."""
+    return read_session(request.app["secret"], request.cookies.get(COOKIE_NAME))
+
+
+def _upstream_target(request: web.Request) -> tuple[str, str]:
+    """Return the upstream origin and path for a hosted request.
+
+    The UI backend serves the browser app and the same-origin agent routes the
+    browser calls. Paths under ``/agent/`` go to the agent server itself, with
+    that prefix removed, so an authenticated client can call the agent API
+    directly. Both paths require login before this function runs.
+    """
+    path_qs = request.path_qs
+    if request.path == "/agent" or request.path.startswith("/agent/"):
+        stripped = path_qs[len("/agent") :] or "/"
+        if not stripped.startswith("/"):
+            stripped = "/" + stripped
+        return request.app["agent_origin"], stripped
+    if request.path == "/mcp" or request.path.startswith("/mcp/"):
+        return request.app["agent_origin"], path_qs
+    return request.app["ui_origin"], path_qs
+
+
+def _copy_upstream_headers(headers: object, response: web.StreamResponse) -> None:
+    """Copy upstream response headers except hop-by-hop headers."""
+    for key, value in headers.items():  # type: ignore[attr-defined]
+        if key.lower() not in HOP_BY_HOP:
+            response.headers[key] = value
+
+
+def _forward_headers(headers: object, user: str) -> dict[str, str]:
+    """Copy request headers for the upstream call and attach the signed-in user."""
+    forwarded: dict[str, str] = {}
+    items = headers.items()  # type: ignore[attr-defined]
+    for key, value in items:
+        lowered = key.lower()
+        if lowered in HOP_BY_HOP or lowered == "cookie" or lowered == "accept-encoding":
+            continue
+        forwarded[key] = value
+    forwarded["Accept-Encoding"] = "identity"
+    forwarded["X-Mas-Studio-User"] = user
+    forwarded["user_id"] = user
+    return forwarded

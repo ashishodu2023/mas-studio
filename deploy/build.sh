@@ -14,6 +14,7 @@
 # limitations under the License.
 #
 # END COPYRIGHT
+# Modified for mas-studio.
 
 # Script used to build the container
 # Usage:
@@ -24,7 +25,7 @@
 #
 
 # If either of these change, also change the env var in run.sh
-export SERVICE_TAG=${SERVICE_TAG:-neuro-san-studio}
+export SERVICE_TAG=${SERVICE_TAG:-mas-studio}
 export SERVICE_VERSION=${SERVICE_VERSION:-0.0.1}
 
 function check_directory() {
@@ -62,7 +63,7 @@ function build_main() {
     # DOCKER_BUILDKIT needed for secrets
     # shellcheck disable=SC2086
     DOCKER_BUILDKIT=1 docker build \
-        -t neuro-san/${SERVICE_TAG}:${SERVICE_VERSION} \
+        -t ${SERVICE_TAG}:${SERVICE_VERSION} \
         --platform ${TARGET_PLATFORM} \
         --build-arg="NEURO_SAN_STUDIO_VERSION=${SERVICE_VERSION}" \
         -f "${DOCKERFILE}" \

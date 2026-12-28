@@ -15,6 +15,7 @@
 # limitations under the License.
 #
 # END COPYRIGHT
+# Modified for mas-studio.
 
 # Use ./deploy/build.sh to build this container. After a successful build,
 # you can use ./deploy/run.sh to run the built container locally.
@@ -96,12 +97,9 @@ RUN \
 RUN mkdir -p ${APP_HOME}/certs/aws \
     && ln -s ${APP_HOME}/certs/aws ${APP_HOME}/.aws
 
-# This is the port the service will accept http requests on.
-# This should be consistent with the main port for the service as described
-# in any kubernetes <service>.yaml file
-# This port number is also mentioned as AGENT_HTTP_PORT below
-# and ServiceAgentSession.DEFAULT_HTTP_PORT
-EXPOSE 8080
+# The public port is the login gateway. The agent server and the web UI stay
+# on loopback inside the container and are not published.
+EXPOSE 8000
 
 # Copy installed dependencies from the builder stage
 COPY --from=builder /install /usr/local
@@ -132,6 +130,7 @@ COPY ./middleware ${APP_SOURCE}/middleware
 # that references local skills under skills/.
 COPY ./skills ${APP_SOURCE}/skills
 COPY ./deploy/entrypoint.sh ${APP_SOURCE}/deploy/entrypoint.sh
+COPY ./deploy/hosted_entrypoint.sh ${APP_SOURCE}/deploy/hosted_entrypoint.sh
 COPY ./deploy/logging.hocon ${APP_SOURCE}/deploy/logging.hocon
 COPY ./config ${APP_SOURCE}/config
 # To override the default LLM configuration at runtime, mount your custom
@@ -166,7 +165,7 @@ WORKDIR ${APP_SOURCE}
 # RUN echo "$(pip show neuro-san | grep Location | awk '{print $2}')"
 # This value below comes from the above RUN command. Cannot set ENV vars in Dockerfiles based on shell output.
 ENV PACKAGE_INSTALL="/usr/local/lib/python3.13/site-packages"
-ENV APP_ENTRYPOINT="${APP_SOURCE}/deploy/entrypoint.sh"
+ENV APP_ENTRYPOINT="${APP_SOURCE}/deploy/hosted_entrypoint.sh"
 
 #
 # API Keys for LLM Access
@@ -254,10 +253,10 @@ ENV AGENT_SERVICE_LOG_LEVEL="DEBUG"
 ENV AGENT_REQUEST_LOGGING_INPUT_SLICE=""
 
 # The name of the service for health reporting purposes
-ENV AGENT_SERVER_NAME="neuro-san-studio.Agent"
+ENV AGENT_SERVER_NAME="mas-studio.Agent"
 
 # Name of the service as seen in logs
-ENV AGENT_SERVER_NAME_FOR_LOGS="Agent Server"
+ENV AGENT_SERVER_NAME_FOR_LOGS="mas-studio"
 
 # A space-delimited list of http metadata request keys to forward to logs/other requests
 # You can see how these are used in the AGENT_SERVICE_LOG_JSON file (see above) and
@@ -265,11 +264,15 @@ ENV AGENT_SERVER_NAME_FOR_LOGS="Agent Server"
 # Note that any metadata key needs to be all lowercase.
 ENV AGENT_FORWARDED_REQUEST_METADATA="request_id user_id"
 
-# Port number for http service endpoint
-# If you are changing this, you should also change the EXPOSE port above
-# and when running your container locally be sure to have a -p <port>:<port> entry
-# for it on your docker run command line.
+# Port number for the agent HTTP service. The hosted container keeps this port
+# on loopback. Publish MAS_STUDIO_HOSTED_PORT instead.
 ENV AGENT_HTTP_PORT="8080"
+ENV MAS_STUDIO_HOSTED_HOST="0.0.0.0"
+ENV MAS_STUDIO_HOSTED_PORT="8000"
+ENV NSFLOW_HOST="127.0.0.1"
+ENV NSFLOW_PORT="4173"
+ENV NEURO_SAN_SERVER_HOST="127.0.0.1"
+ENV NEURO_SAN_SERVER_HTTP_PORT="8080"
 
 # Dedicated port for the isolated health-probe server. Serves /, /healthz,
 # /readyz, /livez on its own asyncio event loop in a dedicated thread, so
@@ -493,7 +496,9 @@ ENV AGENT_MCP_ONLY="false"
 # When set to "true", this parameter requires https for internal agent session communication.
 # The default is "true". Developers should set this to false to work locally without acquiring certificates.
 # Strongly consider keeping this on for production deployments.
-ENV AGENT_SESSION_REQUIRE_HTTPS="true"
+# Internal UI-to-agent calls use HTTP on loopback. Terminate TLS in front of
+# the login gateway when the hosted app is published.
+ENV AGENT_SESSION_REQUIRE_HTTPS="false"
 
 # When set to "false", this parameter will squelch the logging of sensitive information
 # as flagged by static analysis (SAST) tools.

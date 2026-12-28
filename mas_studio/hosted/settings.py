@@ -1,0 +1,73 @@
+# Copyright © 2025-2026 Cognizant Technology Solutions Corp, www.cognizant.com.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# END COPYRIGHT
+# New file for the mas-studio hosted app.
+
+"""Multi-user environment defaults for a hosted mas-studio process."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from neuro_san_studio.commands.project_environment import ProjectEnvironment
+
+
+def apply_hosted_environment(root_dir: Path) -> None:
+    """Apply the multi-user server settings used by the hosted deploy.
+
+    Reservations, the multi-user manifest overlay, the multi-user designer
+    toolbox, and AGENT_TOOL_PATH_ONLY match the container hardening. Explicit
+    environment values already set by the operator are left in place, except
+    the hosted launch always keeps the agent server and the UI on loopback.
+    """
+    project = ProjectEnvironment(str(root_dir))
+    project.set_pythonpath()
+
+    manifest = root_dir / "registries" / "manifest.hocon"
+    overlay = root_dir / "registries" / "manifest_multiuser_overlay.hocon"
+    os.environ.setdefault("AGENT_MANIFEST_FILE", f"{manifest}{os.pathsep}{overlay}")
+    os.environ.setdefault("AGENT_TOOL_PATH", project.resolve_tool_path())
+    os.environ["AGENT_TOOL_PATH_ONLY"] = "true"
+    os.environ.setdefault("AGENT_TOOLBOX_INFO_FILE", project.resolve_toolbox_info_file())
+    designer_toolbox = (
+        root_dir / "neuro_san_studio" / "toolbox" / "agent_network_designer_toolbox_info_multiuser.hocon"
+    )
+    os.environ.setdefault("AGENT_NETWORK_DESIGNER_TOOLBOX_INFO_FILE", str(designer_toolbox))
+    os.environ.setdefault("MCP_SERVERS_INFO_FILE", project.resolve_mcp_info_file())
+    os.environ["AGENT_NETWORK_DESIGNER_USE_RESERVATIONS"] = "true"
+    os.environ.setdefault("AGENT_NETWORK_DESIGNER_PROGRESS_STYLE", "connectivity")
+    os.environ.setdefault("AGENT_NETWORK_DESIGNER_DEMO_MODE", "true")
+    os.environ.setdefault("AGENT_HTTP_SERVER_INSTANCES", "1")
+    os.environ.setdefault("AGENT_HEALTH_PROBE_PORT", "8081")
+    os.environ.setdefault("AGENT_SERVER_NAME", "mas-studio.Agent")
+    os.environ.setdefault("AGENT_SERVER_NAME_FOR_LOGS", "mas-studio")
+    # The browser reaches the agent server through the login gateway on plain HTTP
+    # inside the host. TLS, when used, terminates in front of the gateway.
+    os.environ.setdefault("AGENT_SESSION_REQUIRE_HTTPS", "false")
+    os.environ["NEURO_SAN_SERVER_HOST"] = "127.0.0.1"
+    os.environ.setdefault("NEURO_SAN_SERVER_HTTP_PORT", "8080")
+    os.environ.setdefault("NEURO_SAN_SERVER_CONNECTION", "http")
+    os.environ["NSFLOW_HOST"] = "127.0.0.1"
+    os.environ.setdefault("NSFLOW_PORT", "4173")
+    os.environ["NSFLOW_PLUGIN_CRUSE"] = "false"
+    os.environ.setdefault("MAS_STUDIO_HOSTED_HOST", "0.0.0.0")
+    os.environ.setdefault("MAS_STUDIO_HOSTED_PORT", "8000")
+    os.environ.setdefault("LOGBRIDGE_ENABLED", "false")
+
+    generated = root_dir / "registries" / "generated" / "manifest.hocon"
+    if not generated.is_file():
+        generated.parent.mkdir(parents=True, exist_ok=True)
+        generated.write_text("{\n}\n", encoding="utf-8")

@@ -48,6 +48,16 @@ Optional Phoenix and Langfuse tracing stay off unless you install their extras a
 
 The same commands work as `python -m mas_studio`.
 
+## Run the hosted app
+
+`mas-studio host` starts the web UI and the agent server behind one login.
+Set `MAS_STUDIO_SESSION_SECRET`, `MAS_STUDIO_USERS`, and a model credential first.
+The public port is 8000. See [docs/hosted.md](docs/hosted.md).
+
+```bash
+mas-studio host
+```
+
 A local run sets `AGENT_TOOL_PATH_ONLY=true` unless you override it, so a network can load coded
 tools only from the configured tool path. Each served starter network sets `max_steps` and
 `max_execution_seconds`. The default catalog is a small starter set:
