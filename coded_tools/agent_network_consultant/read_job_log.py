@@ -25,11 +25,11 @@ from typing import override
 
 from neuro_san.interfaces.coded_tool import CodedTool
 
-from neuro_san_studio.agent_network_consultant.consultant_job_files import ConsultantJobFiles
-from neuro_san_studio.agent_network_consultant.sensitive_data_redactor import SensitiveDataRedactor
-from neuro_san_studio.agent_network_designer.common.and_logger import AndLogger
-from neuro_san_studio.coded_tools.file_management.read_file import MAX_FILE_BYTES
-from neuro_san_studio.coded_tools.file_management.read_file import ReadFile
+from mas_studio.agent_network_consultant.consultant_job_files import ConsultantJobFiles
+from mas_studio.agent_network_consultant.sensitive_data_redactor import SensitiveDataRedactor
+from mas_studio.agent_network_designer.common.and_logger import AndLogger
+from mas_studio.coded_tools.file_management.read_file import MAX_FILE_BYTES
+from mas_studio.coded_tools.file_management.read_file import ReadFile
 
 
 class ReadJobLog(CodedTool):
@@ -78,7 +78,7 @@ class ReadJobLog(CodedTool):
         logger = AndLogger(logging.getLogger(self.__class__.__name__))
         job_log_path = ConsultantJobFiles().path("log")
         if job_log_path is None:
-            return "Error: Not running as an nsflow job -- there is no per-job log to read."
+            return "Error: Not running as a web UI job -- there is no per-job log to read."
 
         requested_tail_lines: Any = args.get("tail_lines")
         if requested_tail_lines is None:

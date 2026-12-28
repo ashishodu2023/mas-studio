@@ -1,17 +1,7 @@
-# Neuro SAN Certification
+# Studio guide
 
-To get your Neuro SAN certification, you need to pass a quiz. This document
-outlines the steps for quiz preparation.
+mas-studio does not run a separate certification quiz. To learn the local studio:
 
-1. Visit the Neuro SAN repository on [GitHub](https://github.com/cognizant-ai-lab/neuro-san-studio)
-
-2. In the [REAME.md](https://github.com/cognizant-ai-lab/neuro-san-studio/blob/main/README.md)
-file, there are 3 tutorial videos (listed below). Please view the videos.
-
-    1. [Neuro SAN overview](https://youtu.be/NmniQWQT6vI?si=nKPOnYgXiBcA7EaG)
-    2. [Quick start](https://youtu.be/gfem8ylphWA?si=HQ2C1roky_mLEghJ)
-    3. [Build a multi-agent network in minutes](https://youtu.be/wGxvPBN34Mk?si=IMaX-dvzoglWGOsL)
-
-3. Read the Neuro SAN [User guide](https://github.com/cognizant-ai-lab/neuro-san-studio/blob/main/docs/user_guide.md)
-
-4. For Cognizant employees: Please visit My Learning Studio and search for Neuro SAN. Good luck!
+1. Read the [README](../README.md) for install and launch.
+2. Read the [user guide](user_guide.md) for agent networks and model configuration.
+3. Start the studio with `mas-studio run` and open the web UI.

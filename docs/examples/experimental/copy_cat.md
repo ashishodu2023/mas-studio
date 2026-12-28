@@ -1,7 +1,7 @@
 # Copy Cat
 
 The **Copy Cat** agent is a small network designed to demonstrate the capabilities of agents creating agents
-using Neuro SAN's Reservations API.
+using mas-studio's Reservations API.
 
 ---
 
@@ -14,7 +14,7 @@ using Neuro SAN's Reservations API.
 ## Description
 
 The Copy Cat agent network provides a very simple example as to how an agent
-network can create another agent network by use of the Neuro SAN Reservations API.
+network can create another agent network by use of the mas-studio Reservations API.
 
 You give it a network that already exists in the manifest, like "basic/hello_world.hocon"
 and it will create a temporary copy of it. Copy Cat will optionally call
@@ -30,7 +30,7 @@ By convention, any agent network that creates a temporary network should return 
 reference to it via a specific key in the sly_data called "agent_reservations".
 The value set for this key is a list of dictionaries describing newly created networks,
 which contain information about their names and how long they are available for.
-The idea is that if a generic client like nsflow or MAUI can expect this particular key
+The idea is that if a generic client like the web UI or MAUI can expect this particular key
 to have this information in it, then any generic UI can provide new affordances to the
 new networks for its users.
 
@@ -176,15 +176,15 @@ When developing or debugging with OpenAI models, keep the following in mind:
 
 ## Resources
 
-- [Coded Tools Implementation Guide](https://github.com/cognizant-ai-lab/neuro-san-studio/blob/main/docs/user_guide.md#coded-tools)
-  Learn how to implement and integrate custom coded tools in Neuro-SAN Studio.
+- [Coded Tools Implementation Guide](https://github.com/ashishodu2023/mas-studio/blob/main/docs/user_guide.md#coded-tools)
+  Learn how to implement and integrate custom coded tools in mas-studio.
 
-- [ReservationUtil helper class](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/internals/reservations/reservation_util.py)
-  Learn how to use the ReservationUtil helper class in Neuro-SAN.  This is the simplest entrypoint into createing temporary networks and it is what the copyist tool uses.
+- [ReservationUtil helper class](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/reservations/reservation_util.py)
+  Learn how to use the ReservationUtil helper class in mas-studio.  This is the simplest entrypoint into createing temporary networks and it is what the copyist tool uses.
 
-- [Reservationist.py interface class](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/interfaces/reservationist.py)
+- [Reservationist.py interface class](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/interfaces/reservationist.py)
   The system object to call that is passed in as an argument for your coded tool to create temporary agent reservations with.  Class comments here describe its intended use if you want more complicated uses cases that are afforded in ReservationUtil.
 
-- [Reservation.py interface class](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/interfaces/reservation.py)
+- [Reservation.py interface class](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/interfaces/reservation.py)
   The basis for information returned from the system about Reservations for temporary networks.
 

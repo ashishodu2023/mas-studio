@@ -15,7 +15,7 @@
 # END COPYRIGHT
 
 # ***Important Notes***
-# This is an example of Agent2Agent (A2A) Protocol implementation in neuro-san
+# This is an example of Agent2Agent (A2A) Protocol implementation in the runtime
 # Before running this agent network, ensure the following:
 # - Install dependencies: pip install a2a-sdk crewai
 # - Start the A2A server: python server.py

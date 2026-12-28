@@ -1,7 +1,7 @@
 # Toolbox
 
 The **Toolbox** provides a centralized catalog of pre-configured tools
-that agents can use within the Neuro SAN Studio framework.
+that agents can use within the mas-studio framework.
 It simplifies tool integration by offering ready-to-use implementations for common tasks
 like web search, document retrieval, email management, and code execution.
 
@@ -34,7 +34,7 @@ Execute Python code dynamically for data analysis, plotting, and computation.
 
 ### Date and Time
 
-Provide current date and time for a specified timezone (default to UTC). This tool is in NeuroSAN's default toolbox.
+Provide current date and time for a specified timezone (default to UTC). This tool is in mas-studio's default toolbox.
 
 * **`get_current_date_time`** - Support both UTC offset and IANA timezone
 
@@ -52,7 +52,7 @@ Send and manage emails through Gmail integration.
 Read, write, list and copy local files. These tools deny every path until the operator sets `allowed_paths` in the
 tool's `args`. The operator can also set `allowed_file_extensions`, `blocked_paths` and `blocked_file_extensions`.
 The LLM cannot change these lists. See the comments in the
-[Toolbox HOCON file](../neuro_san_studio/toolbox/toolbox_info.hocon) for an example.
+[Toolbox HOCON file](../mas_studio/toolbox/toolbox_info.hocon) for an example.
 
 * **`read_file`** — Read a text file, optionally a range of lines
 * **`write_file`** — Create or overwrite a text file
@@ -61,7 +61,7 @@ The LLM cannot change these lists. See the comments in the
 
 ### HTTP Requests
 
-Make HTTP requests to external APIs and web services. These tools are from NeuroSAN's default toolbox.
+Make HTTP requests to external APIs and web services. These tools are from mas-studio's default toolbox.
 
 * **`requests_get`** — Perform HTTP GET requests
 * **`requests_post`** — Perform HTTP POST requests
@@ -102,12 +102,12 @@ Perform real-time web searches using various search engines and APIs.
 ## Configuration and Setup
 
 Each tool may require specific API keys, environment variables, or dependencies.
-Refer to the detailed configuration instructions in the [Toolbox HOCON file](../neuro_san_studio/toolbox/toolbox_info.hocon)
+Refer to the detailed configuration instructions in the [Toolbox HOCON file](../mas_studio/toolbox/toolbox_info.hocon)
 for setup requirements.
 
 ## Learn More
 
 * **[User Guide: Toolbox Section](user_guide.md#toolbox)** — Comprehensive guide on configuring and customizing tools
-* **[Toolbox Configuration Reference](../neuro_san_studio/toolbox/toolbox_info.hocon)** — Complete tool definitions and parameters
+* **[Toolbox Configuration Reference](../mas_studio/toolbox/toolbox_info.hocon)** — Complete tool definitions and parameters
 <!-- pyml disable-next-line line-length -->
-* **[Default Toolbox](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/internals/run_context/langchain/toolbox/toolbox_info.hocon)** — NeuroSAN's default toolbox
+* **[Default Toolbox](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/run_context/langchain/toolbox/toolbox_info.hocon)** — mas-studio's default toolbox

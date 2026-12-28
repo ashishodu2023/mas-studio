@@ -29,26 +29,26 @@ from leaf_common.resolution.deprecation_redirect import DeprecationRedirect
 _DEPRECATION_REDIRECT = DeprecationRedirect(
     __name__,
     {
-        "coded_tools.agent_network_editor.add_agent.AddAgent": "neuro_san_studio.agent_network_designer.tools.add_agent.AddAgent",  # noqa: E501
-        "coded_tools.agent_network_editor.agent_name_guard.AgentNameGuard": "neuro_san_studio.agent_network_designer.common.agent_name_guard.AgentNameGuard",  # noqa: E501
-        "coded_tools.agent_network_editor.and_logger.AndLogger": "neuro_san_studio.agent_network_designer.common.and_logger.AndLogger",  # noqa: E501
-        "coded_tools.agent_network_editor.connectivity_dictionary_converter.ConnectivityDictionaryConverter": "neuro_san_studio.agent_network_designer.common.connectivity_dictionary_converter.ConnectivityDictionaryConverter",  # noqa: E501
-        "coded_tools.agent_network_editor.create_network.CreateNetwork": "neuro_san_studio.agent_network_designer.tools.create_network.CreateNetwork",  # noqa: E501
-        "coded_tools.agent_network_editor.designer_network_inspector.DesignerNetworkInspector": "neuro_san_studio.agent_network_designer.common.designer_network_inspector.DesignerNetworkInspector",  # noqa: E501
+        "coded_tools.agent_network_editor.add_agent.AddAgent": "mas_studio.agent_network_designer.tools.add_agent.AddAgent",  # noqa: E501
+        "coded_tools.agent_network_editor.agent_name_guard.AgentNameGuard": "mas_studio.agent_network_designer.common.agent_name_guard.AgentNameGuard",  # noqa: E501
+        "coded_tools.agent_network_editor.and_logger.AndLogger": "mas_studio.agent_network_designer.common.and_logger.AndLogger",  # noqa: E501
+        "coded_tools.agent_network_editor.connectivity_dictionary_converter.ConnectivityDictionaryConverter": "mas_studio.agent_network_designer.common.connectivity_dictionary_converter.ConnectivityDictionaryConverter",  # noqa: E501
+        "coded_tools.agent_network_editor.create_network.CreateNetwork": "mas_studio.agent_network_designer.tools.create_network.CreateNetwork",  # noqa: E501
+        "coded_tools.agent_network_editor.designer_network_inspector.DesignerNetworkInspector": "mas_studio.agent_network_designer.common.designer_network_inspector.DesignerNetworkInspector",  # noqa: E501
         # Not an old name. With AGENT_TOOL_PATH_ONLY on, neuro-san finds the editor's classes by name in this folder,
         # so the renamed class needs an entry too.
-        "coded_tools.agent_network_editor.get_external_network.GetExternalNetwork": "neuro_san_studio.agent_network_designer.tools.get_external_network.GetExternalNetwork",  # noqa: E501
-        "coded_tools.agent_network_editor.get_mcp_tool.GetMcpTool": "neuro_san_studio.agent_network_designer.tools.get_mcp_tool.GetMcpTool",  # noqa: E501
-        "coded_tools.agent_network_editor.get_subnetwork.GetSubnetwork": "neuro_san_studio.agent_network_designer.tools.get_external_network.GetExternalNetwork",  # noqa: E501
-        "coded_tools.agent_network_editor.get_toolbox.GetToolbox": "neuro_san_studio.agent_network_designer.tools.get_toolbox.GetToolbox",  # noqa: E501
-        "coded_tools.agent_network_editor.globals.ProcessGlobals": "neuro_san_studio.agent_network_designer.common.globals.ProcessGlobals",  # noqa: E501
-        "coded_tools.agent_network_editor.mcp_header_hygiene.McpHeaderHygiene": "neuro_san_studio.agent_network_designer.common.mcp_header_hygiene.McpHeaderHygiene",  # noqa: E501
-        "coded_tools.agent_network_editor.mcp_servers_load.McpServersLoad": "neuro_san_studio.agent_network_designer.common.mcp_servers_load.McpServersLoad",  # noqa: E501
-        "coded_tools.agent_network_editor.progress_handler.ProgressHandler": "neuro_san_studio.agent_network_designer.common.progress_handler.ProgressHandler",  # noqa: E501
-        "coded_tools.agent_network_editor.remove_agent.RemoveAgent": "neuro_san_studio.agent_network_designer.tools.remove_agent.RemoveAgent",  # noqa: E501
-        "coded_tools.agent_network_editor.shared_process_cache.SharedProcessCache": "neuro_san_studio.agent_network_designer.common.shared_process_cache.SharedProcessCache",  # noqa: E501
-        "coded_tools.agent_network_editor.sly_data_lock.SlyDataLock": "neuro_san_studio.utils.sly_data_lock.SlyDataLock",  # noqa: E501
-        "coded_tools.agent_network_editor.update_agent.UpdateAgent": "neuro_san_studio.agent_network_designer.tools.update_agent.UpdateAgent",  # noqa: E501
+        "coded_tools.agent_network_editor.get_external_network.GetExternalNetwork": "mas_studio.agent_network_designer.tools.get_external_network.GetExternalNetwork",  # noqa: E501
+        "coded_tools.agent_network_editor.get_mcp_tool.GetMcpTool": "mas_studio.agent_network_designer.tools.get_mcp_tool.GetMcpTool",  # noqa: E501
+        "coded_tools.agent_network_editor.get_subnetwork.GetSubnetwork": "mas_studio.agent_network_designer.tools.get_external_network.GetExternalNetwork",  # noqa: E501
+        "coded_tools.agent_network_editor.get_toolbox.GetToolbox": "mas_studio.agent_network_designer.tools.get_toolbox.GetToolbox",  # noqa: E501
+        "coded_tools.agent_network_editor.globals.ProcessGlobals": "mas_studio.agent_network_designer.common.globals.ProcessGlobals",  # noqa: E501
+        "coded_tools.agent_network_editor.mcp_header_hygiene.McpHeaderHygiene": "mas_studio.agent_network_designer.common.mcp_header_hygiene.McpHeaderHygiene",  # noqa: E501
+        "coded_tools.agent_network_editor.mcp_servers_load.McpServersLoad": "mas_studio.agent_network_designer.common.mcp_servers_load.McpServersLoad",  # noqa: E501
+        "coded_tools.agent_network_editor.progress_handler.ProgressHandler": "mas_studio.agent_network_designer.common.progress_handler.ProgressHandler",  # noqa: E501
+        "coded_tools.agent_network_editor.remove_agent.RemoveAgent": "mas_studio.agent_network_designer.tools.remove_agent.RemoveAgent",  # noqa: E501
+        "coded_tools.agent_network_editor.shared_process_cache.SharedProcessCache": "mas_studio.agent_network_designer.common.shared_process_cache.SharedProcessCache",  # noqa: E501
+        "coded_tools.agent_network_editor.sly_data_lock.SlyDataLock": "mas_studio.utils.sly_data_lock.SlyDataLock",  # noqa: E501
+        "coded_tools.agent_network_editor.update_agent.UpdateAgent": "mas_studio.agent_network_designer.tools.update_agent.UpdateAgent",  # noqa: E501
     },
 )
 

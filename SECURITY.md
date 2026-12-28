@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability, please report it by emailing labgithub@cognizant.com.
+If you discover a security vulnerability, please report it through the repository's private GitHub security advisory form.
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 

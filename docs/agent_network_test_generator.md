@@ -1,7 +1,7 @@
 # Agent Network Test Generator
 
 The **Agent Network Test Generator** is an agent network that automatically generates
-[data-driven test fixture HOCON files](https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/test_case_hocon_reference.md)
+[data-driven test fixture HOCON files](https://github.com/ashishodu2023/mas-studio/blob/main/docs/test_case_hocon_reference.md)
 for existing agent networks. Provide the name of an agent network and it will:
 
 - Read the target network's HOCON definition (agents, instructions, metadata, sample queries).
@@ -56,7 +56,7 @@ user messages to send, and what sly\_data to use.
 3. **Build test fixtures (batched)** -- The frontman calls the `test_fixture_builder`
 sub-agent ONCE with ALL scenarios from step 2 and the network summary. The builder
 produces a complete test fixture dictionary for each scenario, conforming to the
-neuro-san test case HOCON schema.
+the runtime test case HOCON schema.
 
 4. **Validate each fixture** -- For each fixture from step 3, the frontman calls the
 [`validate_test_fixture`](../coded_tools/agent_network_test_generator/validate_test_fixture.py)
@@ -69,7 +69,7 @@ the [`persist_test_fixture`](../coded_tools/agent_network_test_generator/persist
 coded tool, which:
    - Serializes the test fixture dictionary as human-readable JSON (valid HOCON).
    - Prepends a reference comment linking to the
-     [test case HOCON schema documentation](https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/test_case_hocon_reference.md).
+     [test case HOCON schema documentation](https://github.com/ashishodu2023/mas-studio/blob/main/docs/test_case_hocon_reference.md).
    - Writes the file to `tests/fixtures/<agent_name>/<file_name>.hocon`.
 
 6. **Return a summary** of all generated test cases with their file paths and what
@@ -169,7 +169,7 @@ Key planning rules:
 
 #### `test_fixture_builder`
 
-Produces complete test fixture dictionaries conforming to the neuro-san test case HOCON
+Produces complete test fixture dictionaries conforming to the runtime test case HOCON
 schema. Accepts one or more scenarios in a single batched call to reduce LLM round-trips.
 
 Key building rules:
@@ -232,7 +232,7 @@ Generated fixtures are not automatically registered in the test suite. To run on
 source venv/bin/activate
 export PYTHONPATH=$(pwd)
 export AGENT_MANIFEST_FILE=$(pwd)/registries/manifest.hocon
-export AGENT_TOOL_PATH=$(pwd)/coded_tools:neuro_san_studio.coded_tools:neuro_san_studio.agent_network_designer.tools
+export AGENT_TOOL_PATH=$(pwd)/coded_tools:mas_studio.coded_tools:mas_studio.agent_network_designer.tools
 python -c "
 from unittest import TestCase
 from neuro_san.test.unittest.dynamic_hocon_unit_tests import DynamicHoconUnitTests

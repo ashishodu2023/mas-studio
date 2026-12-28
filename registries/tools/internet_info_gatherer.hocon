@@ -16,7 +16,7 @@
 # Modified for mas-studio.
 
 # Requirements to use this agent network:
-#   - neuro-san >= 0.6.24
+#   - the runtime >= 0.6.24
 #   - Nothing else: the you.com MCP server's free tier needs no API key or OAuth, and
 #     web_fetch's packages (aiohttp, beautifulsoup4, pypdf) ship in requirements.txt.
 #
@@ -84,7 +84,7 @@ Gather information from the internet to respond to the inquiry:
         },
 
         # web_fetch comes from the shared toolbox (see
-        # neuro_san_studio/toolbox/toolbox_info.hocon): it fetches one URL and returns the
+        # mas_studio/toolbox/toolbox_info.hocon): it fetches one URL and returns the
         # plain-text body with metadata, truncated to max_content_chars (default 20000).
         {
             "name": "web_fetch",

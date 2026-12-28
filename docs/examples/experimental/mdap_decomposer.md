@@ -34,7 +34,7 @@ This agent network requires the following setup:
 ### Python Dependencies
 
 This agent network requires langchain-openai to use the model that the prompts are tuned for.
-This is already a prerequisite for the neuro-san library, so no need to install anything new.
+This is already a prerequisite for the runtime library, so no need to install anything new.
 
 ### Environment Variables
 
@@ -125,8 +125,8 @@ for this example.
     and values are strings which are concrete agent names from the hocon file.
 
     The values from this dictionary also contribute to better Connectivity() reporting
-    over the neuro-san protocol when CodedTools are calling agents for visualizing clients.
-    Without this information, the neuro-san system assumes that CodedTools are leaf nodes
+    over the runtime protocol when CodedTools are calling agents for visualizing clients.
+    Without this information, the runtime system assumes that CodedTools are leaf nodes
     in the graph for Connectivity reporting.
 
     The tool role keys for this implementation simply have keys that correspond to their
@@ -182,9 +182,9 @@ When developing or debugging with OpenAI models, keep the following in mind:
 
 ## Resources
 
-- [Coded Tools Implementation Guide](https://github.com/cognizant-ai-lab/neuro-san-studio/blob/main/docs/user_guide.md#coded-tools)
-  Learn how to implement and integrate custom coded tools in Neuro-SAN Studio.
+- [Coded Tools Implementation Guide](https://github.com/ashishodu2023/mas-studio/blob/main/docs/user_guide.md#coded-tools)
+  Learn how to implement and integrate custom coded tools in mas-studio.
 
 - [Solving a Milltion-Step LLM Task with Zero Errors](https://arxiv.org/abs/2511.09030)
-  The original MAKER paper from Meyerson, et al., 2025.  This paper did not originally use neuro-san,
-  later expansions by Shahrzad and Hodjat led to this neuro-san implementation.
+  The original MAKER paper from Meyerson, et al., 2025.  This paper did not originally use the runtime,
+  later expansions by Shahrzad and Hodjat led to this the runtime implementation.

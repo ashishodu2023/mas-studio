@@ -15,8 +15,8 @@
 # END COPYRIGHT
 # Modified for mas-studio.
 {
-    # Refer to this document for neuro-san specifications for the agent manifest.hocon file 
-    # that is used as configuration for neuro-san servers
+    # Refer to this document for the runtime specifications for the agent manifest.hocon file 
+    # that is used as configuration for the runtime servers
     # https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/manifest_hocon_reference.md
 
     #

@@ -4,7 +4,7 @@ The **wwaw**, which stands for worldwide agentic web, is an app that can generat
 using the web as a template for the agent connections and content.
 
 This is a good tool to build large agent networks to measure how much you can scale and how wide and deep you can get
-with agent networks on NeuroSAN.
+with agent networks on mas-studio.
 
 **Note**: If the generated agentic systems are too large then running them may end up being costly.
 

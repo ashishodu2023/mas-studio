@@ -77,7 +77,7 @@ class CommandHandler:
         ack()
 
         respond(
-            """*How to use Neuro-SAN slack app:*
+            """*How to use the mas-studio slack app:*
 
 *Format:*
 - `<network_name>`

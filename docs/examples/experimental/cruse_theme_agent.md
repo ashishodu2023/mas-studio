@@ -1,6 +1,6 @@
 # CRUSE Theme Agent
 
-The **CRUSE Theme Agent** is a specialized agent designed to generate context-aware visual themes for the CRUSE (Context Reactive User Experience) Interface in nsflow. It analyzes agent metadata to create dynamic or static background themes that match the agent's domain and purpose.
+The **CRUSE Theme Agent** is a specialized agent designed to generate context-aware visual themes for the CRUSE (Context Reactive User Experience) Interface in the web UI. It analyzes agent metadata to create dynamic or static background themes that match the agent's domain and purpose.
 
 The theme agent transforms the user experience by providing:
 - **Visual Identity** - Each agent gets a unique, domain-appropriate background
@@ -8,7 +8,7 @@ The theme agent transforms the user experience by providing:
 - **Professional Polish** - Automatically generated, production-ready backgrounds
 - **Context Awareness** - Themes that reflect the agent's industry and purpose
 
-The CRUSE Interface is available at `/cruse` in nsflow and renders these themes.
+The CRUSE Interface is available at `/cruse` in the web UI and renders these themes.
 
 ---
 

@@ -1,12 +1,12 @@
 # chat
 
-Chat with an agent network directly from the command line, without starting neuro-san and nsflow servers.
-This command delegates to neuro-san's `AgentCli` (also available as `python -m neuro_san.client.agent_cli`).
+Chat with an agent network directly from the command line, without starting the agent server and the web UI.
+This command delegates to the runtime's `AgentCli` (also available as `python -m neuro_san.client.agent_cli`).
 
 By default it uses a **direct** (in-process library) connection, meaning no server needs to be running. For remote
 agents, specify `--connection https` with `--host` and `--port`.
 
-Under the hood this command delegates to neuro-san's `AgentCli`, so it stays in sync with the library's capabilities.
+Under the hood this command delegates to the runtime's `AgentCli`, so it stays in sync with the library's capabilities.
 
 ## Usage
 
@@ -17,7 +17,7 @@ mas-studio chat basic/music_nerd
 # One-shot mode: send a prompt from a file and exit
 mas-studio chat basic/music_nerd --one-shot --first_prompt_file prompt.txt
 
-# Connect to a running neuro-san server
+# Connect to a running agent server
 mas-studio chat basic/music_nerd --connection http --host localhost --port 8080
 
 # List all available agents
@@ -38,8 +38,8 @@ The command exits with code `0` on normal completion (including user-initiated C
 |---|---|
 | `AGENT` | Name of the agent network to chat with, for example `basic/music_nerd`. Required unless `--list` is set. |
 | `--connection` | Connection type: `direct` (library call, default), `http`, or `https`. |
-| `--host` | Hostname of the neuro-san server (for http/https connections). |
-| `--port` | Port of the neuro-san server. |
+| `--host` | Hostname of the agent server (for http/https connections). |
+| `--port` | Port of the agent server. |
 | `--one-shot` | Send one prompt and exit (non-interactive mode). |
 | `--list` | List all available agents and exit (ignores AGENT argument). |
 

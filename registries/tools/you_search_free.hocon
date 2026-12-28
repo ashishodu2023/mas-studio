@@ -15,7 +15,7 @@
 # END COPYRIGHT
 
 # Requirements to use this agent network:
-#   - neuro-san >= 0.6.24
+#   - the runtime >= 0.6.24
 #   - This network targets the you.com MCP server's free tier (/mcp/free).
 #     For authenticated/paid usage, see the `you_search` agent network instead.
 

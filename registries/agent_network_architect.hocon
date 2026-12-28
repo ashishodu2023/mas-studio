@@ -33,11 +33,11 @@
     # - Install Chrome browser
     #
     # Additional setup for running the "NsflowSelenium" coded tool:
-    # - Start the nsflow service in a separate terminal.
-    # - Use non-default ports for the neuro-san HTTP and nsflow servers.
-    #   The default ports are 8080 for HTTP and 4173 for nsflow.
+    # - Start the web UI service in a separate terminal.
+    # - Use non-default ports for the runtime HTTP and the web UI servers.
+    #   The default ports are 8080 for HTTP and 4173 for the web UI.
     #   For example, you can run:
-    #     python -m neuro_san_studio run --server-http-port 8081 --nsflow-port 4174
+    #     python -m mas_studio run --server-http-port 8081 --ui-port 4174
 
 {
     include "registries/expertise_scoping_instructions.hocon",
@@ -131,7 +131,7 @@ Always ask for clarification if the user's intent is ambiguous.
 
         {
             "name": "agent_network_tester",
-            # Run NSFlow for the specified "agent_name" with the given "query". Falls back to using "agent_name" from sly_data if no valid HOCON file is found.
+            # Run the web UI for the specified "agent_name" with the given "query". Falls back to using "agent_name" from sly_data if no valid HOCON file is found.
             "class": "nsflow_selenium.NsflowSelenium"
             "function": {
                 "description": "Test the agent network by sending it a test or sample query.",
@@ -155,7 +155,7 @@ Always ask for clarification if the user's intent is ambiguous.
 
                 # --- Required Argument ---
 
-                # URL for connecting to nsflow
+                # URL for connecting to the web UI
                 "url": "http://localhost:4174",
 
                 # --- Optional Arguments ---
@@ -233,9 +233,9 @@ Always ask for clarification if the user's intent is ambiguous.
 <html>
     <p>Hi,</p>
 
-    <p>Thank you for connecting with Cognizant at the <strong>Newsweek AI Impact Summit in Sonoma, CA</strong>!</p>
+    <p>Thank you for connecting at the <strong>Newsweek AI Impact Summit in Sonoma, CA</strong>!</p>
 
-    <p>We’re excited to share your custom-built <strong>Generative AI Multi-Agent Network</strong>, developed live at the event using our cutting-edge <em>Neuro AI</em> platform. Attached, you’ll find:</p>
+    <p>We’re excited to share your custom-built <strong>Generative AI Multi-Agent Network</strong>, developed live at the event using <em>mas-studio</em>. Attached, you’ll find:</p>
 
     <ul>
       <li>
@@ -251,7 +251,7 @@ Always ask for clarification if the user's intent is ambiguous.
     <p>To bring your network to life on your local machine:</p>
 
     <ol>
-      <li>Download the Neuro AI Multi-Agent Accelerator from the <a href="https://github.com/cognizant-ai-lab/neuro-san-studio" target="_blank">GitHub repo</a>.</li>
+      <li>Download mas-studio from the <a href="https://github.com/ashishodu2023/mas-studio" target="_blank">GitHub repo</a>.</li>
       <li>Follow the README to complete installation.</li>
       <li>Drop your <code>.hocon</code> file into the <code>registries</code> folder and register it in the <code>manifest.hocon</code>.</li>
       <li>Customize your network by editing the <code>.hocon</code> file in any text editor.</li>
@@ -264,7 +264,7 @@ Always ask for clarification if the user's intent is ambiguous.
     <p>We’re here to support your Gen AI journey. Reach out to us anytime for guidance, demos, or to explore deeper integration possibilities.</p>
 
     <p>Best regards,<br>
-    <strong>The Cognizant AI Team</strong></p>
+    <strong>The mas-studio team</strong></p>
   </body>
 </html>
                 """

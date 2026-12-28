@@ -156,7 +156,7 @@ include "registries/aaosa.hocon"
 
 > **Note**: Include path resolution depends on how the file is loaded:
 >
-> - **Top-level files** (loaded directly by neuro-san) resolve include paths relative to the **root folder**
+> - **Top-level files** (loaded directly by the runtime) resolve include paths relative to the **root folder**
 (the working directory where the server is started). Use paths like `registries/aaosa.hocon`.
 > - **Included files** (loaded via an `include` directive in another file) resolve their own include paths relative to
 **their own location** on disk. Use relative paths like `../../../config/llm_config.hocon`.
@@ -246,7 +246,7 @@ tool_registries found: ['agent_network_A', 'agent_network_C']
 ```
 
 For more details, please check the [Agent Manifest HOCON File Reference](
-    https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/manifest_hocon_reference.md) documentation.
+    https://github.com/ashishodu2023/mas-studio/blob/main/docs/manifest_hocon_reference.md) documentation.
 
 ### Agent network
 
@@ -297,7 +297,7 @@ For more details, please check the [Agent Manifest HOCON File Reference](
 See next section for more information about how to specify the LLM(s) to use.
 
 For a full description of the fields, please refer to the [Agent Network HOCON File Reference](
-    https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/agent_hocon_reference.md) documentation.
+    https://github.com/ashishodu2023/mas-studio/blob/main/docs/agent_hocon_reference.md) documentation.
 
 ## LLM configuration
 
@@ -310,11 +310,11 @@ You can specify it at two levels:
 For a full working example of per-agent configuration using different Anthropic models, see the
 [Book Recommender with Multiple LLM Configs](examples/basic/book_recommender_multiple_llm_configs.md) example.
 
-Neuro-SAN includes several predefined LLM providers and models. To use one of these, set the `model_name` key to
+mas-studio includes several predefined LLM providers and models. To use one of these, set the `model_name` key to
 the name of the model you want. In addition, model-specific parameters (such as `temperature`, `max_tokens`, etc.)
 can be set alongside `model_name`.
 A full list of available models and parameters can be found in the
-[default LLM info file](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon).
+[default LLM info file](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon).
 
 > - If `model_name` is not provided, the default `gpt-5.2` will be used.
 > See [GPT-5.2 model documentation](https://developers.openai.com/api/docs/models/gpt-5.2) for supported parameters.
@@ -384,7 +384,7 @@ If you did NOT set the environment variables, the `llm_config` in your `.hocon` 
     }
 ```
 
-> **Note**: Use one of the `azure-` model names in neuro-san's default model list (e.g., `azure-gpt-4o`), or set
+> **Note**: Use one of the `azure-` model names in the runtime's default model list (e.g., `azure-gpt-4o`), or set
 > `"class": "azure-openai"` with the OpenAI model behind your deployment as the `model_name` (e.g.,
 > `"model_name": "gpt-5.2"`), as `config/private_llm_config.hocon` does. Otherwise your agent network might think
 > you are using an OpenAI model (and not an Azure OpenAI model).
@@ -397,7 +397,7 @@ If you did NOT set the environment variables, the `llm_config` in your `.hocon` 
 > it's recommended to use `AZURE_OPENAI_API_KEY` to avoid conflicts and align with upcoming changes in LangChain.
 >
 > **Note**: Some Azure OpenAI deployments may have a lower `max_tokens` limit than the default associated with the
-> `model_name` in Neuro-San. If the `max_tokens` value in your `llm_config` exceeds the actual limit of the model
+> `model_name` in mas-studio. If the `max_tokens` value in your `llm_config` exceeds the actual limit of the model
 > specified by `deployment_name`, the LLM will fail to return a response — even if the prompt itself is within limits.
 > To fix this, explicitly set a `max_tokens` value in your `llm_config` that matches the deployed model’s actual capacity.
 
@@ -421,7 +421,7 @@ Here you can get an Anthropic API [key](https://console.anthropic.com/settings/k
 
 ### Bedrock
 
-Neuro-San has two classes for Amazon Bedrock:
+mas-studio has two classes for Amazon Bedrock:
 
 - `anthropic-bedrock` for Anthropic Claude models. The [default Bedrock models](#default-bedrock-models) use it, and
   it takes the same `llm_config` keys as the Anthropic models, `thinking` included
@@ -430,14 +430,14 @@ Neuro-San has two classes for Amazon Bedrock:
 
 1. Package
 
-    Neuro-san-studio does not install `langchain-aws`, which both classes need. Install it for the class you use:
+    mas-studio does not install `langchain-aws`, which both classes need. Install it for the class you use:
 
     ```bash
     pip install "langchain-aws[anthropic]"   # for anthropic-bedrock
     pip install langchain-aws                # for bedrock
     ```
 
-    Without it, Neuro-San raises an error that names the package to install.
+    Without it, mas-studio raises an error that names the package to install.
 
 2. Credentials
 
@@ -532,7 +532,7 @@ gets no tools, and no error says so.
 
 To use Gemini models:
 
-1. The `langchain-google-genai` package is already included with neuro-san-studio,
+1. The `langchain-google-genai` package is already included with mas-studio,
    so no need to install anything new.
 
 2. Set the `GOOGLE_API_KEY` environment variable to your Google Gemini API key
@@ -546,7 +546,7 @@ To use Gemini models:
 ```
 
 > ⚠️ For Gemini 3.0+ models, it is recommended to set `temperature` to `1.0`. Using `0.7` may lead to infinite loops,
-degraded reasoning performance, and failures on complex tasks. If you leave `temperature` out, neuro-san sends none
+degraded reasoning performance, and failures on complex tasks. If you leave `temperature` out, the runtime sends none
 and the model uses its own default.
 
 You can get a Google Gemini API [key](https://ai.google.dev/gemini-api/docs/api-key) here.
@@ -566,7 +566,7 @@ This approach is recommended for **enterprise and on-prem-to-cloud** deployments
 API keys is not desirable or permitted.
 
 > An example implementation of Gemini with ADC can be found in the
-> [neuro-san-gemini-example](https://github.com/subhadeep-banerjee/neuro-san-gemini-example) repository.
+> [the runtime-gemini-example](https://github.com/subhadeep-banerjee/the runtime-gemini-example) repository.
 
 ##### Gemini with ADC Prerequisites
 
@@ -595,7 +595,7 @@ API keys is not desirable or permitted.
 ##### Gemini with ADC Configuration
 
 Because ADC-based Vertex AI access requires the `project` and `location` fields — which are not part of
-Neuro-SAN's default Gemini model definitions — you can use the `class` key to instantiate
+mas-studio's default Gemini model definitions — you can use the `class` key to instantiate
 `ChatVertexAI` directly in your `llm_config` (see also the simpler alternative below):
 
 ```hocon
@@ -631,7 +631,7 @@ For more information on Vertex AI authentication and available models, see the
 ##### Simpler ADC Alternative: Built-in gemini Class
 
 `ChatVertexAI` (above) is also flagged by LangChain itself as deprecated in favor of
-`langchain-google-genai`, which neuro-san's built-in `class: "gemini"` already uses under the
+`langchain-google-genai`, which the runtime's built-in `class: "gemini"` already uses under the
 hood. That class can be routed into Vertex AI/ADC mode purely through environment variables,
 with no explicit `project`/`location` keys in the config and no extra dependency to install.
 
@@ -656,13 +656,13 @@ GOOGLE_CLOUD_LOCATION="global"   # a specific region may 404 on newer models; gl
 
 See [`config/vertex_adc_llm_config.hocon`](../config/vertex_adc_llm_config.hocon) for a
 ready-to-use version of this config, and run
-`ns check-config --hocon-path config/vertex_adc_llm_config.hocon` to verify it can actually
+`mas-studio check-config --hocon-path config/vertex_adc_llm_config.hocon` to verify it can actually
 connect before deploying it. Use `GOOGLE_CLOUD_LOCATION=global`; newer Gemini models may not be
 available in all regional endpoints.
 
 ### Ollama
 
-This guide walks you through how to use a locally running LLM via [Ollama](https://github.com/ollama/ollama) in neuro-san.
+This guide walks you through how to use a locally running LLM via [Ollama](https://github.com/ollama/ollama) in the runtime.
 
 #### Ollama Prerequisites
 
@@ -697,7 +697,7 @@ This guide walks you through how to use a locally running LLM via [Ollama](https
 5. Default LLM Info
 
    To use the model in the `hocon` file, its name and relevant information, such as `max_token`, must be included in the
-   [default llm info file](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon).
+   [default llm info file](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon).
 
 #### Ollama Configuration
 
@@ -719,11 +719,11 @@ Make sure the model you specify is already downloaded and available in the Ollam
 > Tip: Ollama models may respond slowly depending on model size and hardware.
 If you're encountering the default 120 seconds timeouts,
 you can increase it by setting the `max_execution_seconds` key in the agent network HOCON.
-See [agent network documentation](https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/agent_hocon_reference.md#max_execution_seconds)
+See [agent network documentation](https://github.com/ashishodu2023/mas-studio/blob/main/docs/agent_hocon_reference.md#max_execution_seconds)
 for more details.
 
 <!-- pyml disable line-length -->
-Note that if your ollama model is not listed in [default_LLM_info.hocon file](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon#L1005) it might throw an 404 error, in which case explicitly adding the class should help.
+Note that if your ollama model is not listed in [default_LLM_info.hocon file](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon#L1005) it might throw an 404 error, in which case explicitly adding the class should help.
 <!-- pyml enable line-length -->
 
 ```hocon
@@ -733,7 +733,7 @@ Note that if your ollama model is not listed in [default_LLM_info.hocon file](ht
         }
 ```
 
-For more information about using unlisted ollama models with neuro-san, please refer to the [agent hocon reference](https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/agent_hocon_reference.md#model_name).
+For more information about using unlisted ollama models with the runtime, please refer to the [agent hocon reference](https://github.com/ashishodu2023/mas-studio/blob/main/docs/agent_hocon_reference.md#model_name).
 
 #### Using Ollama in Docker or Remote Server
 
@@ -802,7 +802,7 @@ on port `17434`. Since `langchain-openai` is installed by default, the simplest 
     Alternatively, set `OPENAI_API_BASE=http://localhost:17434/v1` in the environment and omit `openai_api_base`.
 
 llmman model names (e.g. `gemma4`, `hf.co/unsloth/Qwen3.5-0.8B-GGUF`) are not in the
-[default llm info file](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon),
+[default llm info file](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon),
 so `"class": "openai"` must be set explicitly.
 
 #### Example agent network
@@ -815,7 +815,7 @@ see [this page](https://python.langchain.com/docs/integrations/chat/ollama/)
 ### Mistral
 
 Mistral is not one of the built-in providers in the
-[default llm info file](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon),
+[default llm info file](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon),
 so it is configured using the `class` key with the full LangChain chat model path (see
 [Using the `class` Key](#using-the-class-key)).
 
@@ -843,8 +843,8 @@ Here you can get a Mistral API [key](https://admin.mistral.ai/).
 for Large Language Models (LLMs). Developed initially by researchers at UC Berkeley, it is designed to drastically
 improve the speed and reduce the memory overhead of running LLMs in production environments.
 
-vLLM provides an OpenAI-compatible API that Neuro-SAN can use as an LLM provider. Start vLLM separately from the Neuro-SAN
-server, and make sure its API address is reachable from the machine or container running Neuro-SAN. We can leverage the
+vLLM provides an OpenAI-compatible API that mas-studio can use as an LLM provider. Start vLLM separately from the mas-studio
+server, and make sure its API address is reachable from the machine or container running mas-studio. We can leverage the
 `openai` class to call the vLLM endpoint.
 
 #### 1. Start vLLM
@@ -866,7 +866,7 @@ vllm serve Qwen/Qwen3.8-27B \
 In the above launch command, the `--language-model-only` option disables multimodal inputs, even if the model supports
 them. This is appropriate here because typical agent networks do not require multimodal inputs.
 
-Neuro-SAN needs `--enable-auto-tool-choice` for the agent network to function.
+mas-studio needs `--enable-auto-tool-choice` for the agent network to function.
 Automatic tool selection lets the model choose when to call tools. This also needs a matching parser. The parser must
 match the model and its expected tool-call format. For example, use `qwen3_xml` for Qwen and `openai` for GPT-OSS.
 
@@ -879,9 +879,9 @@ Once the model loads, you can check that vLLM is responding with:
 curl http://127.0.0.1:8000/v1/models
 ```
 
-#### Configure Neuro-SAN
+#### Configure mas-studio
 
-Set the agent’s [llm_config.hocon](https://github.com/cognizant-ai-lab/neuro-san-studio/blob/main/config/llm_config.hocon)
+Set the agent’s [llm_config.hocon](https://github.com/ashishodu2023/mas-studio/blob/main/config/llm_config.hocon)
 to use the vLLM endpoint. The model_name should match the model served by vLLM:
 
 ```hocon
@@ -894,16 +894,16 @@ to use the vLLM endpoint. The model_name should match the model served by vLLM:
 }
 ```
 
-The address `127.0.0.1` works when vLLM and Neuro-SAN run on the same host. If they run in separate containers or on different
-machines, use an address reachable from the Neuro-SAN server instead.
+The address `127.0.0.1` works when vLLM and mas-studio run on the same host. If they run in separate containers or on different
+machines, use an address reachable from the mas-studio server instead.
 
-Once vLLM is ready, start or restart Neuro-SAN to load the configuration, then test the agent in Neuro-SAN Studio.
+Once vLLM is ready, start or restart mas-studio to load the configuration, then test the agent in mas-studio.
 
 ### OpenRouter
 
-[OpenRouter](https://openrouter.ai/) provides access to models from multiple providers through one API. Neuro-SAN uses
+[OpenRouter](https://openrouter.ai/) provides access to models from multiple providers through one API. mas-studio uses
 LangChain's OpenRouter integration, which is an optional dependency. Install it in the same Python environment that
-runs the Neuro-SAN server:
+runs the mas-studio server:
 
 ```bash
 pip install -U langchain-openrouter
@@ -926,28 +926,28 @@ Choose a model from the [OpenRouter model catalog](https://openrouter.ai/models)
 }
 ```
 
-> Neuro-SAN may not have pricing information for every OpenRouter model. If it is unavailable, you may see this
+> mas-studio may not have pricing information for every OpenRouter model. If it is unavailable, you may see this
 > message. Model use is unaffected, but cost reporting may be incomplete:
 > `No price info found for model inclusionai/ling-3.1-flash in llm info.`
 
 OpenRouter also provides the `openrouter/free` model ID, which routes requests to an available
 free model. The selected model can vary, so response quality, latency, and tool-calling support
-may differ between requests. Since Neuro-SAN agents rely on tool calls, check that the model
-you choose supports them and is currently available in the catalog. The neuro-san repo has
+may differ between requests. Since mas-studio agents rely on tool calls, check that the model
+you choose supports them and is currently available in the catalog. The the runtime repo has
 explicit support for OpenRouter. An example agent network with openrouter can be found
-[here](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/registries/music_nerd_pro_llm_openrouter.hocon).
+[here](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/registries/music_nerd_pro_llm_openrouter.hocon).
 
 For integration details and supported configuration options, see the
 [LangChain OpenRouter documentation](https://docs.langchain.com/oss/python/integrations/chat/openrouter).
 
 ### LiteLLM
 
-[LiteLLM](https://github.com/BerriAI/litellm) gives one OpenAI-style API for more than 100 LLM providers. Neuro-SAN can
+[LiteLLM](https://github.com/BerriAI/litellm) gives one OpenAI-style API for more than 100 LLM providers. mas-studio can
 use it in two ways:
 
 - **LiteLLM Proxy**: a gateway server you run yourself. It holds the provider keys and adds virtual keys, budgets and
-  spend tracking. Neuro-SAN reaches it through the `openai` class.
-- **LiteLLM Python SDK**: `ChatLiteLLM` runs inside the Neuro-SAN server and calls each provider directly with that
+  spend tracking. mas-studio reaches it through the `openai` class.
+- **LiteLLM Python SDK**: `ChatLiteLLM` runs inside the mas-studio server and calls each provider directly with that
   provider's own key. There is no gateway and no LiteLLM key.
 
 #### LiteLLM Proxy
@@ -977,16 +977,16 @@ Then point the `openai` class at the proxy and give it a LiteLLM key:
 ```
 
 - `model_name` is a `model_name` from the proxy's `model_list`. Do not reuse a model name or alias from the
-  [default llm info file](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon):
-  Neuro-SAN replaces those with the provider's model ID before it sends the request. For example, a proxy entry named
+  [default llm info file](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon):
+  mas-studio replaces those with the provider's model ID before it sends the request. For example, a proxy entry named
   `claude-haiku` receives `claude-haiku-5-5` and rejects it.
 - `openai_api_key` holds a LiteLLM [virtual key](https://docs.litellm.ai/docs/proxy/virtual_keys) or the master key,
   not an OpenAI key. Use the required `${LITELLM_API_KEY}` form: if `openai_api_key` is unset, the `openai` class sends
   `OPENAI_API_KEY` to the proxy instead.
 - Requests go to the proxy's Responses API by default. To use Chat Completions with a non-OpenAI model, set both
-  `"use_responses_api": false` and `"store": null`. Otherwise the proxy rejects the `store` field that Neuro-SAN sends
+  `"use_responses_api": false` and `"store": null`. Otherwise the proxy rejects the `store` field that mas-studio sends
   by default.
-- Neuro-SAN has no prices for proxy model names. It logs `No price info found for model team-claude in llm info.` and
+- mas-studio has no prices for proxy model names. It logs `No price info found for model team-claude in llm info.` and
   reports a token cost of 0. The proxy tracks the real spend.
 
 The proxy can also serve local models, for example from [Ollama](#ollama). Add an entry under `model_list` with
@@ -1001,13 +1001,13 @@ LiteLLM's `ollama_chat` provider and the Ollama address, then use its `model_nam
 
 #### LiteLLM Python SDK
 
-Install LangChain's LiteLLM integration in the same Python environment that runs the Neuro-SAN server:
+Install LangChain's LiteLLM integration in the same Python environment that runs the mas-studio server:
 
 ```bash
 pip install "langchain-litellm==0.11.1" "litellm==1.102.4"
 ```
 
-These versions are pinned because the current Neuro-SAN requires MCP below 2.0. `langchain-litellm` 0.11.2 cannot be
+These versions are pinned because the current mas-studio requires MCP below 2.0. `langchain-litellm` 0.11.2 cannot be
 installed next to it, and with `litellm` 1.103.0 or later every call fails with
 `ImportError: cannot import name 'CacheableResult' from 'mcp.types'`. `litellm` 1.102.4 is affected by
 [GHSA-w4c7-34wj-hqm8](https://github.com/BerriAI/litellm/security/advisories/GHSA-w4c7-34wj-hqm8), which is in the
@@ -1022,7 +1022,7 @@ LiteLLM Proxy, not the SDK. If you also run a proxy, install a patched version o
 
 `model_name` uses LiteLLM's `provider/model` form; see its
 [supported providers](https://docs.litellm.ai/docs/providers). Set the provider's own key in the server environment,
-here `ANTHROPIC_API_KEY`. Neuro-SAN passes the `llm_config` keys straight to `ChatLiteLLM`, so the defaults of its
+here `ANTHROPIC_API_KEY`. mas-studio passes the `llm_config` keys straight to `ChatLiteLLM`, so the defaults of its
 built-in classes do not apply. For a local Ollama model, set `"model_name": "ollama_chat/gemma4:e4b"` and
 `"api_base": "http://localhost:11434"`; no key is needed. For other options, see the
 [LangChain LiteLLM documentation](https://docs.langchain.com/oss/python/integrations/chat/litellm).
@@ -1068,7 +1068,7 @@ every provider. Use the required `${OTARI_API_KEY}` form: if `openai_api_key` is
 #### Otari with `ChatOtari`
 
 [langchain-otari](https://pypi.org/project/langchain-otari/) provides `ChatOtari`, a `ChatOpenAI` that reads
-`OTARI_API_KEY` and `OTARI_BASE_URL` from the environment. Install it in the Neuro-SAN server's environment:
+`OTARI_API_KEY` and `OTARI_BASE_URL` from the environment. Install it in the mas-studio server's environment:
 
 ```bash
 pip install "langchain-otari==0.1.0"
@@ -1083,7 +1083,7 @@ pip install "langchain-otari==0.1.0"
 
 Without `OTARI_BASE_URL` it calls the hosted service. For a self-hosted gateway, set
 `OTARI_BASE_URL=http://localhost:8000/api/v1`. It refuses to start without `OTARI_API_KEY` rather than send
-`OPENAI_API_KEY`. Neuro-SAN passes the `llm_config` keys straight to `ChatOtari`, so the `openai` class defaults do not
+`OPENAI_API_KEY`. mas-studio passes the `llm_config` keys straight to `ChatOtari`, so the `openai` class defaults do not
 apply: LangChain picks the endpoint, which is Chat Completions for most models. See
 [Use with LangChain](https://github.com/mozilla-ai/otari/blob/main/docs/langchain.md) for more.
 
@@ -1126,7 +1126,7 @@ URL.
   price from `config.yml`.
 - `host.docker.internal` lets the Otari container reach Ollama on the host machine.
 
-If you only need local models, Neuro-SAN's own [`ollama` class](#ollama) works without a gateway.
+If you only need local models, mas-studio's own [`ollama` class](#ollama) works without a gateway.
 
 ### Configuring Default Models with Environment Variables
 
@@ -1164,10 +1164,10 @@ In this example:
 
 #### Changing the System Default Model
 
-Alternatively, you can change the system-wide default model used by Neuro-SAN by modifying the `default_model_name`
+Alternatively, you can change the system-wide default model used by mas-studio by modifying the `default_model_name`
 value in the
 <!-- pyml disable line-length -->
-[default LLM info file](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon#L1005).
+[default LLM info file](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon#L1005).
 <!-- pyml enable line-length -->
 
 > **Tip**: Using environment variable substitution is particularly useful when you want to quickly test different
@@ -1176,17 +1176,17 @@ Simply set the `MODEL_NAME` environment variable before starting the server:
 >
 > ```bash
 > export MODEL_NAME="claude-3-7-sonnet"
-> python -m neuro_san_studio run
+> mas-studio run
 > ```
 
 ### See also
 
 For a full description of `llm_config`, please refer to the [LLM config](
-    https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/agent_hocon_reference.md#llm_config) documentation.
+    https://github.com/ashishodu2023/mas-studio/blob/main/docs/agent_hocon_reference.md#llm_config) documentation.
 
 ## LLM Fallbacks
 
-Neuro-SAN supports LLM fallbacks, which allow you to specify a list of LLMs to use in case the primary LLM fails.
+mas-studio supports LLM fallbacks, which allow you to specify a list of LLMs to use in case the primary LLM fails.
 In the `llm_config` block, put each LLM configuration in a `fallbacks` list.
 The list of LLM configs is tried in order until one succeeds.
 
@@ -1349,7 +1349,7 @@ For more information, see
 ## Using custom or non-default LLMs
 
 If your desired model is not listed in the
-[default llm info file](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon),
+[default llm info file](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon),
 you can use it in one of two ways:
 
 1. Use the `class` key directly in `llm_config`.
@@ -1387,7 +1387,7 @@ You can define an LLM directly in `llm_config` using the `class` key in two diff
     <!-- markdownlint-disable MD013 -->
     You may only provide parameters that are explicitly defined for that provider's class under the `classes.<class>.args`
     section of  
-    [default llm info file](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon).
+    [default llm info file](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon).
     Unsupported parameters will be ignored.
     <!-- markdownlint-enable MD013 -->
 
@@ -1412,12 +1412,12 @@ You can define an LLM directly in `llm_config` using the `class` key in two diff
     For a full list of available chat model classes and their parameters, refer to:  
     [LangChain Chat Integrations Documentation](https://python.langchain.com/docs/integrations/chat/)
 
-    > _Note: Neuro-SAN requires models that support **tool-calling** capabilities._
+    > _Note: mas-studio requires models that support **tool-calling** capabilities._
 
 ### Extending the default LLM info file
 
 You can also add new models or providers by extending the
-[default llm info file](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon).
+[default llm info file](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/run_context/langchain/llms/default_llm_info.hocon).
 
 1. Adding new models for supported providers
 
@@ -1459,7 +1459,7 @@ You can also add new models or providers by extending the
 
     You’ll need to implement a factory class that matches the path you specified in `factories`.
 
-    - Your factory must subclass [`LangChainLlmFactory`](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/internals/run_context/langchain/llms/langchain_llm_factory.py)
+    - Your factory must subclass [`LangChainLlmFactory`](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/run_context/langchain/llms/langchain_llm_factory.py)
     - It must implement a `create_base_chat_model(config, callbacks)` method
         - `config` will contain:
             - `model_name`
@@ -1469,7 +1469,7 @@ You can also add new models or providers by extending the
 
     <!-- markdownlint-disable MD013 -->
     See
-    [`StandardLangChainLlmFactory`](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/internals/run_context/langchain/llms/standard_langchain_llm_factory.py)
+    [`StandardLangChainLlmFactory`](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/run_context/langchain/llms/standard_langchain_llm_factory.py)
     as a reference implementation.
     <!-- markdownlint-enable MD013 -->
 
@@ -1481,7 +1481,7 @@ To load your own llm info file, you can specify its location using one of the fo
 - The `AGENT_LLM_INFO_FILE` environment variable (fallback if the above is not set)
 
 For more information on llm info file, please see [LLM Info HOCON File Reference](
-    https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/llm_info_hocon_reference.md) documentation.
+    https://github.com/ashishodu2023/mas-studio/blob/main/docs/llm_info_hocon_reference.md) documentation.
 
 ## Coded tools
 
@@ -1490,14 +1490,14 @@ it to interact with databases, APIs, and external services.
 
 ### Simple tool
 
-[music_nerd_pro](https://github.com/cognizant-ai-lab/neuro-san-studio/blob/main/docs/examples.md#music-nerd-pro) is a
+[music_nerd_pro](https://github.com/ashishodu2023/mas-studio/blob/main/docs/examples.md#music-nerd-pro) is a
 simple agent that helps with music-related inquiries. It uses a simple coded tool which is implemented in Python -- The
 coded tool does not call an API.
 
 ### API calling tool
 
 [intranet_agents_with_tools](
-    https://github.com/cognizant-ai-lab/neuro-san-studio/blob/main/docs/examples.md#intranet-agents-with-tools) is a
+    https://github.com/ashishodu2023/mas-studio/blob/main/docs/examples.md#intranet-agents-with-tools) is a
     multi-agent system that mimics the intranet of a major corporation. It allows you to interact with and get
     information from various departments such as IT, Finance, Legal, HR, etc. The HR agent calls a coded tool
     implemented in Python that calls HCM APIs.
@@ -1570,9 +1570,9 @@ the .hocon file of the frontman (the only agent that is connected to the client)
 
 All the above .hocon "allow" blocks can be combined in a single "allow" block. An example
 is given in here [math_guy_passthrough.hocon](
-    https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/registries/math_guy_passthrough.hocon#L54)
+    https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/registries/math_guy_passthrough.hocon#L54)
 
-For a full reference, please check the [neuro-san documentation](https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/agent_hocon_reference.md#allow)
+For a full reference, please check the [the runtime documentation](https://github.com/ashishodu2023/mas-studio/blob/main/docs/agent_hocon_reference.md#allow)
 
 ## Toolbox
 
@@ -1661,8 +1661,8 @@ To use tools from toolbox in your agent network, simply call them with field `to
         ```
 
         > Note: if environment variable `AGENT_TOOL_PATH` is not set, it defaults to the `coded_tools/` directory.
-        > `ns run`, `ns chat` and `ns validate` also add the package's tool roots, `neuro_san_studio.coded_tools`
-        > and `neuro_san_studio.agent_network_designer.tools`, so the shared tools there are named the same way.
+        > `mas-studio run`, `mas-studio chat` and `mas-studio validate` also add the package's tool roots, `mas_studio.coded_tools`
+        > and `mas_studio.agent_network_designer.tools`, so the shared tools there are named the same way.
 
 3. Make your own toolbox info file available to the agent system in one of the following ways
 
@@ -1670,7 +1670,7 @@ To use tools from toolbox in your agent network, simply call them with field `to
    - Set the `AGENT_TOOLBOX_INFO_FILE` environment variable as a fallback option
 
 For more information on toolbox, please see [Toolbox Info HOCON File Reference](
-    https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/toolbox_info_hocon_reference.md) documentation.
+    https://github.com/ashishodu2023/mas-studio/blob/main/docs/toolbox_info_hocon_reference.md) documentation.
 
 ## MCP Servers
 
@@ -1776,14 +1776,14 @@ following methods.
    - If authentication headers are defined in both sly_data, and `MCP_SERVERS_INFO_FILE` then sly_data takes precedence.
    - Tool filtering from `MCP_SERVERS_INFO_FILE` is applied only if no tool filtering is defined
     directly in the agent network HOCON configuration.
-   - For example, see [mcp_info.hocon](../neuro_san_studio/mcp/mcp_info.hocon)
+   - For example, see [mcp_info.hocon](../mas_studio/mcp/mcp_info.hocon)
 
 3. OAuth bearer-token flow (client-driven)
 
     Rather than passing a token in sly data directly or setting it up as an environment variable in
     `MCP_SERVERS_INFO_FILE`, an agent network can **declare** which MCP server URLs need
     `http_headers` and let a client that supports OAuth — such as
-    [nsflow](https://github.com/cognizant-ai-lab/nsflow) — obtain the token and inject it into
+    [the web UI](https://github.com/ashishodu2023/mas-studio) — obtain the token and inject it into
     sly_data for you. The client runs the OAuth 2.1 authorization-code flow with PKCE (and Dynamic
     Client Registration where the server supports it), keeps the token on the backend, and at chat
     time injects `sly_data["http_headers"]["<MCP_URL>"] = {"Authorization": "Bearer <token>"}`.
@@ -1822,8 +1822,8 @@ following methods.
         when the server also accepts an API key (via `MCP_SERVERS_INFO_FILE`) or needs no auth.
        - List specific URLs → only those URLs are gated.
    - For a complete example see [you_search.hocon](../registries/tools/you_search.hocon); for the client
-    side (Connectors tab, token storage, redirect URI, troubleshooting) see nsflow's
-    [MCP OAuth Connectors guide](https://github.com/cognizant-ai-lab/nsflow/blob/main/docs/MCP_OAUTH.md).
+    side (Connectors tab, token storage, redirect URI, troubleshooting) see the web UI's
+    [MCP OAuth Connectors guide](https://github.com/ashishodu2023/mas-studio/blob/main/docs/MCP_OAUTH.md).
 
 ### Examples
 
@@ -1831,8 +1831,8 @@ For a configured example in this repo — an agent network wired to the You.com 
 OAuth bearer-token `sly_data_schema` setup described above and comments walking through the auth
 options — see [you_search.hocon](../registries/tools/you_search.hocon).
 
-For simple examples of MCP servers in various languages (e.g. Python, Java) and connecting them to neuro-san,
-please visit this repo: [neuro-san-mcp-examples](https://github.com/kaushik-cognizant/neuro-san-mcp-examples)
+For simple examples of MCP servers in various languages (e.g. Python, Java) and connecting them to the runtime,
+please visit this repo: [MCP server examples](https://github.com/kaushik-cognizant/neuro-san-mcp-examples)
 
 ## Middleware
 
@@ -1857,7 +1857,7 @@ _Required._ The fully-qualified class name of the `AgentMiddleware` to instantia
 ```
 
 An `AgentMiddleware` can hook into the following points of agent execution (asynchronous variants are preferred
-in the Neuro SAN server environment):
+in the mas-studio server environment):
 
 - `abefore_agent()` — called before the agent execution starts
 - `aafter_agent()` — called after the agent execution completes
@@ -1872,7 +1872,7 @@ for details on how to implement one.
 
 #### Note on `hook_config`
 
-Each individual agent in Neuro SAN runs its own internal LangGraph control loop — a state machine with three
+Each individual agent in mas-studio runs its own internal LangGraph control loop — a state machine with three
 core nodes: `model` (the LLM call), `tools` (tool execution), and `end` (exit). The `@hook_config` decorator
 declares which of these nodes a hook method is allowed to jump to, creating the corresponding conditional edges
 in that loop at build time.
@@ -1927,7 +1927,7 @@ The following argument names are recognized by the agent framework and automatic
 in both the middleware dictionary and the class constructor signature:
 
 - **`chat_history`** — a list of AI and human messages accumulated during the session. See
-  [neuro-san summarization middleware](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/middleware/neuro_san_summarization_middleware.py)
+  [the runtime summarization middleware](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/middleware/neuro_san_summarization_middleware.py)
   for an example.
 - **`journal`** — an interface for journaling chat messages.
 - **`origin`** — a list of dictionaries describing where in the agent network hierarchy this middleware
@@ -2085,19 +2085,19 @@ For working examples, see:
 
 ## Logging
 
-The client and server logs will be saved to `logs/nsflow.log` and `logs/server.log` respectively.
+The client and server logs will be saved to `logs/ui.log` and `logs/server.log` respectively.
 
 Note:
 - All console logs are color-coded and pretty-formatted using the rich based log bridge plugin.
 - Enable or disable rich logs via setting an env variable `LOGBRIDGE_ENABLED` on terminal or in your .env file.
   By default the value is set to `true`.
-- Any updates to console logs can be managed via this plugin at `neuro_san_studio/plugins/log_bridge/`.
-- Use the `log_cfg` dict located at `neuro_san_studio/plugins/log_bridge/process_log_bridge.py`
+- Any updates to console logs can be managed via this plugin at `mas_studio/plugins/log_bridge/`.
+- Use the `log_cfg` dict located at `mas_studio/plugins/log_bridge/process_log_bridge.py`
   to configure the formatting of logs.
 
 ## Debugging
 
-1. To debug your code, set up your environment per these [instructions](https://github.com/cognizant-ai-lab/neuro-san-studio).
+1. To debug your code, set up your environment per these [instructions](https://github.com/ashishodu2023/mas-studio).
 Furthermore, please install the build requirements in your virtual environment via the following commands:
 
     ```bash
@@ -2106,14 +2106,14 @@ Furthermore, please install the build requirements in your virtual environment v
     ```
 
 2. Suppose you want to debug the coded tool for `music_nerd_pro` agent network. Add the following lines of code to the
-`music_nerd_pro`'s coded tool Python file (E.g., to the first line of `invoke` method in `Accountant` [class](https://github.com/cognizant-ai-lab/neuro-san-studio/blob/main/coded_tools/basic/accountant.py)
+`music_nerd_pro`'s coded tool Python file (E.g., to the first line of `invoke` method in `Accountant` [class](https://github.com/ashishodu2023/mas-studio/blob/main/coded_tools/basic/accountant.py)
 
     ```python
     import pytest
     pytest.set_trace()
     ```
 
-3. Start the client and server via `python -m neuro_san_studio run`,
+3. Start the client and server via `mas-studio run`,
 select `music_nerd_pro` agent network, and ask a question like
 `Where was John Lennon born?`. The code execution stops at the line where you added
 `pytest.set_trace` statement. You can step through the code, view variable values,
@@ -2167,7 +2167,7 @@ Example: `/expedia` to reference an agent network defined in `expedia.hocon`.
 An agent provided with `"tools": ["/expedia"]` will be able to call the expedia agent network and delegate
 travel inquiries to it.
 
-Furthermore, it is also possible to reference agents on other neuro-san servers by using a URL as a tool reference.
+Furthermore, it is also possible to reference agents on other agent servers by using a URL as a tool reference.
 
 Example: `"tools": ["http://192.168.1.1:8080/expedia"]` will call the expedia agent network hosted on the server
 at IP address `192.168.1.1` and port `8080`.
@@ -2279,8 +2279,8 @@ different data store connectors on google cloud.
 
 ## Plugins
 
-Plugins are a way to extend the functionality of a Neuro SAN server largely for
-deployment-related use-cases. Note that plugins are never required for Neuro SAN to function.
+Plugins are a way to extend the functionality of a mas-studio server largely for
+deployment-related use-cases. Note that plugins are never required for mas-studio to function.
 See [Plugins](./plugins.md) for more information.
 
 ## Test
@@ -2296,7 +2296,7 @@ make test
 or
 
 ```bash
-python -m pytest tests/ -v --cov=coded_tools --cov=neuro_san_studio -m "not integration and not smoke"
+python -m pytest tests/ -v --cov=coded_tools --cov=mas_studio -m "not integration and not smoke"
 ```
 
 ### Integration Test
@@ -2305,7 +2305,7 @@ python -m pytest tests/ -v --cov=coded_tools --cov=neuro_san_studio -m "not inte
 
 Integration tests are data-driven: each test case is a single HOCON file under `tests/fixtures/`.
 The full schema is documented in the
-[test case HOCON reference](https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/test_case_hocon_reference.md).
+[test case HOCON reference](https://github.com/ashishodu2023/mas-studio/blob/main/docs/test_case_hocon_reference.md).
 
 There are two ways to create a test case: automatically with the
 [Agent Network Test Generator](agent_network_test_generator.md),
@@ -2327,8 +2327,8 @@ For test levels, example prompts, and review tips, see the full
 Create a new `.hocon` file under `tests/fixtures/<group>/<agent_name>/`.
 For the full schema reference including all supported fields (`agent`, `success_ratio`,
 `connections`, `interactions`, `sly_data`, `response`, stock tests, etc.), see the
-[Data-Driven Test Case HOCON File Reference](https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/test_case_hocon_reference.md)
-in the neuro-san repository.
+[Data-Driven Test Case HOCON File Reference](https://github.com/ashishodu2023/mas-studio/blob/main/docs/test_case_hocon_reference.md)
+in the runtime repository.
 
 For existing examples, look at the fixtures under `tests/fixtures/` in this repository.
 
@@ -2402,7 +2402,7 @@ Please select the execution option that best aligns with the level of validation
 ## Improving agent networks
 
 Use [Agent Network Consultant](examples/agent_network_consultant.md) to generate and run fixtures, diagnose failures,
-and apply targeted repairs from the `ns consultant` command. Its guide covers nsflow integration and every output
+and apply targeted repairs from the `mas-studio consultant` command. Its guide covers the web UI integration and every output
 location.
 
 <!-- pyml disable line-length -->

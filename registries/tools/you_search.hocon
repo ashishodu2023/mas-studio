@@ -15,7 +15,7 @@
 # END COPYRIGHT
 
 # Requirements to use this agent network:
-#   - neuro-san >= 0.6.24
+#   - the runtime >= 0.6.24
 #   - Credentials for the you.com MCP server: either a YDC_API_KEY or a bearer token.
 #     you.com offers a free tier; use the `you_search_free` agent network to access it.
 #
@@ -23,10 +23,10 @@
 #   1. OAuth token exchange in the client application. Pass the resulting bearer token
 #      via the sly data "http_headers" input, following the schema in the agent function
 #      definition below.
-#   2. MCP_SERVERS_INFO_FILE. See ../../neuro_san_studio/mcp/mcp_info.hocon and
+#   2. MCP_SERVERS_INFO_FILE. See ../../mas_studio/mcp/mcp_info.hocon and
 #      ../../docs/user_guide.md#authentication.
 #
-# Note: nsflow forces an OAuth connect (blocking chat until it succeeds) only for the MCP
+# Note: the web UI forces an OAuth connect (blocking chat until it succeeds) only for the MCP
 # server URLs listed under `sly_data_schema.http_headers.required`. A URL declared under
 # `http_headers.properties` but omitted from `required` still has its bearer token injected
 # opportunistically when one is passed, but its absence no longer blocks chatting — so
@@ -83,7 +83,7 @@
                 # Note: this block drives the OAuth bearer-token flow. If you authenticate via
                 # YDC_API_KEY (or via MCP_SERVERS_INFO_FILE) instead, either remove the entire
                 # "sly_data_schema" block below, or keep it (for opportunistic token injection)
-                # and set `http_headers.required` to [] — that stops nsflow from forcing an OAuth
+                # and set `http_headers.required` to [] — that stops the web UI from forcing an OAuth
                 # connect / redirect to home when no bearer token is passed in as sly data.
                 "sly_data_schema": {
                     "type": "object",
@@ -105,7 +105,7 @@
                                     "required": ["Authorization"]
                                 }
                             },
-                            # URLs listed here gate chatting: nsflow forces an OAuth connect and
+                            # URLs listed here gate chatting: the web UI forces an OAuth connect and
                             # redirects to home until each is connected. Set to [] to disable the
                             # gate (the token is still injected opportunistically when passed); omit
                             # `required` entirely to gate every URL declared under `properties`.

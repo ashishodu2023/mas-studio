@@ -23,7 +23,7 @@ This agent network requires the following setup:
 ### Python Dependencies
 
 This agent network requires langchain-openai for OpenAI's Responses API integration.
-This is already included with neuro-san-studio, so no need to install anything new.
+This is already included with mas-studio, so no need to install anything new.
 
 ### Environment Variables
 
@@ -140,5 +140,5 @@ When developing or debugging the OpenAI Web Search Assistant, keep the following
 - [OpenAI API Reference](https://developers.openai.com/docs/api-reference)  
   Complete API reference for OpenAI's services and endpoints.
 
-- [Coded Tools Implementation Guide](https://github.com/cognizant-ai-lab/neuro-san-studio/blob/main/docs/user_guide.md#coded-tools)  
-  Learn how to implement and integrate custom coded tools in Neuro-SAN Studio.
+- [Coded Tools Implementation Guide](https://github.com/ashishodu2023/mas-studio/blob/main/docs/user_guide.md#coded-tools)  
+  Learn how to implement and integrate custom coded tools in mas-studio.

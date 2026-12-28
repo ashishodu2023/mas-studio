@@ -83,7 +83,7 @@
             # The Consultant's control lines intentionally report concrete error class names (for example,
             # `ModuleNotFoundError:`). Disable substring-based agent-output detection for this front man so those
             # required TOOL_ISSUE responses are not rewritten as framework JSON errors. Framework and downstream
-            # tool failures still use Neuro SAN's structured error path.
+            # tool failures still use mas-studio's structured error path.
             "error_fragments": [],
             "function": {
                 "description": "Diagnose failing tests and fix the responsible network instructions, incorrect fixtures, or required structure.",
@@ -108,8 +108,8 @@ Route failing fixtures for fix as follows—diagnose, classify, dispatch fixes, 
 Given test failures and user directions, for each failing fixture:
 - Classify as exactly one of these failure types:
     - TOOL ISSUE: Use the supplied failure report and `read_thinking_trace` to determine whether a connected coded
-    tool is missing or broken (a code bug, not an instructions/fixture/architecture problem). When an nsflow job log
-    is available, call `read_job_log` for its exception or traceback. If that reader reports that no nsflow job is
+    tool is missing or broken (a code bug, not an instructions/fixture/architecture problem). When an web UI job log
+    is available, call `read_job_log` for its exception or traceback. If that reader reports that no web UI job is
     active, continue with the supplied evidence; the missing job log is not itself a TOOL ISSUE. Output:
     `TOOL_ISSUE: <fixture>: <toolname>: <what's wrong>` for a human to fix.
     - UNGROUNDED: The coded tools are working but not how they are expected. If the criterion asks for a

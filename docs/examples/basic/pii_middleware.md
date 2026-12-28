@@ -97,10 +97,10 @@ When developing or debugging with OpenAI models, keep the following in mind:
 
 ## Resources
 
-- [Agent Network Hocon specification](https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/agent_hocon_reference.md#middleware)
+- [Agent Network Hocon specification](https://github.com/ashishodu2023/mas-studio/blob/main/docs/agent_hocon_reference.md#middleware)
   See how to define multiple middleware instances for your own agent networks.
   The sly_data can be sent to middleware too.
-  Note that neuro-san only allows class-based AgentMiddleware.
+  Note that the runtime only allows class-based AgentMiddleware.
 
 - [AgentMiddleware Overview](https://docs.langchain.com/oss/python/langchain/middleware/overview)
   Good overview of AgentMiddleware.

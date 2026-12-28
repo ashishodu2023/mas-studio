@@ -99,7 +99,7 @@ Pass `sly_data` with your message to override the current time in the Time tool.
 {"time": "1 am"}
 ```
 
-In the NSFlow UI, you can pass `sly_data` using the `sly_data` field under the `Message` field:
+In the web UI, you can pass `sly_data` using the `sly_data` field under the `Message` field:
 
 ![sly_data field](../../images/sly_data.png)
 

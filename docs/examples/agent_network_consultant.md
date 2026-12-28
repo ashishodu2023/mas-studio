@@ -11,19 +11,19 @@ address failures. Give it an existing network or a new use case, and it will:
 
 Note that:
 
-- `ns consultant` runs direct Neuro SAN sessions in an isolated worker process. A separate Neuro SAN server is not
+- `mas-studio consultant` runs direct mas-studio sessions in an isolated worker process. A separate mas-studio server is not
   required.
 - The Consultant network is installed but disabled in the default server manifest. The command loads it directly.
 - Existing network files are edited in place. Instruction-only repairs preserve unrelated HOCON source text.
-- The Self Improvement tab requires an nsflow build containing the
-  [companion integration](https://github.com/cognizant-ai-lab/nsflow/tree/2cefb47). The command works without the tab.
+- The Self Improvement tab requires a web UI build containing the
+  [companion integration](https://github.com/ashishodu2023/mas-studio/tree/2cefb47). The command works without the tab.
 
 ---
 
 ## File
 
 - Agent network: [agent_network_consultant.hocon](../../registries/agent_network_consultant.hocon)
-- Command reference: [`ns consultant`](../cli/consultant.md)
+- Command reference: [`mas-studio consultant`](../cli/consultant.md)
 
 ---
 
@@ -58,7 +58,7 @@ The HOCON path is relative to `registries/`. `--direction` is optional and descr
 preserve.
 
 ```bash
-ns consultant \
+mas-studio consultant \
   --hocon-file industry/intranet_agents.hocon \
   --direction "Preserve the existing routing and response tone while fixing failures."
 ```
@@ -66,7 +66,7 @@ ns consultant \
 To begin with selected fixtures, provide their exact filenames after `--only-fixtures`:
 
 ```bash
-ns consultant \
+mas-studio consultant \
   --hocon-file industry/intranet_agents.hocon \
   --only-fixtures employee_policy.hocon employee_benefits.hocon
 ```
@@ -109,7 +109,7 @@ The frontman examines the failure evidence and selects exactly one response for 
 - `fixture_expectation_fixer` for an invalid test expectation.
 - `structural_change_assessor` for changes to agents, tools, or network connections.
 - `read_thinking_trace` for one fixture's filtered agent reasoning.
-- `read_job_log` for an active nsflow job's runtime errors.
+- `read_job_log` for an active the web UI job's runtime errors.
 
 The frontman reports tool problems and ungrounded requirements instead of changing the network to hide them. When a
 requirement is ambiguous, it asks the user for clarification before continuing.
@@ -138,9 +138,9 @@ patcher.
 
 ---
 
-## nsflow Integration
+## the web UI Integration
 
-Direct `ns consultant` runs ask clarification questions in the terminal. When nsflow supplies a job context,
+Direct `mas-studio consultant` runs ask clarification questions in the terminal. When the web UI supplies a job context,
 Consultant instead exchanges progress, results, tool issues, ungrounded criteria, and clarification answers through
 the job directory. Both modes limit each clarification wait to five minutes and preserve the same Consultant
 conversation after an answer arrives.
@@ -161,11 +161,11 @@ removes temporary directories that it owns when the run finishes.
 
 ## Debugging Hints
 
-- Run `ns validate registries/<network>.hocon` when the target does not load.
+- Run `mas-studio validate registries/<network>.hocon` when the target does not load.
 - Use exact fixture filenames, including `.hocon`, with `--only-fixtures`.
 - Inspect `logs/thinking_dir/improvement/<run-id>/` when a behavioral diagnosis lacks evidence.
-- For an nsflow job, inspect its job log for coded-tool exceptions.
+- For a web UI job, inspect its job log for coded-tool exceptions.
 - Resolve API-key, import, timeout, or other infrastructure failures before starting another repair run.
 - Use Agent Network Designer for structural changes that cannot be represented as instruction or description edits.
 
-Run `ns consultant --help` or read the [command reference](../cli/consultant.md) for all available options.
+Run `mas-studio consultant --help` or read the [command reference](../cli/consultant.md) for all available options.

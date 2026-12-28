@@ -49,7 +49,7 @@ FORBIDDEN_DISTRIBUTIONS: tuple[str, ...] = ("langchain-community", "langchain_co
 REQUIREMENTS_FILES: tuple[str, ...] = (
     "requirements.txt",
     "requirements-build.txt",
-    os.path.join("neuro_san_studio", "plugins", "langfuse", "requirements.txt"),
+    os.path.join("mas_studio", "plugins", "langfuse", "requirements.txt"),
 )
 
 

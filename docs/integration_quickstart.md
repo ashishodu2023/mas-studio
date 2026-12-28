@@ -1,16 +1,16 @@
-# Neuro-SAN Integration Quick Start
+# mas-studio Integration Quick Start
 
-This tutorial will teach you how to use a neuro-san agent network as a Python library using the "direct" session feature.
-In this tutorial, we assume that we are working in a blank directory. If you've already created a neuro-san project
-with `ns init` command, you can directly skip to step 3 of this tutorial -- but note that the starter agent a
+This tutorial will teach you how to use a mas-studio agent network as a Python library using the "direct" session feature.
+In this tutorial, we assume that we are working in a blank directory. If you've already created a mas-studio project
+with `mas-studio init` command, you can directly skip to step 3 of this tutorial -- but note that the starter agent a
 scaffolded project ships is named `basic/music_nerd`, so use that name wherever this tutorial says `music_nerd`.
 
 ## Who is this for ?
 
 This tutorial maybe useful, if you:
 
-- Have already created an agent network in neuro-san-studio and want to run it programmatically
-- Want to integrate neuro-san agents into your Python applications
+- Have already created an agent network in mas-studio and want to run it programmatically
+- Want to integrate mas-studio agents into your Python applications
 - Are starting fresh and want to learn step-by-step how to create and invoke agents
 
 ## What you'll learn
@@ -18,19 +18,19 @@ This tutorial maybe useful, if you:
 By the end of this tutorial, you will know how to:
 
 1. Create and configure a basic agent
-2. Register your agent with neuro-san
+2. Register your agent with the runtime
 3. Invoke agents directly from Python code
 4. Create reusable functions for agent interactions
-5. Use HTTP requests to communicate with a neuro-san server
+5. Use HTTP requests to communicate with a agent server
 
 ## Prerequisites
 
 Before starting, ensure you have:
-- Setup your neuro-san environment -> [README](../README.md)
+- Setup your mas-studio environment -> [README](../README.md)
 - API keys for your chosen LLM provider (such as OpenAI for GPT-4o)
 - An empty folder to work in
 
-> **Tip:** If you just want to chat with an agent network without writing any Python, the `ns chat`
+> **Tip:** If you just want to chat with an agent network without writing any Python, the `mas-studio chat`
 > command (see [docs/cli/chat.md](cli/chat.md)) gives you a direct, in-process session with zero
 > boilerplate. This tutorial is for when you want to embed that same "direct" session inside your
 > own Python application.
@@ -50,7 +50,7 @@ warnings.filterwarnings('ignore', category=RuntimeWarning)
 
 ## Step 1: Create a Basic Agent
 
-An agent in neuro-san is defined using a HOCON configuration file. Let's create a simple
+An agent in the runtime is defined using a HOCON configuration file. Let's create a simple
 "music_nerd" agent that answers questions about music.
 
 **Note:** This example uses the `gpt-4o` model. You can substitute it with any available
@@ -101,7 +101,7 @@ print(f"✓ Created agent configuration: ./registries/{agent_file_name}")
 
 ## Step 2: Register the Agent
 
-neuro-san uses a `manifest.hocon` file to discover available agents. Let's create this manifest and register our agent.
+the runtime uses a `manifest.hocon` file to discover available agents. Let's create this manifest and register our agent.
 
 ```py
 # Define the manifest that lists all available agents
@@ -120,7 +120,7 @@ print("✓ Created manifest: ./registries/manifest.hocon")
 
 **What's happening here?**
 - The manifest lists all agent configuration files and enables/disables them
-- Setting `"music_nerd.hocon": true` tells neuro-san to load this agent
+- Setting `"music_nerd.hocon": true` tells the runtime to load this agent
 - If you have multiple agents, you can enable them all here
 
 ## Step 3: Invoke the Agent
@@ -160,7 +160,7 @@ print(f"✓ Created session with agent: {agent_name}")
 # Define the message you want to send to the agent
 user_message = 'Which band wrote Yellow Submarine?'
 
-# Format it in the structure neuro-san expects
+# Format it in the structure the runtime expects
 request_payload = {
     "user_message": {
         "text": user_message,
@@ -258,7 +258,7 @@ from neuro_san.client.direct_agent_session_factory import DirectAgentSessionFact
 
 def invoke_agent(agent_name: str, user_text: str, sly_data=None):
     """
-    Invoke a neuro-san agent and return its response.
+    Invoke a mas-studio agent and return its response.
     
     Args:
         agent_name: Name of the agent to invoke (without .hocon extension)
@@ -312,29 +312,29 @@ Yellow Submarine was written by The Beatles - credited to Lennon-McCartney and s
 
 ## Step 5: Using HTTP Requests (Alternative Method)
 
-If you prefer running neuro-san as a separate server process, you can interact with it
+If you prefer running the runtime as a separate server process, you can interact with it
 via HTTP requests instead of direct invocation.
 
 ### 5.1: Start the Server and Client
 
-There are two options to start the neuro-san server and nsflow client.
+There are two options to start the agent server and the web UI client.
 
-If you've installed neuro-san-studio package to your project:
+If you've installed mas-studio package to your project:
 
 ```bash
-ns run
+mas-studio run
 ```
 
 If you've cloned this repo:
 
 ```bash
-python -m neuro_san_studio run
+mas-studio run
 ```
 
-This starts the neuro-san HTTP API on `http://localhost:8080` by default (and also launches the
-nsflow UI on `http://localhost:4173/`). See the
-[README](https://github.com/cognizant-ai-lab/neuro-san-studio/blob/main/README.md#install) and
-[docs/cli.md](cli.md) for details, or use `ns run --server-only` to skip the UI.
+This starts the agent server HTTP API on `http://localhost:8080` by default (and also launches the
+the web UI on `http://localhost:4173/`). See the
+[README](https://github.com/ashishodu2023/mas-studio/blob/main/README.md#install) and
+[docs/cli.md](cli.md) for details, or use `mas-studio run --server-only` to skip the UI.
 
 ### 5.2: Make HTTP Requests
 
@@ -380,12 +380,12 @@ Congratulations! You've learned how to:
 2. ✓ **Register your agent** in a manifest file
 3. ✓ **Invoke agents directly** using `DirectAgentSessionFactory`
 4. ✓ **Build reusable functions** for cleaner code
-5. ✓ **Use HTTP requests** to communicate with a neuro-san server
+5. ✓ **Use HTTP requests** to communicate with a agent server
 
 ## Further Reading
 
 This tutorial is based on the
-[agent_cli](https://github.com/cognizant-ai-lab/neuro-san/blob/main/neuro_san/client/agent_cli.py)
+[agent_cli](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/client/agent_cli.py)
 code. You can go through it for a better understanding.
 
 ## Troubleshooting
@@ -400,8 +400,8 @@ code. You can go through it for a better understanding.
 - Or use a different model that you have credentials for
 
 **Import errors?**
-- Make sure neuro-san is installed: `pip install neuro-san`
+- Make sure the runtime is installed: `pip install neuro-san`
 - Check your Python environment is activated
 
 **HOCON issues?**
-- Use `ns validate path/to/hocon` to check that your hocon is valid
+- Use `mas-studio validate path/to/hocon` to check that your hocon is valid

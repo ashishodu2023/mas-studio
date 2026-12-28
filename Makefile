@@ -1,5 +1,5 @@
 .PHONY: help venv install activate venv-guard lint lint-tests format format-tests
-SOURCES := apps coded_tools middleware neuro_san_studio
+SOURCES := apps coded_tools middleware mas_studio
 TESTS   := tests
 .DEFAULT_GOAL := help
 
@@ -82,7 +82,7 @@ lint-check: lint-check-source lint-check-tests
 lint: format lint-check
 
 test-unit: venv-guard ## Run unit tests with coverage, without lint
-	python -m pytest tests/ --verbose --cov=coded_tools --cov=neuro_san_studio -m "not integration and not smoke"
+	python -m pytest tests/ --verbose --cov=coded_tools --cov=mas_studio -m "not integration and not smoke"
 
 test-smoke: venv-guard ## Run the packaged-install smoke tests (builds a wheel, installs it)
 	python -m pytest tests/ --verbose -m "smoke"
@@ -95,7 +95,7 @@ DESIGNER_NETWORKS := agent_network_designer agent_network_editor agent_network_i
 validate-designer-networks: venv-guard ## Validate the designer networks and load their coded tool and middleware classes
 	@for network in $(DESIGNER_NETWORKS); do \
 		echo "Validating registries/$$network.hocon"; \
-		output=$$(python -m neuro_san_studio validate registries/$$network.hocon 2>&1); status=$$?; \
+		output=$$(python -m mas_studio validate registries/$$network.hocon 2>&1); status=$$?; \
 		echo "$$output"; \
 		if [ $$status -ne 0 ] || ! echo "$$output" | grep --quiet "Class check passed"; then \
 			echo "Validation failed for registries/$$network.hocon"; \
@@ -108,7 +108,7 @@ test: lint test-unit ## Run lint, then tests with coverage
 test-integration: install
 	@. venv/bin/activate && \
 	export PYTHONPATH=`pwd` && \
-	export AGENT_TOOL_PATH=coded_tools/:neuro_san_studio.coded_tools:neuro_san_studio.agent_network_designer.tools && \
+	export AGENT_TOOL_PATH=coded_tools/:mas_studio.coded_tools:mas_studio.agent_network_designer.tools && \
 	export AGENT_MANIFEST_FILE=registries/manifest.hocon && \
 	pytest -s -m "integration" --durations=100
 
@@ -126,7 +126,7 @@ test-designer: install
 	export NEURO_SAN_SERVER_HTTP_PORT=8080 && ./build_scripts/server_start.sh && \
 	echo "# Run the Agent Network Designer integration tests" && \
 	export PYTHONPATH=`pwd` && \
-	export AGENT_TOOL_PATH=coded_tools/:neuro_san_studio.coded_tools:neuro_san_studio.agent_network_designer.tools && \
+	export AGENT_TOOL_PATH=coded_tools/:mas_studio.coded_tools:mas_studio.agent_network_designer.tools && \
 	export AGENT_MANIFEST_FILE=registries/manifest.hocon && \
 	pytest --capture=no --verbose -m "integration_agent_network_designer" --durations=100
 

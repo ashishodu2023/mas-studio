@@ -29,8 +29,8 @@ from leaf_common.resolution.deprecation_redirect import DeprecationRedirect
 _DEPRECATION_REDIRECT = DeprecationRedirect(
     __name__,
     {
-        "middleware.agent_network_designer.agent_network_config_path_resolver.AgentNetworkConfigPathResolver": "neuro_san_studio.agent_network_designer.middleware.agent_network_config_path_resolver.AgentNetworkConfigPathResolver",  # noqa: E501
-        "middleware.agent_network_designer.agent_network_definition_middleware.AgentNetworkDefinitionMiddleware": "neuro_san_studio.agent_network_designer.middleware.agent_network_definition_middleware.AgentNetworkDefinitionMiddleware",  # noqa: E501
+        "middleware.agent_network_designer.agent_network_config_path_resolver.AgentNetworkConfigPathResolver": "mas_studio.agent_network_designer.middleware.agent_network_config_path_resolver.AgentNetworkConfigPathResolver",  # noqa: E501
+        "middleware.agent_network_designer.agent_network_definition_middleware.AgentNetworkDefinitionMiddleware": "mas_studio.agent_network_designer.middleware.agent_network_definition_middleware.AgentNetworkDefinitionMiddleware",  # noqa: E501
     },
 )
 

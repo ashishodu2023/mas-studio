@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mas-studio"
 dynamic = ["version", "dependencies", "optional-dependencies", "readme"]
-description = "Local multi-agent studio derived from neuro-san-studio."
+description = "Local studio for designing and running multi-agent networks."
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE.txt"]
@@ -17,7 +17,7 @@ classifiers = [
 ]
 
 [project.scripts]
-mas-studio = "neuro_san_studio.commands.cli:main"
+mas-studio = "mas_studio.commands.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/ashishodu2023/mas-studio"
@@ -25,20 +25,21 @@ Homepage = "https://github.com/ashishodu2023/mas-studio"
 [tool.setuptools.dynamic]
 dependencies = { file = ["requirements.txt"] }
 optional-dependencies.dev = { file = ["requirements-build.txt"] }
-optional-dependencies.langfuse = { file = ["neuro_san_studio/plugins/langfuse/requirements.txt"] }
-optional-dependencies.phoenix = { file = ["neuro_san_studio/plugins/phoenix/requirements.txt"] }
+optional-dependencies.langfuse = { file = ["mas_studio/plugins/langfuse/requirements.txt"] }
+optional-dependencies.phoenix = { file = ["mas_studio/plugins/phoenix/requirements.txt"] }
 readme = { file = ["README.md"], content-type = "text/markdown" }
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["mas_studio*", "neuro_san_studio*", "registries*", "coded_tools*", "middleware*", "skills*"]
+include = ["mas_studio*", "registries*", "coded_tools*", "middleware*", "skills*"]
 exclude = ["apps*", "build_scripts*", "config*", "deploy*", "docs*", "servers*", "tests*"]
 
 [tool.setuptools.package-data]
-"neuro_san_studio.templates" = ["*.hocon"]
-"neuro_san_studio.mcp" = ["*.hocon"]
-"neuro_san_studio.toolbox" = ["*.hocon"]
-"neuro_san_studio.agent_network_designer.middleware.persistence" = ["*.hocon"]
+"mas_studio" = ["*.png"]
+"mas_studio.templates" = ["*.hocon"]
+"mas_studio.mcp" = ["*.hocon"]
+"mas_studio.toolbox" = ["*.hocon"]
+"mas_studio.agent_network_designer.middleware.persistence" = ["*.hocon"]
 # Include registries, coded_tools, middleware, and skills directories
 "registries" = ["**/*.hocon"]
 "coded_tools" = ["**/*.py"]
@@ -51,7 +52,7 @@ fallback_version = "0.0.0"
 [tool.ruff]
 target-version = "py312"
 line-length = 119
-src = ["apps", "coded_tools", "neuro_san_studio", "tests"]
+src = ["apps", "coded_tools", "mas_studio", "tests"]
 
 [tool.ruff.lint]
 select = [
@@ -64,7 +65,7 @@ ignore = []
 
 [tool.ruff.lint.isort]
 force-single-line = true
-known-first-party = ["apps", "coded_tools", "tests"]
+known-first-party = ["apps", "coded_tools", "mas_studio", "tests"]
 
 [tool.pylint]
 max-line-length = 119

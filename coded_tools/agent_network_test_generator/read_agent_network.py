@@ -21,8 +21,8 @@ from typing import Union
 from neuro_san.interfaces.coded_tool import CodedTool
 from neuro_san.internals.graph.persistence.agent_network_restorer import AgentNetworkRestorer
 
-from neuro_san_studio.agent_network_designer.common.and_logger import AndLogger
-from neuro_san_studio.utils.contained_path import ContainedPath
+from mas_studio.agent_network_designer.common.and_logger import AndLogger
+from mas_studio.utils.contained_path import ContainedPath
 
 REGISTRY_DIR: str = "registries"
 

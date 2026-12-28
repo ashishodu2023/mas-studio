@@ -15,12 +15,12 @@
 # END COPYRIGHT
 
 # Requirements to use this agent network:
-#   - neuro-san >= 0.6.24
+#   - the runtime >= 0.6.24
 #   - This network targets the hosted FXMacroData MCP server, which works without an API key for US data:
 #     USD announcements for the most recent 90 days (each release readable 15 minutes after publication),
 #     the USD release calendar, Federal Reserve press releases and FX market sessions.
 #     For the other 21 currencies, full history and real-time releases, set FXMACRODATA_API_KEY and uncomment
-#     the http_headers block in neuro_san_studio/mcp/mcp_info.hocon. The "tools" list in that same entry
+#     the http_headers block in mas_studio/mcp/mcp_info.hocon. The "tools" list in that same entry
 #     controls which FXMacroData tools this agent sees; remove the key entirely to load every tool the server
 #     exposes.
 # See docs/examples/tools/fxmacrodata.md.

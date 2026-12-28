@@ -16,7 +16,7 @@
 {
     # This manifest file lists agent networks that we do *not* want to serve up
     # in a multi-user deployment.  The idea is that the main manifest.hocon is
-    # what most developers will want to use in their nsflow-based dev environments,
+    # what most developers will want to use in their the web UI-based dev environments,
     # and that one grows organically as we add new agent networks.
     #
     # However, every once in a while someone develops an agent network that does not scale up

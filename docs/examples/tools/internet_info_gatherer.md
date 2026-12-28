@@ -24,8 +24,8 @@ None — this network runs out of the box:
 
 - The you.com MCP server's free tier (`/mcp/free`) needs no API key and no OAuth.
 - `web_fetch`'s packages (`aiohttp`, `beautifulsoup4`, `pypdf`) ship in `requirements.txt`.
-- `python -m neuro_san_studio run` automatically points `AGENT_TOOLBOX_INFO_FILE` at this repo's
-  [toolbox_info.hocon](../../../neuro_san_studio/toolbox/toolbox_info.hocon), where `web_fetch` is defined. If you
+- `mas-studio run` automatically points `AGENT_TOOLBOX_INFO_FILE` at this repo's
+  [toolbox_info.hocon](../../../mas_studio/toolbox/toolbox_info.hocon), where `web_fetch` is defined. If you
   override that variable with your own toolbox file, keep a `web_fetch` entry in it.
 
 ---
@@ -45,7 +45,7 @@ None — this network runs out of the box:
 
 ### Tool: `web_fetch` (toolbox)
 
-- A shared toolbox coded tool (`web_fetch.WebFetch` in `neuro_san_studio/coded_tools/`) that fetches one URL and returns
+- A shared toolbox coded tool (`web_fetch.WebFetch` in `mas_studio/coded_tools/`) that fetches one URL and returns
   its plain-text body plus metadata. Handles HTML pages and PDF documents.
 - Content is truncated to `max_content_chars` (default 20000); optional `allowed_domains` / `blocked_domains`
   parameters restrict where it may go.

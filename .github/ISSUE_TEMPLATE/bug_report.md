@@ -26,7 +26,7 @@ If applicable, add screenshots to help explain your problem.
  - OS: [e.g. Windows, macOS, Unix...]
  - Python version: [e.g. 3.13.5]
  - Repo version: [e.g. 0.1.5]
- - or neuro-san version [e.g. 0.5.18]
+ - Runtime package version, if known [e.g. 0.7.32]
 
 **Additional context**
 Add any other context about the problem here.

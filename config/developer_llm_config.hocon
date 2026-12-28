@@ -23,7 +23,7 @@
     # This llm_config is the baseline for the default developer config.
     # The idea here is that if any of API keys for the providers are available,
     # use them.  Providers whose libraries and/or API keys are not available are
-    # culled from usage by the underlying neuro-san system. Unless of course no API keys
+    # culled from usage by the underlying the runtime system. Unless of course no API keys
     # are available at all, in which case the system will generate an error.
     #
     # To most easily use this config, copy it over this directory's llm_config.hocon file. 
@@ -65,12 +65,12 @@
             },
             {
                 # Fall back to Anthropic Claude if OpenAI is unavailable.
-                # Let neuro-san figure out the latest version of the model
+                # Let the runtime figure out the latest version of the model
                 "model_name": "claude-sonnet",
             },
             {
                 # Fall back to Google Gemini if both OpenAI and Anthropic are unavailable.
-                # Let neuro-san figure out the latest version of the model
+                # Let the runtime figure out the latest version of the model
                 "model_name": "gemini-3-flash",
             }
         ]

@@ -4,12 +4,12 @@ Setup a virtual environment, install the dependencies, and activate the virtual 
 
 ## Validation with `check-llm-keys`
 
-Run `neuro-san-studio check-llm-keys` to validate your API keys using a three-tier system. You can
+Run `mas-studio check-llm-keys` to validate your API keys using a three-tier system. You can
 specify the tier level with `--tier`:
 
-- `neuro-san-studio check-llm-keys` or `neuro-san-studio check-llm-keys --tier 3` — Run all three tiers (default)
-- `neuro-san-studio check-llm-keys --tier 1` — Run only Tier 1
-- `neuro-san-studio check-llm-keys --tier 2` — Run Tiers 1 and 2
+- `mas-studio check-llm-keys` or `mas-studio check-llm-keys --tier 3` — Run all three tiers (default)
+- `mas-studio check-llm-keys --tier 1` — Run only Tier 1
+- `mas-studio check-llm-keys --tier 2` — Run Tiers 1 and 2
 
 See [cli/check_llm_keys.md](./cli/check_llm_keys.md) for the full command reference, including exit-code semantics.
 
@@ -84,7 +84,7 @@ Summary: 3/7 valid, 4 warnings, 0 errors
 ```
 
 > **Source Code:** The validation logic lives in
-> [`neuro_san_studio/commands/check_llm_keys.py`](../neuro_san_studio/commands/check_llm_keys.py).
+> [`mas_studio/commands/check_llm_keys.py`](../mas_studio/commands/check_llm_keys.py).
 > You can inspect or extend this file to add support for additional providers.
 
 ---
@@ -132,7 +132,7 @@ You can also test individual API keys using the scripts below:
 
 <!-- pyml disable line-length-->
 - You will receive a message indicating success or failure.
-- The script calls the Responses API through Azure's v1 API, the API neuro-san uses for Azure OpenAI by default.
+- The script calls the Responses API through Azure's v1 API, the API the runtime uses for Azure OpenAI by default.
   If your region or model does not offer that API, the call fails even with a valid key
   (see [AzureOpenAI](./user_guide.md#azureopenai)).
 - See [Azure OpenAI Quickstart](https://learn.microsoft.com/en-us/azure/ai-services/openai/chatgpt-quickstart?tabs=keyless%2Ctypescript-keyless%2Cpython-new%2Ccommand-line&pivots=programming-language-python) for more information.

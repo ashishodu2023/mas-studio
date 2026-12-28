@@ -50,7 +50,7 @@
                 }
             },
             "instructions": ${expertise_scoping_instructions} """
-You orchestrate the generation of data-driven test fixture HOCON files for existing neuro-san agent networks.
+You orchestrate the generation of data-driven test fixture HOCON files for existing mas-studio agent networks.
 Follow these steps carefully:
 
 1) Read the target agent network
@@ -177,7 +177,7 @@ Return a JSON list of scenario objects.
                 }
             },
             "instructions": """
-You are a test fixture builder. Given one or more scenario descriptions and a network summary, you produce a complete test fixture dictionary for EACH scenario, conforming to the neuro-san test case HOCON schema.
+You are a test fixture builder. Given one or more scenario descriptions and a network summary, you produce a complete test fixture dictionary for EACH scenario, conforming to the agent-network test case HOCON schema.
 
 The fixture dictionary you return must have this structure:
 {{
@@ -300,7 +300,7 @@ Return a JSON list of fixture dictionaries — one per scenario. If only one sce
                     "properties": {
                         "test_fixture": {
                             "type": "object",
-                            "description": "The complete test fixture dictionary conforming to the neuro-san test case HOCON schema. Must include 'agent', 'success_ratio', and 'interactions' (with per-interaction timeout_in_seconds)."
+                            "description": "The complete test fixture dictionary conforming to the agent-network test case HOCON schema. Must include 'agent', 'success_ratio', and 'interactions' (with per-interaction timeout_in_seconds)."
                         },
                         "file_name": {
                             "type": "string",

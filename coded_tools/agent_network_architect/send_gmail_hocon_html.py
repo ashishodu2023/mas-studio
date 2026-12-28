@@ -22,8 +22,8 @@ from typing import List
 
 from neuro_san.interfaces.coded_tool import CodedTool
 
-from neuro_san_studio.coded_tools.agent_network_html_generator import AgentNetworkHtmlGenerator
-from neuro_san_studio.coded_tools.gmail_attachment import GmailAttachment
+from mas_studio.coded_tools.agent_network_html_generator import AgentNetworkHtmlGenerator
+from mas_studio.coded_tools.gmail_attachment import GmailAttachment
 
 
 class SendGmailHoconHtml(CodedTool):

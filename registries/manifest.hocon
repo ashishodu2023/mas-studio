@@ -15,8 +15,8 @@
 # END COPYRIGHT
 # Modified for mas-studio.
 {
-    # Refer to this document for neuro-san specifications for the agent manifest.hocon file 
-    # that is used as configuration for neuro-san servers
+    # Refer to this document for the runtime specifications for the agent manifest.hocon file 
+    # that is used as configuration for the runtime servers
     # https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/manifest_hocon_reference.md
 
     # Group manifests are included so the library catalog stays discoverable.
@@ -90,11 +90,11 @@
     #     pip install selenium webdriver-manager
     #
     # Additional setup for running the "NsflowSelenium" coded tool:
-    # - Start the nsflow service in a separate terminal.
-    # - Use non-default ports for the neuro-san HTTP and nsflow servers.
-    #   The default ports are 8080 for HTTP and 4173 for nsflow.
+    # - Start the web UI service in a separate terminal.
+    # - Use non-default ports for the runtime HTTP and the web UI servers.
+    #   The default ports are 8080 for HTTP and 4173 for the web UI.
     #   For example, you can run:
-    #     python -m neuro_san_studio run --server-http-port 8081 --nsflow-port 4174
+    #     python -m mas_studio run --server-http-port 8081 --ui-port 4174
     "agent_network_architect.hocon": false,
 
 }

@@ -1,12 +1,12 @@
-# Neuro-SAN Slack Bot Setup Guide
+# mas-studio Slack Bot Setup Guide
 
-This guide will walk you through setting up the Neuro-SAN Slack bot from scratch.
+This guide will walk you through setting up the mas-studio Slack bot from scratch.
 
 ## Prerequisites
 
 - Python 3.12 or higher
 - A Slack workspace where you have admin permissions
-- Neuro-SAN server running locally
+- mas-studio server running locally
 - `slack_bolt>=1.27.0`
 
 ## Step 1: Create a Slack App
@@ -15,7 +15,7 @@ This guide will walk you through setting up the Neuro-SAN Slack bot from scratch
 2. Click **"Create New App"**
 3. Select **"From scratch"**
 4. Enter:
-   - **App Name**: `Neuro-SAN Bot` (or your preferred name)
+   - **App Name**: `mas-studio Bot` (or your preferred name)
    - **Workspace**: Select your workspace
 5. Click **"Create App"**
 
@@ -85,7 +85,7 @@ Slack disables direct messaging to apps unless this setting is turned on.
 
 ### Command 1: `/list_networks`
 - **Command**: `/list_networks`
-- **Short Description**: `List all available Neuro-SAN networks`
+- **Short Description**: `List all available mas-studio networks`
 - Click **"Save"**
 
 ### Command 2: `/neuro_san_help`
@@ -122,15 +122,15 @@ Create a `.env` file in your project directory:
 SLACK_BOT_TOKEN=xoxb-your-bot-token-here
 SLACK_APP_TOKEN=xapp-your-app-token-here
 
-# Neuro-SAN server port
+# mas-studio server port
 NEURO_SAN_SERVER_HTTP_PORT=8080 (or any port you want)
 ```
 
 **Replace the tokens with the ones you copied earlier.**
 
-## Step 10: Start the Neuro-SAN Server
+## Step 10: Start the mas-studio Server
 
-Make sure your Neuro-SAN server is running on the port specified in `.env`:
+Make sure your mas-studio server is running on the port specified in `.env`:
 
 ```bash
 # Example - adjust based on your setup
@@ -220,7 +220,7 @@ math_guy multiply --sly_data {"x": 7, "y": 6}
 - Reinstall the app to workspace
 
 ### Connection errors
-- Verify Neuro-SAN server is running
+- Verify mas-studio server is running
 - Check `NEURO_SAN_SERVER_HTTP_PORT` matches your server
 - Look at bot logs for specific error messages
 

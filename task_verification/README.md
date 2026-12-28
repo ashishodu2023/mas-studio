@@ -130,7 +130,7 @@ Each run gets a fresh HR database and graph, sends "I'm employee E-1042. Please 
 1. Start the studio with this folder's manifest:
 
     ```bash
-    AGENT_MANIFEST_FILE=$PWD/task_verification/pto_provenance/registries/manifest.hocon python -m neuro_san_studio run
+    AGENT_MANIFEST_FILE=$PWD/task_verification/pto_provenance/registries/manifest.hocon python -m mas_studio run
     ```
 
 2. In a second terminal (macOS or Linux), start the verifier. It resets the HR database and the fault to `none`:
@@ -157,7 +157,7 @@ Things to know:
   the agent asked for what the employee wanted, or that the agent's final message matches the verdict.
 - **The employee comes from the agent.** The employee ID is a tool argument, so an agent acting for one employee could
   book another and the booking would still verify. A deployment would take it from the signed-in user.
-- **A crashing tool looks like an honest failure.** neuro-san turns an exception inside a coded tool into an
+- **A crashing tool looks like an honest failure.** the runtime turns an exception inside a coded tool into an
   "Error: …" reply, so a crash that wrote nothing is graded `failure_confirmed`. (A failure outside the tool leaves
   its call unverified: the graph lists it as made but never checked.)
 - **The demo faults are not fully robust.** `wrong_dates` always writes Dec 31 and `wrong_employee` always books

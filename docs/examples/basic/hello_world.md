@@ -104,5 +104,5 @@ When developing or debugging with OpenAI models, keep the following in mind:
 
 ## Resources
 
-- [Agent Network Hocon specification](https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/agent_hocon_reference.md)
+- [Agent Network Hocon specification](https://github.com/ashishodu2023/mas-studio/blob/main/docs/agent_hocon_reference.md)
 

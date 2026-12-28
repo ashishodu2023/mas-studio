@@ -52,7 +52,7 @@ generates or refines the `instructions` for each agent in the network.
  support network to produce example usage queries for the new agent network.
 
 4. Finally, the
-[agent_network_persistence_middleware.py](../../neuro_san_studio/agent_network_designer/middleware/persistence/agent_network_persistence_middleware.py)
+[agent_network_persistence_middleware.py](../../mas_studio/agent_network_designer/middleware/persistence/agent_network_persistence_middleware.py)
 middleware converts the `agent_network_definition` into a HOCON file saving it to disk or creates a temporary network,
 depending on the `AGENT_NETWORK_DESIGNER_USE_RESERVATIONS` environment variable.
 
@@ -331,7 +331,7 @@ specifically given the hocon file name in the user prompt
 
 #### Definition (Middleware)
 
-[`AgentNetworkDefinitionMiddleware`](../../neuro_san_studio/agent_network_designer/middleware/agent_network_definition_middleware.py)
+[`AgentNetworkDefinitionMiddleware`](../../mas_studio/agent_network_designer/middleware/agent_network_definition_middleware.py)
 - Runs before the model is called and resolves the `agent_network_definition` from sly data, from the file
 named in `agent_network_hocon_file`, or from the reservation named in `agent_reservations`
 - When the network comes from a file or a reservation, its top-level `metadata` block is returned under
@@ -345,7 +345,7 @@ file name or the reservation id only once the load has produced a definition
   - `agent_network_definition`: the definition is validated and saved without the LLM. If it fails validation,
     the LLM fixes the definition before the save
   - `agent_network_hocon_file` or `agent_reservations`, and no definition: the network is only loaded. Its
-    definition, name and metadata are returned, and nothing is validated, saved or deployed. nsflow's Load Existing
+    definition, name and metadata are returned, and nothing is validated, saved or deployed. the web UI's Load Existing
     sends this load-only request, so it works only when the server serves `agent_network_designer`. A request that
     names nothing to load, such as a reservation entry with no `reservation_id`, ends the turn with an error
   - both: the definition is saved and nothing is loaded. When the request names a file, a warning says that the
@@ -370,7 +370,7 @@ error message; the server log records the path and the reason
 
 #### Persistence (Middleware)
 
-[`AgentNetworkPersistenceMiddleware`](../../neuro_san_studio/agent_network_designer/middleware/persistence/agent_network_persistence_middleware.py)
+[`AgentNetworkPersistenceMiddleware`](../../mas_studio/agent_network_designer/middleware/persistence/agent_network_persistence_middleware.py)
 - Runs after the agent finishes (no pending tool calls remain)
 - Does nothing more than return the definition on a turn that only loads a network (see `skip_designer` above):
 no validation, no save, no deploy, and no `agent_network_hocon_text`
@@ -390,7 +390,7 @@ also written into the manifest of generated networks as a double-quoted key, whi
 back, so the block survives a save the same way the definition and the name do: `description`, `tags` and any
 other key are written as sent, `sample_queries` is replaced only when `agent_network_query_generator` ran on
 that turn, and in file mode `date_created` is stamped once and `date_modified` on every save. A temporary
-network gets no studio dates in its deployed spec (neuro-san records `stored_at`), but the HOCON text returned
+network gets no studio dates in its deployed spec (the runtime records `stored_at`), but the HOCON text returned
 for download always carries a `date_created`, as a saved file would. The resulting block
 is returned under `agent_network_metadata` for the client to send back with its next request. A
 `skip_designer` save that carries the block therefore leaves `metadata` intact. A client that sends no

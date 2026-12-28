@@ -24,16 +24,14 @@ from unittest import IsolatedAsyncioTestCase
 from unittest.mock import AsyncMock
 from unittest.mock import patch
 
-from middleware.agent_network_consultant.consultant_definition_middleware import ConsultantDefinitionMiddleware
-from middleware.agent_network_consultant.consultant_instruction_changes import ConsultantInstructionChanges
-from neuro_san_studio.agent_network_consultant.consultant_state import ConsultantState
-from neuro_san_studio.agent_network_designer.common.constants import AGENT_NETWORK_DEFINITION
-from neuro_san_studio.agent_network_designer.middleware.agent_network_definition_middleware import (
-    AGENT_NETWORK_HOCON_FILE,
-)
-from neuro_san_studio.agent_network_designer.middleware.agent_network_definition_middleware import (
+from mas_studio.agent_network_consultant.consultant_state import ConsultantState
+from mas_studio.agent_network_designer.common.constants import AGENT_NETWORK_DEFINITION
+from mas_studio.agent_network_designer.middleware.agent_network_definition_middleware import AGENT_NETWORK_HOCON_FILE
+from mas_studio.agent_network_designer.middleware.agent_network_definition_middleware import (
     AgentNetworkDefinitionMiddleware,
 )
+from middleware.agent_network_consultant.consultant_definition_middleware import ConsultantDefinitionMiddleware
+from middleware.agent_network_consultant.consultant_instruction_changes import ConsultantInstructionChanges
 
 
 class TestConsultantDefinitionMiddleware(IsolatedAsyncioTestCase):

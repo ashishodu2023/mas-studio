@@ -33,7 +33,7 @@ This agent network requires the following setup:
 ### Python Dependencies
 
 This agent network requires google-genai for Gemini's image generation capabilities.
-This is already included via langchain-google-genai, which is included with neuro-san-studio,
+This is already included via langchain-google-genai, which is included with mas-studio,
 so no need to install anything new.
 
 ### Environment Variables
@@ -181,7 +181,7 @@ environment variables)
   Information about Gemini's nano banana and nano banana pro models.
 - [Google AI Developer Documentation](https://ai.google.dev/)
   Central hub for all Google AI developer resources.
-- [Coded Tools Implementation Guide](https://github.com/cognizant-ai-lab/neuro-san-studio/blob/main/docs/user_guide.md#coded-tools)  
-  Learn how to implement and integrate custom coded tools in Neuro-SAN Studio.
-- [Agent HOCON Reference](https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/agent_hocon_reference.md)  
+- [Coded Tools Implementation Guide](https://github.com/ashishodu2023/mas-studio/blob/main/docs/user_guide.md#coded-tools)  
+  Learn how to implement and integrate custom coded tools in mas-studio.
+- [Agent HOCON Reference](https://github.com/ashishodu2023/mas-studio/blob/main/docs/agent_hocon_reference.md)  
   Schema specifications for agent configuration files.

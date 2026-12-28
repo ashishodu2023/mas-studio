@@ -24,8 +24,8 @@ from typing import Union
 import aiofiles
 from neuro_san.interfaces.coded_tool import CodedTool
 
-from neuro_san_studio.agent_network_designer.common.and_logger import AndLogger
-from neuro_san_studio.utils.contained_path import ContainedPath
+from mas_studio.agent_network_designer.common.and_logger import AndLogger
+from mas_studio.utils.contained_path import ContainedPath
 
 FIXTURES_DIR: str = os.path.join("tests", "fixtures")
 

@@ -1,6 +1,6 @@
-# Neuro SAN Search Tools
+# mas-studio Search Tools
 
-Neuro SAN offers search capability via the following search engines:
+mas-studio offers search capability via the following search engines:
 
 1. [Anthropic Search](#anthropic-search) — Web search via Anthropic's search tool
 2. [Brave Search](#brave-search) — Search using Brave Search API
@@ -28,12 +28,12 @@ _Environment Variables:_
 
 Get an API key by visiting [https://console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys).
 Once you have the API key, set it using the `ANTHROPIC_API_KEY` environment variable. The required
-langchain-anthropic package is already included with neuro-san-studio.
+langchain-anthropic package is already included with mas-studio.
 
-_Example Usage in Neuro San Studio_:
+_Example Usage in mas-studio_:
 
-- [anthropic\_web_search.hocon](../neuro_san_studio/coded_tools/anthropic_web_search.py),
-- available as a tool in [toolbox_info.hocon](../neuro_san_studio/toolbox/toolbox_info.hocon)
+- [anthropic\_web_search.hocon](../mas_studio/coded_tools/anthropic_web_search.py),
+- available as a tool in [toolbox_info.hocon](../mas_studio/toolbox/toolbox_info.hocon)
 
 ## Brave Search
 
@@ -58,11 +58,11 @@ Optionally, you can override the default value by setting `BRAVE_URL` environmen
 a self-hosted Brave Search API clone, or if you want to Switch to a different search engine, like DuckDuckGo). You
 can also configure the request timeout (in seconds) using `BRAVE_TIMEOUT`; the default is 30 seconds.
 
-_Example Usage in Neuro San Studio:_
+_Example Usage in mas-studio:_
 
 - [brave\_search.hocon](../registries/tools/brave_search.hocon),
 - [real\_estate.hocon](../registries/industry/real_estate.hocon),
-- available as a tool in [toolbox\_info.hocon](../neuro_san_studio/toolbox/toolbox_info.hocon)
+- available as a tool in [toolbox\_info.hocon](../mas_studio/toolbox/toolbox_info.hocon)
 
 ## Dux Distributed Global Search (DDGS)
 
@@ -82,11 +82,11 @@ Instead, it scrapes:
 
 [https://www.google.com/search?q=<query](https://www.google.com/search?q=<query)\>
 
-_Example Usage in Neuro San Studio_:
+_Example Usage in mas-studio_:
 
 - [ddgs_search.hocon](../registries/tools/ddgs_search.hocon),
 - [agent\_network\_designer.hocon](../registries/agent_network_designer.hocon),
-- available as a tool in [toolbox\_info.hocon](../neuro_san_studio/toolbox/toolbox_info.hocon)
+- available as a tool in [toolbox\_info.hocon](../mas_studio/toolbox/toolbox_info.hocon)
 
 ## Firecrawl Search
 
@@ -105,7 +105,7 @@ records; and `pdf` returns PDF documents.
 _MCP Configuration:_
 
 Firecrawl is integrated as an MCP server at `https://mcp.firecrawl.dev/v2/mcp`, configured in
-[mcp\_info.hocon](../neuro_san_studio/mcp/mcp_info.hocon). It is enabled by default and needs no credentials.
+[mcp\_info.hocon](../mas_studio/mcp/mcp_info.hocon). It is enabled by default and needs no credentials.
 
 The keyless server exposes three tools, and the `tools` list in `mcp_info.hocon` is set to exactly those three:
 
@@ -125,16 +125,16 @@ _Getting an API Key:_
 2. You receive **1,000 credits per month** on the free plan
 3. Get your API key at [https://www.firecrawl.dev/app/api-keys](https://www.firecrawl.dev/app/api-keys)
 4. Set it using the `FIRECRAWL_API_KEY` environment variable, then uncomment the `http_headers` block in
-   [mcp\_info.hocon](../neuro_san_studio/mcp/mcp_info.hocon). Keyless and keyed usage share the same URL. The key
+   [mcp\_info.hocon](../mas_studio/mcp/mcp_info.hocon). Keyless and keyed usage share the same URL. The key
    raises the rate limits; it does not change which tools the agent sees. With a key the server exposes more
    tools, so add their names to the `tools` list in that entry, or remove the `tools` key entirely to load every
    tool the server exposes for your connection.
 5. For full pricing details, see [https://www.firecrawl.dev/pricing](https://www.firecrawl.dev/pricing)
 
-_Example Usage in Neuro San Studio:_
+_Example Usage in mas-studio:_
 
 - [firecrawl\_search.hocon](../registries/tools/firecrawl_search.hocon),
-- see also [MCP server configuration](../neuro_san_studio/mcp/mcp_info.hocon)
+- see also [MCP server configuration](../mas_studio/mcp/mcp_info.hocon)
 
 ## Google Custom Search Engine
 
@@ -162,10 +162,10 @@ To use this search tool, you must
 `GOOGLE_SEARCH_TIMEOUT` environment variables. Otherwise, the default values of
 [https://www.googleapis.com/customsearch/v1](https://www.googleapis.com/customsearch/v1) and `30` are used.
 
-_Example Usage in Neuro San Studio_:
+_Example Usage in mas-studio_:
 
 - [google\_search.hocon](../registries/tools/google_search.hocon),
-- available as a tool in [toolbox\_info.hocon](../neuro_san_studio/toolbox/toolbox_info.hocon)
+- available as a tool in [toolbox\_info.hocon](../mas_studio/toolbox/toolbox_info.hocon)
 
 ## Google Serper
 
@@ -181,9 +181,9 @@ _Environment Variables:_
 To use this search tool, obtain an API key from: [https://serper.dev/](https://serper.dev/). Once you have the API
 key, set it using the SERPER\_API\_KEY environment variable.
 
-_Example Usage in Neuro San Studio_:
+_Example Usage in mas-studio_:
 
-- Available as a tool in [toolbox\_info.hocon](../neuro_san_studio/toolbox/toolbox_info.hocon)
+- Available as a tool in [toolbox\_info.hocon](../mas_studio/toolbox/toolbox_info.hocon)
 
 ## OpenAI Search
 
@@ -197,18 +197,18 @@ _Environment Variables:_
 To use this search tool, obtain an API key from:
 [https://platform.openai.com/api-keys](https://platform.openai.com/api-keys). Once you have the API key, set it using
 the `OPENAI_API_KEY` environment variable. The required
-langchain-openai package is already included with neuro-san-studio.
+langchain-openai package is already included with mas-studio.
 
-_Example Usage in Neuro San Studio:_
+_Example Usage in mas-studio:_
 
 - [openai\_web\_search.hocon](../registries/tools/openai_web_search.hocon),
-- available as a tool in [toolbox\_info.hocon](../neuro_san_studio/toolbox/toolbox_info.hocon)
+- available as a tool in [toolbox\_info.hocon](../mas_studio/toolbox/toolbox_info.hocon)
 
 ## Serply Search
 
 Serply (serply.io) is a third-party Google Search API service. Like Serper, it does not run a search engine of its
 own: it returns real Google Search results as structured JSON so that you do not have to scrape Google yourself.
-It integrates with Neuro SAN via the Model Context Protocol (MCP), exposing its search verticals as separate tools
+It integrates with mas-studio via the Model Context Protocol (MCP), exposing its search verticals as separate tools
 through a single MCP server at `https://api.serply.io/mcp`:
 
 - **`google_search`** — Google organic web results, with geographic and language localization.
@@ -237,19 +237,19 @@ _Getting a Free API Key:_
 _MCP Configuration:_
 
 Serply is integrated as an MCP server. To enable it, uncomment the Serply section in
-[mcp\_info.hocon](../neuro_san_studio/mcp/mcp_info.hocon)
+[mcp\_info.hocon](../mas_studio/mcp/mcp_info.hocon)
 and set the `SERPLY_API_KEY` environment variable.
 
 Serply authenticates with a bare `X-Api-Key` header rather than `Authorization: Bearer`, which is why its block in
-[mcp\_info.hocon](../neuro_san_studio/mcp/mcp_info.hocon) sets `X-Api-Key` directly.
+[mcp\_info.hocon](../mas_studio/mcp/mcp_info.hocon) sets `X-Api-Key` directly.
 
 The server's own documentation, including the full tool list and their arguments, is at
 [https://serply.io/mcp](https://serply.io/mcp).
 
-_Example Usage in Neuro San Studio:_
+_Example Usage in mas-studio:_
 
 - [serply\_search.hocon](../registries/tools/serply_search.hocon),
-- see also [MCP server configuration](../neuro_san_studio/mcp/mcp_info.hocon)
+- see also [MCP server configuration](../mas_studio/mcp/mcp_info.hocon)
 
 ## Tavily Search
 
@@ -266,13 +266,13 @@ To use this search tool, obtain an API key from: [https://www.tavily.com/](https
 the API key, set it using the TAVILY\_API\_KEY environment variable. You must also have langchain-tavily installed
 in your virtual environment.
 
-_Example Usage in Neuro San Studio_:
+_Example Usage in mas-studio_:
 
-- Available as a tool in [toolbox\_info.hocon](../neuro_san_studio/toolbox/toolbox_info.hocon)
+- Available as a tool in [toolbox\_info.hocon](../mas_studio/toolbox/toolbox_info.hocon)
 
 ## You.com Search
 
-You.com is a developer-focused search platform designed for AI agents and automation. It integrates with Neuro SAN
+You.com is a developer-focused search platform designed for AI agents and automation. It integrates with mas-studio
 via the Model Context Protocol (MCP), exposing three tools through a single MCP server at `https://api.you.com/mcp`:
 
 - **`you-search`** (Web Search API) — Real-time web and news search with advanced filtering options including site
@@ -310,15 +310,15 @@ _Getting a Paid API Key:_
 _MCP Configuration:_
 
 You.com is integrated as an MCP server. To enable it, uncomment the You.com section in
-[mcp\_info.hocon](../neuro_san_studio/mcp/mcp_info.hocon)
+[mcp\_info.hocon](../mas_studio/mcp/mcp_info.hocon)
 and set the `YDC_API_KEY` environment variable.
 
 To use the no-credentials free tier instead, use `https://api.you.com/mcp/free` as the MCP server URL and
 omit the `Authorization` header — see the commented "free tier" example in
-[mcp\_info.hocon](../neuro_san_studio/mcp/mcp_info.hocon). Only `you-search` and `you-discover` are available on
+[mcp\_info.hocon](../mas_studio/mcp/mcp_info.hocon). Only `you-search` and `you-discover` are available on
 this profile.
 
-_Example Usage in Neuro San Studio:_
+_Example Usage in mas-studio:_
 
 - [you\_search.hocon](../registries/tools/you_search.hocon),
 - [internet\_info\_gatherer.hocon](../registries/tools/internet_info_gatherer.hocon) (free tier), used by
@@ -328,7 +328,7 @@ _Example Usage in Neuro San Studio:_
   [carmax.hocon](../registries/industry/carmax.hocon),
   [expedia.hocon](../registries/industry/expedia.hocon) and
   [LinkedInJobSeekerSupportNetwork.hocon](../registries/industry/LinkedInJobSeekerSupportNetwork.hocon),
-- see also [MCP server configuration](../neuro_san_studio/mcp/mcp_info.hocon)
+- see also [MCP server configuration](../mas_studio/mcp/mcp_info.hocon)
 
 ## Comparison of Search Tools
 
