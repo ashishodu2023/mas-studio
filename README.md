@@ -5,10 +5,11 @@
 </p>
 
 mas-studio is a local studio for designing and running multi-agent networks.
+The local web UI is mas-studio flow.
 
 This repository supplies the mas-studio command line, the starter catalog, and the local
-launch defaults. The runtime and the web UI are installed from the packages pinned in
-`requirements.txt`.
+launch defaults. The runtime and the mas-studio flow UI are installed from the packages
+pinned in `requirements.txt`.
 
 ## Install
 
@@ -40,7 +41,7 @@ mas-studio run
 ```
 
 `mas-studio run` binds to localhost and stops with a clear error when no usable LLM credential is set.
-The web UI is at [http://localhost:4173/](http://localhost:4173/).
+mas-studio flow is at [http://localhost:4173/](http://localhost:4173/).
 The agent HTTP API is on port 8080. Stop both processes with Ctrl+C.
 A busy port stops the launch. The command does not kill the process that owns the port.
 Web UI reload stays off unless you pass `--reload` or set `MAS_STUDIO_DEV=true`.
@@ -88,6 +89,27 @@ python -m pytest tests/ --verbose -m "not integration and not smoke"
 
 `mas-studio check-llm-keys --tier 3` and `mas-studio check-config` call the provider and need a
 real key. Unit tests do not.
+
+## Screenshots
+
+These screens are from a local `mas-studio run` on this repository. The landing page and the
+starter networks opened without sending a chat message.
+
+![mas-studio flow landing page](docs/images/mas-studio-flow-landing.png)
+
+mas-studio flow landing page after the local studio starts.
+
+![Starter networks in the basic folder](docs/images/mas-studio-flow-basic-folder-expanded.png)
+
+The basic folder lists the hello_world and music_nerd starter networks.
+
+![hello_world starter network](docs/images/mas-studio-flow-hello-world.png)
+
+The basic/hello_world starter network open in mas-studio flow.
+
+![music_nerd starter network](docs/images/mas-studio-flow-music-nerd.png)
+
+The basic/music_nerd starter network open in mas-studio flow.
 
 ## License
 
