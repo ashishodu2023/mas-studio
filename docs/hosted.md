@@ -34,12 +34,11 @@ the UI and to `/api/` are rejected. After sign-in, the gateway proxies the UI an
 the agent API. Direct agent API calls use the `/agent/` prefix, for example
 `/agent/api/v1/basic/hello_world/connectivity`.
 
-The hosted launch turns on designer reservations, applies the local and
-multi-user manifests, then applies `registries/manifest_hosted_public.hocon`
-and `registries/manifest_hosted.hocon`, and sets `AGENT_TOOL_PATH_ONLY=true`.
-It serves `basic/hello_world` and `basic/music_nerd`. It does not serve the
-internet information network, and it does not load public MCP servers.
-Model calls go only to the local model URL.
+The hosted launch applies the local and multi-user manifests, then applies
+`registries/manifest_hosted_public.hocon` and `registries/manifest_hosted.hocon`,
+and sets `AGENT_TOOL_PATH_ONLY=true`. It serves `basic/hello_world` and
+`basic/music_nerd`. It does not load public MCP servers. Model calls go only
+to the local model URL.
 
 ## Container
 
@@ -57,9 +56,8 @@ Publish port 8000. Ports 8080, 8081, and 4173 stay inside the container.
 `MAS_STUDIO_LOCAL_MODEL_URL` when the local model is not at the default address.
 Do not put public cloud credentials in that file.
 
-## UI title
+## UI
 
-The hosted gateway serves the mas-studio icon and rewrites the prebuilt UI title
-to mas-studio when it proxies the page. The UI package itself is a dependency.
-Its source is not in this repository, so the files inside that package still
-contain the upstream title until that package is rebuilt.
+The hosted gateway serves the Node.js mas-studio flow frontend after login.
+The frontend talks to the Python flow API on loopback. The login page title
+stays mas-studio. The flow UI title is mas-studio flow.

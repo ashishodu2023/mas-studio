@@ -73,6 +73,8 @@ def apply_hosted_environment(root_dir: Path) -> None:
     os.environ.setdefault("NEURO_SAN_SERVER_CONNECTION", "http")
     os.environ["NSFLOW_HOST"] = "127.0.0.1"
     os.environ.setdefault("NSFLOW_PORT", "4173")
+    os.environ.setdefault("MAS_STUDIO_FLOW_HOST", "127.0.0.1")
+    os.environ.setdefault("MAS_STUDIO_FLOW_PORT", "8090")
     os.environ["NSFLOW_PLUGIN_CRUSE"] = "false"
     os.environ.setdefault("MAS_STUDIO_HOSTED_HOST", "0.0.0.0")
     os.environ.setdefault("MAS_STUDIO_HOSTED_PORT", "8000")

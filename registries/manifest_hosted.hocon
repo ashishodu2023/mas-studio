@@ -15,12 +15,5 @@
 # END COPYRIGHT
 # Modified for mas-studio.
 {
-    # The multi-user overlay serves this network as a protected entry.
-    # A later manifest has to tombstone that storage class. A bare false
-    # does not disable a protected entry, and this file cannot also tombstone
-    # the public entry from registries/manifest.hocon.
-    "tools/internet_info_gatherer.hocon": {
-        "serve": false,
-        "public": false
-    }
+    # Hosted mas-studio serves only the starter networks.
 }

@@ -70,24 +70,28 @@ class HostedLauncher:
             [sys.executable, "-u", "-m", "mas_studio.hosted.agent_server"],
             logs_dir / "hosted-server.log",
         )
-        ui_port = os.environ["NSFLOW_PORT"]
+        os.environ.setdefault("MAS_STUDIO_FLOW_HOST", "127.0.0.1")
+        os.environ.setdefault("MAS_STUDIO_FLOW_PORT", "8090")
+        os.environ["MAS_STUDIO_AGENT_ORIGIN"] = (
+            f"http://127.0.0.1:{os.environ['NEURO_SAN_SERVER_HTTP_PORT']}"
+        )
+        os.environ["MAS_STUDIO_BACKEND_URL"] = (
+            f"http://127.0.0.1:{os.environ['MAS_STUDIO_FLOW_PORT']}"
+        )
         self._start(
-            [
-                sys.executable,
-                "-u",
-                "-m",
-                "uvicorn",
-                "nsflow.backend.main:app",
-                "--host",
-                "127.0.0.1",
-                "--port",
-                ui_port,
-            ],
+            [sys.executable, "-u", "-m", "mas_studio.flow"],
+            logs_dir / "hosted-flow.log",
+        )
+        ui_port = os.environ["NSFLOW_PORT"]
+        frontend = self.root_dir / "frontend" / "server.js"
+        self._start(
+            ["node", str(frontend)],
             logs_dir / "hosted-ui.log",
         )
 
         agent_port = int(os.environ["NEURO_SAN_SERVER_HTTP_PORT"])
         self._wait_for_port(agent_port, "agent server")
+        self._wait_for_port(int(os.environ["MAS_STUDIO_FLOW_PORT"]), "flow API")
         self._wait_for_port(int(ui_port), "web UI")
 
         hosted_host = os.environ["MAS_STUDIO_HOSTED_HOST"]
@@ -140,6 +144,7 @@ class HostedLauncher:
         """Stop when a hosted port is already taken. Do not kill the other process."""
         ports = {
             "agent server": int(os.environ["NEURO_SAN_SERVER_HTTP_PORT"]),
+            "flow API": int(os.environ.get("MAS_STUDIO_FLOW_PORT", "8090")),
             "web UI": int(os.environ["NSFLOW_PORT"]),
             "login gateway": int(os.environ["MAS_STUDIO_HOSTED_PORT"]),
             "health probe": int(os.environ.get("AGENT_HEALTH_PROBE_PORT", "8081")),

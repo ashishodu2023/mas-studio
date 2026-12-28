@@ -1,5 +1,5 @@
 .PHONY: help venv install activate venv-guard lint lint-tests format format-tests
-SOURCES := apps coded_tools middleware mas_studio
+SOURCES := coded_tools middleware mas_studio
 TESTS   := tests
 .DEFAULT_GOAL := help
 

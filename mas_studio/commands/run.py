@@ -100,7 +100,7 @@ class NeuroSanRunner:
             # See comment on the env var in the Dockerfile for more info.
             "manifest_concurrency_context": os.getenv("AGENT_MANIFEST_CONCURRENCY_CONTEXT", "spawn"),
             "default_sly_data": str(os.getenv("DEFAULT_SLY_DATA", "")),
-            "nsflow_host": os.getenv("NSFLOW_HOST", "localhost"),
+            "nsflow_host": os.getenv("NSFLOW_HOST", "127.0.0.1"),
             "nsflow_port": int(os.getenv("NSFLOW_PORT", "4173")),
             "nsflow_plugin_cruse": os.getenv("NSFLOW_PLUGIN_CRUSE", "false").lower() in ("true", "1", "yes"),
             "log_level": os.getenv("LOG_LEVEL", "info"),
@@ -145,6 +145,7 @@ class NeuroSanRunner:
         # Process references
         self.server_process = None
         self.nsflow_process = None
+        self.flow_process = None
 
     def _apply_toolbox_env(self) -> None:
         """Export the two toolbox paths, unless resolution deliberately yielded nothing.
@@ -180,29 +181,16 @@ class NeuroSanRunner:
         print(f"Created missing generated manifest: {generated}")
 
     def _require_llm_credentials(self) -> None:
-        """Stop before starting servers when no usable LLM credential is configured."""
+        """Keep local model calls on a private address. Missing local models still start the UI."""
         # pylint: disable=import-outside-toplevel
-        from mas_studio.commands.check_llm_keys import EnvValidator
-        from mas_studio.commands.check_llm_keys import ValidationStatus
+        from mas_studio.flow.runtime import apply_local_model_environment
+        from mas_studio.hosted.isolation import HostedCloudError
 
-        validator = EnvValidator()
-        results = validator.validate_all(tier=1)
-        usable = [result for result in results if result.status == ValidationStatus.VALID]
-        vertex = os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "").strip().lower() in ("true", "1", "yes")
-        extra_keys = ("MISTRAL_API_KEY", "OPENROUTER_API_KEY")
-        extra_ok = any(
-            os.getenv(name) and not validator.is_placeholder(os.getenv(name, "")) for name in extra_keys
-        )
-        if usable or vertex or extra_ok or self._bedrock_credentials_configured(validator):
-            return
-        print("No usable LLM credential is configured.")
-        print("Set one of OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_API_KEY, AZURE_OPENAI_API_KEY,")
-        print("MISTRAL_API_KEY, or OPENROUTER_API_KEY in the environment or in .env.")
-        print("Bedrock can also use AWS_ACCESS_KEY_ID, AWS_PROFILE, AWS_BEARER_TOKEN_BEDROCK,")
-        print("or the default AWS credential chain.")
-        print("Placeholder values from .env.example are rejected.")
-        print("Then run: mas-studio check-llm-keys --tier 1")
-        sys.exit(1)
+        try:
+            apply_local_model_environment()
+        except HostedCloudError as exc:
+            print(str(exc))
+            sys.exit(1)
 
     def _bedrock_credentials_configured(self, validator: Any) -> bool:
         """Return True when Bedrock can authenticate without a tier-1 API key.
@@ -369,25 +357,20 @@ class NeuroSanRunner:
         self.server_process = self.start_process(command, "agent-server", "logs/server.log")
         print("Agent server HTTP started on port: ", self.args["server_http_port"])
 
-    def start_nsflow(self):
-        """Start the local web UI."""
-        print("Starting local web UI...")
-        command = [
-            sys.executable,
-            "-u",
-            "-m",
-            "uvicorn",
-            "mas_studio.ui_server:app",
-            "--host",
-            str(self.args["nsflow_host"]),
-            "--port",
-            str(self.args["nsflow_port"]),
-        ]
-        if self.args.get("reload"):
-            command.append("--reload")
+    def start_flow_api(self):
+        """Start the Python API that mas-studio flow calls."""
+        print("Starting Python flow API...")
+        command = [sys.executable, "-u", "-m", "mas_studio.flow"]
+        self.flow_process = self.start_process(command, "flow-api", "logs/flow.log")
+        print("Python flow API started on port: ", os.environ.get("MAS_STUDIO_FLOW_PORT", "8090"))
 
+    def start_nsflow(self):
+        """Start the Node.js mas-studio flow UI."""
+        print("Starting mas-studio flow...")
+        frontend = self.root_dir / "frontend" / "server.js"
+        command = ["node", str(frontend)]
         self.nsflow_process = self.start_process(command, "web-ui", "logs/ui.log")
-        print(f"Local web UI started on {self.args['nsflow_host']}:{self.args['nsflow_port']}")
+        print(f"mas-studio flow started on {self.args['nsflow_host']}:{self.args['nsflow_port']}")
         print("Open http://localhost:4173/ after the UI finishes starting.")
 
     # pylint: disable=unused-argument
@@ -410,6 +393,13 @@ class NeuroSanRunner:
                 self.nsflow_process.terminate()
             else:
                 os.killpg(os.getpgid(self.nsflow_process.pid), signal.SIGKILL)
+
+        if self.flow_process:
+            print(f"Stopping flow API (PID {self.flow_process.pid})...")
+            if self.is_windows:
+                self.flow_process.terminate()
+            else:
+                os.killpg(os.getpgid(self.flow_process.pid), signal.SIGTERM)
 
         for plugin in self.plugins:
             self._logger.info("Running cleanup for plugin: %s", plugin)
@@ -436,8 +426,9 @@ class NeuroSanRunner:
         port_conflicts = []
         conflicting_ports: list[int] = []
 
-        if not self.args["server_only"] and self.args["nsflow_host"] == "localhost":
-            if self.is_port_open(self.args["nsflow_host"], self.args["nsflow_port"]):
+        if not self.args["server_only"] and self.args["nsflow_host"] in {"localhost", "127.0.0.1"}:
+            ui_check_host = "127.0.0.1" if self.args["nsflow_host"] == "localhost" else self.args["nsflow_host"]
+            if self.is_port_open(ui_check_host, self.args["nsflow_port"]):
                 port_conflicts.append(f"Local web UI port {self.args['nsflow_port']} is already in use.")
                 conflicting_ports.append(self.args["nsflow_port"])
 
@@ -445,6 +436,10 @@ class NeuroSanRunner:
             if self.is_port_open(self.args["server_host"], self.args["server_http_port"]):
                 port_conflicts.append(f"Agent server HTTP port {self.args['server_http_port']} is already in use.")
                 conflicting_ports.append(self.args["server_http_port"])
+            flow_port = int(os.environ.get("MAS_STUDIO_FLOW_PORT", "8090"))
+            if self.is_port_open("127.0.0.1", flow_port):
+                port_conflicts.append(f"Python flow API port {flow_port} is already in use.")
+                conflicting_ports.append(flow_port)
 
         return port_conflicts, conflicting_ports
 
@@ -534,14 +529,16 @@ class NeuroSanRunner:
             print("=" * 50)
             sys.exit(1)
 
-        if not server_only:
-            self.start_nsflow()
-            print("Local web UI is now running.")
-
         if not client_only:
             self.start_neuro_san()
             time.sleep(3)
             print("Agent server is now running.")
+            self.start_flow_api()
+            print("Python flow API is now running.")
+
+        if not server_only:
+            self.start_nsflow()
+            print("mas-studio flow is now running.")
 
     def run(self):
         """Run the local agent server and web UI."""
@@ -590,6 +587,7 @@ class NeuroSanRunner:
             simple_logger = SimpleProcessLogger()
             for name, proc in [
                 ("agent-server", self.server_process),
+                ("flow-api", self.flow_process),
                 ("web-ui", self.nsflow_process),
             ]:
                 if proc is not None:
@@ -604,5 +602,7 @@ class NeuroSanRunner:
         # Wait on active processes to finish
         if self.nsflow_process:
             self.nsflow_process.wait()
+        if self.flow_process:
+            self.flow_process.wait()
         if self.server_process:
             self.server_process.wait()

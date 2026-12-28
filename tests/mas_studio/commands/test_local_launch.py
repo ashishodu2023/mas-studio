@@ -62,39 +62,28 @@ def _isolate_llm_credentials(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) ->
     monkeypatch.setattr(NeuroSanRunner, "_botocore_chain_has_credentials", staticmethod(lambda: False))
 
 
-def test_missing_key_stops_the_local_run(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """mas-studio run exits when every LLM credential is missing or still a placeholder."""
+def test_missing_cloud_key_does_not_stop_the_local_run(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """mas-studio run starts without a public cloud credential. Chat needs a local model."""
     _isolate_llm_credentials(monkeypatch, tmp_path)
-    monkeypatch.setenv("OPENAI_API_KEY", "YOUR_OPENAI_API_KEY")
+    monkeypatch.delenv("MAS_STUDIO_LOCAL_MODEL_URL", raising=False)
+    runner = NeuroSanRunner.__new__(NeuroSanRunner)
+    runner.root_dir = tmp_path
+    runner.args = {"client_only": False}
+    runner._require_llm_credentials()  # pylint: disable=protected-access
+
+
+def test_public_cloud_key_stops_the_local_run(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """A public cloud credential is refused before the local servers start."""
+    _isolate_llm_credentials(monkeypatch, tmp_path)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-live-cloud-key-value")
     runner = NeuroSanRunner.__new__(NeuroSanRunner)
     runner.root_dir = tmp_path
     runner.args = {"client_only": False}
     with pytest.raises(SystemExit) as exited:
         runner._require_llm_credentials()  # pylint: disable=protected-access
     assert exited.value.code == 1
-
-
-@pytest.mark.parametrize(
-    "method",
-    ("profile", "bearer", "default_chain"),
-)
-def test_bedrock_credential_methods_allow_local_run(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, method: str
-) -> None:
-    """Bedrock users can start when auth comes from a profile, bearer token, or default chain."""
-    _isolate_llm_credentials(monkeypatch, tmp_path)
-    if method == "profile":
-        monkeypatch.setenv("AWS_PROFILE", "bedrock-dev")
-    elif method == "bearer":
-        monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "bedrock-bearer-token-value")
-    else:
-        credentials = tmp_path / ".aws" / "credentials"
-        credentials.parent.mkdir(parents=True)
-        credentials.write_text("[default]\naws_access_key_id = AKIAEXAMPLE\n", encoding="utf-8")
-    runner = NeuroSanRunner.__new__(NeuroSanRunner)
-    runner.root_dir = tmp_path
-    runner.args = {"client_only": False}
-    runner._require_llm_credentials()  # pylint: disable=protected-access
 
 
 def test_generated_manifest_is_created_when_absent(tmp_path: Path) -> None:

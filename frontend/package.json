@@ -1,0 +1,13 @@
+{
+  "name": "mas-studio-flow",
+  "private": true,
+  "description": "Local Node.js frontend for mas-studio flow.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
