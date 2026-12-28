@@ -47,7 +47,7 @@ before(async () => {
       res.end(JSON.stringify({
         chat_available: false,
         chat_message: "Chat needs a local model.",
-        networks: ["basic/hello_world", "basic/music_nerd"],
+        networks: ["basic/notes", "basic/calculator", "basic/documents"],
       }));
       return;
     }
@@ -60,8 +60,9 @@ before(async () => {
       res.writeHead(200, { "content-type": "application/json" });
       res.end(JSON.stringify({
         networks: [
-          { id: "basic/hello_world", title: "hello_world", description: "Hello" },
-          { id: "basic/music_nerd", title: "music_nerd", description: "Music" },
+          { id: "basic/notes", title: "notes", description: "Notes" },
+          { id: "basic/calculator", title: "calculator", description: "Calculator" },
+          { id: "basic/documents", title: "documents", description: "Documents" },
         ],
       }));
       return;
@@ -104,7 +105,7 @@ test("the Node frontend serves the landing page and proxies the Python backend",
 
   const networks = await fetch(`http://127.0.0.1:${uiPort}/api/flow/networks`);
   const catalog = await networks.json();
-  assert.deepEqual(catalog.networks.map((item) => item.id), ["basic/hello_world", "basic/music_nerd"]);
+  assert.deepEqual(catalog.networks.map((item) => item.id), ["basic/notes", "basic/calculator", "basic/documents"]);
 
   const forwarded = await fetch(`http://127.0.0.1:${uiPort}/api/flow/user`, {
     headers: { user_id: "alice" },

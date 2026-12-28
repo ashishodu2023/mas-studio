@@ -1,0 +1,78 @@
+# New file for mas-studio local starter agents.
+{
+    "max_steps": 16,
+    "max_execution_seconds": 60,
+
+    include "config/llm_config.hocon",
+
+    "metadata": {
+        "description": "Read and write notes that stay in the project-local data/notes folder.",
+        "tags": ["basic", "local"],
+        "sample_queries": [
+            "List my notes.",
+            "Write a note named ideas.md that says try the local calculator next."
+        ]
+    },
+
+    "tools": [
+        {
+            "name": "notes_assistant",
+            "function": {
+                "description": "I can list, read, and write notes stored only in the local data/notes folder."
+            },
+            "instructions": """
+You are the local notes assistant.
+Use list_notes, read_note, and write_note for every notes request.
+Never claim that a note lives anywhere except the local data/notes folder.
+Never call a web search, a public API, or a cloud service.
+If a tool returns an error, report that error and stop.
+""",
+            "tools": ["list_notes", "read_note", "write_note"]
+        },
+        {
+            "name": "list_notes",
+            "function": {
+                "description": "List note files in the local data/notes folder."
+            },
+            "class": "list_notes.ListNotes"
+        },
+        {
+            "name": "read_note",
+            "function": {
+                "description": "Read one note from the local data/notes folder.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "name": {
+                            "type": "string",
+                            "description": "Note file name, such as ideas.md"
+                        }
+                    },
+                    "required": ["name"]
+                }
+            },
+            "class": "read_note.ReadNote"
+        },
+        {
+            "name": "write_note",
+            "function": {
+                "description": "Write one note into the local data/notes folder.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "name": {
+                            "type": "string",
+                            "description": "Note file name, such as ideas.md"
+                        },
+                        "content": {
+                            "type": "string",
+                            "description": "Full text to store in the note"
+                        }
+                    },
+                    "required": ["name", "content"]
+                }
+            },
+            "class": "write_note.WriteNote"
+        }
+    ]
+}

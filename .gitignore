@@ -205,5 +205,12 @@ registries/generated/
 # Persistent memory tool default root (per-user, per-agent memory files)
 memory/
 
+# Local notes and user-added documents stay on this machine.
+data/notes/*
+!data/notes/.gitkeep
+data/documents/*
+!data/documents/welcome.txt
+!data/documents/units.md
+
 # test local only
 registries/manifest.hocon.test

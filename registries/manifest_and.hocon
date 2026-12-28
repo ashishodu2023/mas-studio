@@ -15,6 +15,7 @@
 # END COPYRIGHT
 # Modified for mas-studio.
 {
-    "basic/hello_world.hocon": true,
-    "basic/music_nerd.hocon": true,
+    "basic/notes.hocon": true,
+    "basic/calculator.hocon": true,
+    "basic/documents.hocon": true,
 }

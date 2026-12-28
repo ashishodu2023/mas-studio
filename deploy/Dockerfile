@@ -139,6 +139,7 @@ COPY ./deploy/hosted_entrypoint.sh ${APP_SOURCE}/deploy/hosted_entrypoint.sh
 COPY ./deploy/logging.hocon ${APP_SOURCE}/deploy/logging.hocon
 COPY ./config ${APP_SOURCE}/config
 COPY ./frontend ${APP_SOURCE}/frontend
+COPY --chown=${USERNAME}: ./data ${APP_SOURCE}/data
 # To override the default LLM configuration at runtime, mount your custom
 # llm_config.hocon using a Docker volume, e.g.:
 # docker run -v /path/to/your/llm_config.hocon:${APP_SOURCE}/config/llm_config.hocon ...

@@ -19,7 +19,6 @@
 
 import os
 import sys
-from typing import List
 from typing import Optional
 
 import typer
@@ -94,9 +93,7 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
     def _run_command(  # pylint: disable=too-many-arguments
         ctx: typer.Context,
         *,
-        server_host: Optional[str] = typer.Option(
-            None, "--server-host", help="Host address for the agent server."
-        ),
+        server_host: Optional[str] = typer.Option(None, "--server-host", help="Host address for the agent server."),
         server_http_port: Optional[int] = typer.Option(
             None, "--server-http-port", help="Port number for the agent server HTTP endpoint."
         ),
@@ -141,6 +138,18 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
         HostedLauncher().run()
 
     @staticmethod
+    @app.command("mcp", help="Start the local MCP server that exposes notes, calculator, and document tools.")
+    def _mcp_command(
+        host: str = typer.Option("127.0.0.1", "--host", help="Loopback bind address for the MCP server."),
+        port: int = typer.Option(8765, "--port", help="Local port for the MCP server."),
+    ) -> None:
+        """Start the localhost MCP server for the local tools."""
+        # pylint: disable-next=import-outside-toplevel
+        from mas_studio.commands.mcp import McpCommand
+
+        raise typer.Exit(code=McpCommand(host=host, port=port).run())
+
+    @staticmethod
     @app.command("check-config", help="Validate LLM configurations in a HOCON file.")
     def _check_config_command(
         hocon_path: Optional[str] = typer.Option(
@@ -160,7 +169,7 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
         "chat",
         help=(
             "Chat with an agent network directly (without starting the web UI).\n\n"
-            "Pass the agent name as AGENT, e.g. mas-studio chat basic/music_nerd"
+            "Pass the agent name as AGENT, e.g. mas-studio chat basic/notes"
         ),
         no_args_is_help=True,
         context_settings={

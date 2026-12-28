@@ -15,15 +15,19 @@ from mas_studio.flow.server import create_app
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_starter_catalog_lists_hello_world_and_music_nerd(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The flow catalog exposes the two starter networks."""
+def test_starter_catalog_lists_the_local_agents(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The flow catalog exposes the local notes, calculator, and document networks."""
     monkeypatch.chdir(REPO_ROOT)
     names = [item["id"] for item in list_networks()]
-    assert names == ["basic/hello_world", "basic/music_nerd"]
-    hello = get_network("basic/hello_world")
-    music = get_network("basic/music_nerd")
-    assert hello is not None and "front man" in hello["description"].lower()
-    assert music is not None and "music" in music["description"].lower()
+    assert names == ["basic/notes", "basic/calculator", "basic/documents"]
+    notes = get_network("basic/notes")
+    calculator = get_network("basic/calculator")
+    documents = get_network("basic/documents")
+    assert notes is not None and "notes" in notes["description"].lower()
+    assert calculator is not None and "unit" in calculator["description"].lower()
+    assert documents is not None and "documents" in documents["description"].lower()
+    assert get_network("basic/hello_world") is None
+    assert get_network("basic/music_nerd") is None
     assert get_network("tools/internet_info_gatherer") is None
 
 
@@ -43,8 +47,12 @@ async def test_status_says_chat_needs_a_local_model(monkeypatch: pytest.MonkeyPa
         assert payload["chat_message"] == CHAT_NEEDS_LOCAL_MODEL
         networks = await client.get("/api/flow/networks")
         catalog = await networks.json()
-        assert [item["id"] for item in catalog["networks"]] == ["basic/hello_world", "basic/music_nerd"]
-        chat = await client.post("/api/flow/chat", json={"network": "basic/hello_world", "message": "hello"})
+        assert [item["id"] for item in catalog["networks"]] == [
+            "basic/notes",
+            "basic/calculator",
+            "basic/documents",
+        ]
+        chat = await client.post("/api/flow/chat", json={"network": "basic/notes", "message": "hello"})
         assert chat.status == 503
         body = await chat.json()
         assert body["error"] == CHAT_NEEDS_LOCAL_MODEL
@@ -85,7 +93,7 @@ async def test_flow_api_forwards_the_signed_in_user_id(monkeypatch: pytest.Monke
     await client.start_server()
     try:
         response = await client.get(
-            "/api/v1/basic/hello_world/connectivity",
+            "/api/v1/basic/notes/connectivity",
             headers={"user_id": "alice"},
         )
         assert response.status == 200

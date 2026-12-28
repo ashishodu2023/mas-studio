@@ -1,0 +1,17 @@
+# Data-driven fixture for the local calculator starter.
+{
+    "agent": "basic/calculator",
+    "timeout_in_seconds": 30,
+    "success_ratio": "1/1",
+    "connections": ["direct"],
+    "interactions": [
+        {
+            "text": "What is (12 + 8) * 3?",
+            "response": {
+                "text": {
+                    "keywords": ["60"]
+                }
+            }
+        }
+    ]
+}

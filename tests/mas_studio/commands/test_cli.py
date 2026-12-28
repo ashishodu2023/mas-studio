@@ -125,7 +125,7 @@ class TestMainEntryPoint:
         monkeypatch.setattr(sys, "argv", ["mas-studio", "--help"])
         main()
         output = capsys.readouterr().out
-        for command in ("run", "host", "chat", "validate", "check-config"):
+        for command in ("run", "host", "chat", "validate", "check-config", "mcp"):
             assert command in output
         for removed in ("consultant", "import", "export", "init"):
             assert removed not in output

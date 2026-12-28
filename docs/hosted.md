@@ -34,13 +34,14 @@ mas-studio host
 Open [http://localhost:8000/](http://localhost:8000/). Unauthenticated requests to
 the UI and to `/api/` are rejected. After sign-in, the gateway proxies the UI and
 the agent API. Direct agent API calls use the `/agent/` prefix, for example
-`/agent/api/v1/basic/hello_world/connectivity`.
+`/agent/api/v1/basic/notes/connectivity`.
 
 The hosted launch turns on designer reservations, applies the local and
 multi-user manifests, then applies `registries/manifest_hosted_public.hocon`
 and `registries/manifest_hosted.hocon`, and sets `AGENT_TOOL_PATH_ONLY=true`.
-It serves `basic/hello_world` and `basic/music_nerd`. It does not serve the
-internet information network, and it does not load public MCP servers.
+It serves `basic/notes`, `basic/calculator`, and `basic/documents`. It does not
+serve the old demo networks, and it does not load public MCP servers.
+Hosted notes are stored per signed-in user under a writable runtime data folder.
 Model calls go only to the local model URL.
 The hosted launch also leaves out filesystem coded tools and refuses shell
 and file middleware, including when it starts outside the Docker image and

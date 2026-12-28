@@ -1,0 +1,3 @@
+Welcome to mas-studio. This local document helper reads files that stay in the project data folder.
+The notes agent writes notes only under data/notes. The calculator converts units without a public API.
+Place more .txt or .md files in data/documents when you want the helper to search them.
