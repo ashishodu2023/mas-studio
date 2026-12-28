@@ -38,7 +38,9 @@ class TestLocalCodedTools:
             {"value": 5, "from_unit": "km", "to_unit": "mi"},
             {},
         )
+        zero_power = await Calculate().async_invoke({"expression": "0 ** -1"}, {})
         assert result == "60"
+        assert zero_power == "Division by zero is not allowed."
         assert str(converted).startswith("5 km = ")
 
     @pytest.mark.asyncio

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import re
+from pathlib import Path
 
 from mas_studio.local_tools.local_data_root import LocalDataRoot
 
@@ -18,11 +20,7 @@ class DocumentLibrary:
 
     def list_documents(self) -> str:
         """Return the document file names, one per line."""
-        names = sorted(
-            path.name
-            for path in self.data_root.documents_dir().iterdir()
-            if path.is_file() and path.suffix.lower() in {".txt", ".md"}
-        )
+        names = [path.name for path in self.data_root.regular_files(self.data_root.documents_dir())]
         if not names:
             return "No documents yet. Place .txt or .md files in data/documents."
         return "\n".join(names)
@@ -34,13 +32,8 @@ class DocumentLibrary:
             raise ValueError("A search query is required.")
         hits: list[str] = []
         lowered = needle.lower()
-        for path in sorted(self.data_root.documents_dir().iterdir()):
-            if not path.is_file() or path.suffix.lower() not in {".txt", ".md"}:
-                continue
-            try:
-                text = path.read_text(encoding="utf-8")
-            except (OSError, UnicodeDecodeError):
-                continue
+        for path in self.data_root.regular_files(self.data_root.documents_dir()):
+            text = self._read_document(path)
             for index, line in enumerate(text.splitlines(), start=1):
                 if lowered in line.lower():
                     hits.append(f"{path.name}:{index}: {line.strip()}")
@@ -53,7 +46,7 @@ class DocumentLibrary:
         path = self.data_root.document_path(name)
         if not path.is_file():
             return f"Document '{path.name}' was not found."
-        text = path.read_text(encoding="utf-8").strip()
+        text = self._read_document(path).strip()
         if not text:
             return f"Document '{path.name}' is empty."
         limit = max(1, min(int(max_sentences), 8))
@@ -64,3 +57,21 @@ class DocumentLibrary:
         words = len(text.split())
         header = f"{path.name}: {words} words, {len(sentences)} sentences."
         return header + "\n" + " ".join(chosen)
+
+    def _read_document(self, path: Path) -> str:
+        """Read one document and report a missing, linked, or unreadable file."""
+        dir_flags = os.O_RDONLY | os.O_DIRECTORY | getattr(os, "O_NOFOLLOW", 0)
+        read_flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+        dir_fd = os.open(path.parent, dir_flags)
+        try:
+            try:
+                descriptor = os.open(path.name, read_flags, dir_fd=dir_fd)
+            except OSError as exc:
+                raise ValueError(f"Could not read document '{path.name}': {exc}") from exc
+        finally:
+            os.close(dir_fd)
+        try:
+            with os.fdopen(descriptor, "r", encoding="utf-8") as handle:
+                return handle.read()
+        except UnicodeDecodeError as exc:
+            raise ValueError(f"Document '{path.name}' is not valid UTF-8: {exc}") from exc

@@ -135,6 +135,12 @@ def test_hosted_environment_uses_multiuser_hardening(monkeypatch: pytest.MonkeyP
     assert os.environ["MCP_SERVERS_INFO_FILE"].endswith("empty_mcp.hocon")
     assert os.environ["AGENT_FORWARDED_REQUEST_METADATA"] == "request_id user_id"
     runtime = Path(os.environ["MAS_STUDIO_HOSTED_RUNTIME"])
+    data_dir = Path(os.environ["MAS_STUDIO_DATA_DIR"])
+    assert data_dir == runtime / "data"
+    assert data_dir.is_dir()
+    probe = data_dir / "notes" / ".write-check"
+    probe.write_text("ok", encoding="utf-8")
+    probe.unlink()
     assert not (runtime / "coded_tools" / "file_management").exists()
     assert not (runtime / "package_coded_tools" / "file_management").exists()
     assert not (runtime / "package_coded_tools" / "anthropic_code_execution.py").exists()

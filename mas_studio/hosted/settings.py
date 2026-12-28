@@ -23,6 +23,7 @@ import os
 from pathlib import Path
 
 from mas_studio.commands.project_environment import ProjectEnvironment
+from mas_studio.hosted.hosted_data import HostedData
 from mas_studio.hosted.isolation import HOSTED_DIR
 from mas_studio.hosted.isolation import isolate_hosted_environment
 
@@ -74,7 +75,6 @@ def apply_hosted_environment(root_dir: Path) -> None:
     os.environ.setdefault("NSFLOW_PORT", "4173")
     os.environ.setdefault("MAS_STUDIO_FLOW_HOST", "127.0.0.1")
     os.environ.setdefault("MAS_STUDIO_FLOW_PORT", "8090")
-    os.environ.setdefault("MAS_STUDIO_DATA_DIR", str(root_dir / "data"))
     os.environ["NSFLOW_PLUGIN_CRUSE"] = "false"
     os.environ.setdefault("MAS_STUDIO_HOSTED_HOST", "0.0.0.0")
     os.environ.setdefault("MAS_STUDIO_HOSTED_PORT", "8000")
@@ -86,4 +86,7 @@ def apply_hosted_environment(root_dir: Path) -> None:
         generated.write_text("{\n}\n", encoding="utf-8")
 
     isolate_hosted_environment(root_dir)
+    # The hosted runtime is a writable temp tree. The image source directory is not.
+    data_dir = HostedData().writable_dir(root_dir, Path(os.environ["MAS_STUDIO_HOSTED_RUNTIME"]))
+    os.environ["MAS_STUDIO_DATA_DIR"] = str(data_dir)
     # Isolation points AGENT_TOOL_PATH at the hosted runtime after this returns.

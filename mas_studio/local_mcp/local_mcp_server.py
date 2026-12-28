@@ -5,22 +5,21 @@ from __future__ import annotations
 import ipaddress
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
-
 from mas_studio.local_tools.document_library import DocumentLibrary
 from mas_studio.local_tools.expression_calculator import ExpressionCalculator
 from mas_studio.local_tools.notes_store import NotesStore
 from mas_studio.local_tools.unit_converter import UnitConverter
+from mcp.server.fastmcp import FastMCP  # pylint: disable=wrong-import-order
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 
 
-class LocalMcpServer:
+class LocalMcpServer:  # pylint: disable=too-many-instance-attributes
     """Serve the local notes, calculator, and document tools over MCP."""
 
     def __init__(self, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT) -> None:
-        """Create an MCP server that binds only to a loopback or private address."""
+        """Create an MCP server that binds only to a loopback address."""
         self.host = self._require_local_host(host)
         self.port = port
         self.notes = NotesStore()
@@ -35,7 +34,11 @@ class LocalMcpServer:
             stateless_http=True,
             json_response=True,
         )
-        self._register_tools()
+        self._tool_names = self._register_tools()
+
+    def tool_names(self) -> tuple[str, ...]:
+        """Return the registered local tool names."""
+        return self._tool_names
 
     def run(self) -> None:
         """Start the MCP server with streamable HTTP on the configured local address."""
@@ -43,7 +46,12 @@ class LocalMcpServer:
 
     def list_notes(self) -> str:
         """List note files in the local data/notes folder."""
-        return self.notes.list_notes()
+        try:
+            return self.notes.list_notes()
+        except ValueError as exc:
+            return str(exc)
+        except OSError as exc:
+            return f"Could not list notes: {exc}"
 
     def read_note(self, name: str) -> str:
         """Read one note from the local data/notes folder."""
@@ -79,7 +87,12 @@ class LocalMcpServer:
 
     def list_documents(self) -> str:
         """List document files in the local data/documents folder."""
-        return self.documents.list_documents()
+        try:
+            return self.documents.list_documents()
+        except ValueError as exc:
+            return str(exc)
+        except OSError as exc:
+            return f"Could not list documents: {exc}"
 
     def search_documents(self, query: str) -> str:
         """Search local documents for a query string."""
@@ -99,7 +112,7 @@ class LocalMcpServer:
         except OSError as exc:
             return f"Could not summarize document '{name}': {exc}"
 
-    def _register_tools(self) -> None:
+    def _register_tools(self) -> tuple[str, ...]:
         """Register each local tool with the MCP server."""
         tools: tuple[tuple[Any, str, str], ...] = (
             (self.list_notes, "list_notes", "List note files in the local data/notes folder."),
@@ -113,17 +126,18 @@ class LocalMcpServer:
         )
         for handler, name, description in tools:
             self.mcp.add_tool(handler, name=name, description=description)
+        return tuple(name for _handler, name, _description in tools)
 
     @staticmethod
     def _require_local_host(host: str) -> str:
-        """Refuse a bind address that is not localhost or a private IP."""
+        """Refuse a bind address that is not a loopback address."""
         cleaned = host.strip() or DEFAULT_HOST
         if cleaned == "localhost":
             return cleaned
         try:
             address = ipaddress.ip_address(cleaned)
         except ValueError as exc:
-            raise ValueError("The local MCP server binds only to localhost or a private address.") from exc
-        if address.is_loopback or address.is_private:
+            raise ValueError("The local MCP server binds only to a loopback address.") from exc
+        if address.is_loopback and not address.is_unspecified:
             return cleaned
-        raise ValueError("The local MCP server binds only to localhost or a private address.")
+        raise ValueError("The local MCP server binds only to a loopback address.")

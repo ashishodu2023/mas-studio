@@ -14,7 +14,8 @@ mas-studio mcp
 
 The default address is `http://127.0.0.1:8765/mcp`.
 
-Override the bind address only with a local or private host:
+The server binds only to a loopback address such as `127.0.0.1` or `::1`.
+Wildcard and private-network addresses are refused.
 
 ```bash
 mas-studio mcp --host 127.0.0.1 --port 8765
@@ -36,7 +37,7 @@ The same server starts with `python -m mas_studio.local_mcp`.
 | `summarize_document` | Returns an extractive summary of one document |
 
 Note and document names must be a single `.txt` or `.md` file name. Paths that
-leave the project data folder are refused.
+leave the project data folder are refused. Symbolic links are refused.
 
 ## Starter agents
 

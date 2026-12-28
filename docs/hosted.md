@@ -41,6 +41,7 @@ multi-user manifests, then applies `registries/manifest_hosted_public.hocon`
 and `registries/manifest_hosted.hocon`, and sets `AGENT_TOOL_PATH_ONLY=true`.
 It serves `basic/notes`, `basic/calculator`, and `basic/documents`. It does not
 serve the old demo networks, and it does not load public MCP servers.
+Hosted notes are stored per signed-in user under a writable runtime data folder.
 Model calls go only to the local model URL.
 The hosted launch also leaves out filesystem coded tools and refuses shell
 and file middleware, including when it starts outside the Docker image and

@@ -140,7 +140,7 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
     @staticmethod
     @app.command("mcp", help="Start the local MCP server that exposes notes, calculator, and document tools.")
     def _mcp_command(
-        host: str = typer.Option("127.0.0.1", "--host", help="Local bind address for the MCP server."),
+        host: str = typer.Option("127.0.0.1", "--host", help="Loopback bind address for the MCP server."),
         port: int = typer.Option(8765, "--port", help="Local port for the MCP server."),
     ) -> None:
         """Start the localhost MCP server for the local tools."""

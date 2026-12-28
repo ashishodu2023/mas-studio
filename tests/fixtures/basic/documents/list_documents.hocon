@@ -1,0 +1,17 @@
+# Data-driven fixture for the local documents starter.
+{
+    "agent": "basic/documents",
+    "timeout_in_seconds": 30,
+    "success_ratio": "1/1",
+    "connections": ["direct"],
+    "interactions": [
+        {
+            "text": "List the local documents.",
+            "response": {
+                "text": {
+                    "keywords": ["welcome.txt"]
+                }
+            }
+        }
+    ]
+}

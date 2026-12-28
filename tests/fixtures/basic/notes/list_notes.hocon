@@ -1,0 +1,17 @@
+# Data-driven fixture for the local notes starter.
+{
+    "agent": "basic/notes",
+    "timeout_in_seconds": 30,
+    "success_ratio": "1/1",
+    "connections": ["direct"],
+    "interactions": [
+        {
+            "text": "List my notes.",
+            "response": {
+                "text": {
+                    "keywords": ["note"]
+                }
+            }
+        }
+    ]
+}

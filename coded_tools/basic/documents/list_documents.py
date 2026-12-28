@@ -21,4 +21,9 @@ class ListDocuments(CodedTool):
         :return: Document file names, one per line.
         """
         del args, sly_data
-        return await asyncio.to_thread(DocumentLibrary().list_documents)
+        try:
+            return await asyncio.to_thread(DocumentLibrary().list_documents)
+        except ValueError as exc:
+            return str(exc)
+        except OSError as exc:
+            return f"Could not list documents: {exc}"

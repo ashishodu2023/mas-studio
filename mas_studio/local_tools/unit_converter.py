@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 
 class UnitConverter:  # pylint: disable=too-few-public-methods
     """Convert length, mass, volume, and temperature on this machine."""
@@ -36,6 +38,8 @@ class UnitConverter:  # pylint: disable=too-few-public-methods
 
     def convert(self, value: float, from_unit: str, to_unit: str) -> str:
         """Return a converted value, or raise ValueError for an unknown pair."""
+        if not math.isfinite(value):
+            raise ValueError("The value to convert must be a finite number.")
         source = from_unit.strip().lower()
         target = to_unit.strip().lower()
         if not source or not target:
@@ -50,9 +54,9 @@ class UnitConverter:  # pylint: disable=too-few-public-methods
             result = self._convert_temperature(value, source, target)
         else:
             raise ValueError(f"Cannot convert '{from_unit}' to '{to_unit}'.")
-        rendered = f"{result:.6f}".rstrip("0").rstrip(".")
-        shown = f"{value:.6f}".rstrip("0").rstrip(".")
-        return f"{shown} {source} = {rendered} {target}"
+        if not math.isfinite(result):
+            raise ValueError("The converted value is not a finite number.")
+        return f"{self._format(value)} {source} = {self._format(result)} {target}"
 
     def _convert_temperature(self, value: float, source: str, target: str) -> float:
         """Convert Celsius, Fahrenheit, and Kelvin."""
@@ -67,3 +71,11 @@ class UnitConverter:  # pylint: disable=too-few-public-methods
         if target == "f":
             return celsius * 9.0 / 5.0 + 32.0
         return celsius + 273.15
+
+    @staticmethod
+    def _format(number: float) -> str:
+        """Render a conversion with enough digits for small values."""
+        if number == 0:
+            return "0"
+        rendered = f"{number:.12g}"
+        return rendered

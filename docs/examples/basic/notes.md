@@ -3,7 +3,9 @@
 `basic/notes` lists, reads, and writes notes in `data/notes`.
 
 The agent calls `list_notes`, `read_note`, and `write_note`. Those tools refuse
-paths outside the notes folder. They do not use a public network.
+paths and symbolic links outside the notes folder. They do not use a public
+network. When the hosted app is signed in, each user gets a separate notes
+folder.
 
 Sample queries:
 
