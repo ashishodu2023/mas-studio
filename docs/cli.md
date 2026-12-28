@@ -6,6 +6,7 @@ The `mas-studio` console script dispatches the local studio commands.
 | Subcommand | Description |
 |---|---|
 | `run` | Start the local agent server and the web UI. |
+| `host` | Start the hosted multi-user app behind a login. See [hosted.md](hosted.md). |
 | `init` | Scaffold a starter project in the current directory. |
 | [`import`](./cli/import.md) | Import networks from the installed mas-studio catalog, or from a `.hocon` or `.zip`. |
 | [`export`](./cli/export.md) | Bundle a network from the current project into a shareable `.hocon` or `.zip`. |

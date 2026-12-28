@@ -13,6 +13,7 @@
 # limitations under the License.
 #
 # END COPYRIGHT
+# Modified for mas-studio.
 
 import atexit
 import os
@@ -37,7 +38,11 @@ os.environ["AGENT_TOOL_PATH"] = os.pathsep.join(
     ["coded_tools", "mas_studio.coded_tools", "mas_studio.agent_network_designer.tools"]
 )
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "secret!"
+# Experimental app. A real secret must come from the environment.
+_flask_secret = os.environ.get("MAS_STUDIO_FLASK_SECRET", "").strip()
+if not _flask_secret:
+    raise RuntimeError("MAS_STUDIO_FLASK_SECRET must be set before this experimental app starts.")
+app.config["SECRET_KEY"] = _flask_secret
 socketio = SocketIO(app)
 thread_started = False  # pylint: disable=invalid-name
 

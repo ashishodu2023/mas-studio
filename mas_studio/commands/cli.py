@@ -155,6 +155,15 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
         NeuroSanRunner(cli_overrides=overrides, extra_args=list(ctx.args)).run()
 
     @staticmethod
+    @app.command("host", help="Start the hosted multi-user app behind a login.")
+    def _host_command() -> None:
+        """Start the UI, the agent server, and the login gateway."""
+        # pylint: disable-next=import-outside-toplevel
+        from mas_studio.hosted.launch import HostedLauncher
+
+        HostedLauncher().run()
+
+    @staticmethod
     @app.command("init", help="Scaffold a starter project in the current directory.")
     def _init_command(
         providers: Optional[str] = typer.Option(

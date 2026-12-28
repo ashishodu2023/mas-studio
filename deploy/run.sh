@@ -14,13 +14,14 @@
 # limitations under the License.
 #
 # END COPYRIGHT
+# Modified for mas-studio.
 
 # Script that runs the docker file locally with proper mounts
 # Usage: run.sh <CONTAINER_VERSION>
 #
 
 # If either of these change, also change the env var in build.sh
-export SERVICE_TAG=${SERVICE_TAG:-neuro-san-studio}
+export SERVICE_TAG=${SERVICE_TAG:-mas-studio}
 export SERVICE_VERSION=${SERVICE_VERSION:-0.0.1}
 
     # Check for an environment file to pass to the docker run command.
@@ -93,24 +94,19 @@ function run() {
         --ulimit nofile=${FILE_DESCRIPTOR_MAX}:${FILE_DESCRIPTOR_MAX} \
         --name=$SERVICE_NAME \
         --network=$network \
-        -e OPENAI_API_KEY \
-        -e OPENAI_API_BASE \
-        -e ANTHROPIC_API_KEY \
-        -e LANGFUSE_ENABLED \
-        -e LANGFUSE_SECRET_KEY \
-        -e LANGFUSE_PUBLIC_KEY \
-        -e LANGFUSE_HOST \
-        -e AGENT_RESERVATIONS_S3_BUCKET \
-        -e AGENT_EXTERNAL_RESERVATIONS_STORAGE \
+        -e MAS_STUDIO_USERS \
+        -e MAS_STUDIO_USERS_FILE \
+        -e MAS_STUDIO_SESSION_SECRET \
+        -e MAS_STUDIO_COOKIE_SECURE \
+        -e MAS_STUDIO_LOCAL_MODEL \
+        -e MAS_STUDIO_LOCAL_MODEL_URL \
         -e AGENT_SESSION_REQUIRE_HTTPS=false \
         -e AGENT_NETWORK_DESIGNER_USER_RESERVATIONS \
-        -e AWS_SECRET_ACCESS_KEY \
-        -e AWS_ACCESS_KEY_ID \
         -e LEAF_LOG_SENSITIVE=true \
         -e TOOL_REGISTRY_FILE=$1 \
         ${env_file_cmd} \
         -p $SERVICE_HTTP_PORT:$SERVICE_HTTP_PORT \
-            neuro-san/${SERVICE_TAG}:$CONTAINER_VERSION"
+            ${SERVICE_TAG}:$CONTAINER_VERSION"
 
     if [ "${OS}" == "Darwin" ];then
         # Host networking does not work for non-Linux operating systems
