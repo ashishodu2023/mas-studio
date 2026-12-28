@@ -13,12 +13,17 @@ const PUBLIC = join(ROOT, "public");
 test("the page title and brand are mas-studio flow", async () => {
   const html = await readFile(join(PUBLIC, "index.html"), "utf8");
   const script = await readFile(join(PUBLIC, "app.js"), "utf8");
+  const styles = await readFile(join(PUBLIC, "styles.css"), "utf8");
   assert.match(html, /<title>mas-studio flow<\/title>/);
   assert.match(html, /mas-studio-icon\.png/);
+  assert.match(html, /mas-studio flow/);
   assert.match(script, /Starter networks/);
   assert.match(script, /Chat needs a local model/);
+  assert.match(styles, /--header: #2c1458/);
+  assert.match(styles, /--paper: #f4eefc/);
   assert.doesNotMatch(html, /Cognizant|Neuro|SAN|nsflow/);
   assert.doesNotMatch(script, /Cognizant|Neuro AI|nsflow/);
+  assert.doesNotMatch(styles, /Cognizant|Neuro|nsflow/);
 });
 
 let backend;

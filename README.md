@@ -66,9 +66,9 @@ npm --prefix frontend test
 
 ## Screenshots
 
-These screens are from a local `mas-studio run` of the Node.js frontend talking to
-the Python backend. The landing page and the starter networks opened without
-sending a chat message.
+These screens are from a local `mas-studio run` of the restyled Node.js frontend
+talking to the Python backend. The landing page and the starter networks opened
+without sending a chat message.
 
 ![mas-studio flow landing page](docs/images/mas-studio-flow-node-landing.png)
 
@@ -81,6 +81,10 @@ The basic/hello_world starter network open in mas-studio flow.
 ![music_nerd starter network](docs/images/mas-studio-flow-node-music-nerd.png)
 
 The basic/music_nerd starter network open in mas-studio flow.
+
+![hosted login page](docs/images/mas-studio-flow-login.png)
+
+The hosted mas-studio login page uses the same purple studio header.
 
 ## License
 

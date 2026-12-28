@@ -41,6 +41,16 @@ async function loadStatus() {
   }
 }
 
+function renderEmpty(message) {
+  app.innerHTML = `
+    <section class="empty">
+      <h1>mas-studio flow</h1>
+      <p>${message}</p>
+      <a class="back" href="/" data-link>Back to starter networks</a>
+    </section>
+  `;
+}
+
 function renderLanding(networks, status) {
   const banner = status && !status.chat_available
     ? `<p class="banner">${status.chat_message || "Chat needs a local model."}</p>`
@@ -49,14 +59,17 @@ function renderLanding(networks, status) {
     <article class="card">
       <h2><a href="${networkPath(network.id)}" data-link>${network.title}</a></h2>
       <p>${network.description}</p>
-      <a href="${networkPath(network.id)}" data-link>Open network</a>
+      <a class="open" href="${networkPath(network.id)}" data-link>Open network</a>
     </article>
   `).join("");
+  const body = cards
+    ? `<section class="grid">${cards}</section>`
+    : `<section class="empty"><p>No starter networks are available.</p></section>`;
   app.innerHTML = `
     <h1>Starter networks</h1>
     <p class="lead">Open a network and use the chat panel. mas-studio flow talks to the local Python backend.</p>
     ${banner}
-    <section class="grid">${cards || "<p>No starter networks are available.</p>"}</section>
+    ${body}
   `;
 }
 
@@ -70,6 +83,7 @@ function renderNetwork(network, status) {
     <a class="back" href="/" data-link>Back to starter networks</a>
     <div class="layout">
       <section class="panel">
+        <p class="network-id">${network.id}</p>
         <h1>${network.title}</h1>
         <p>${network.description}</p>
         ${samples ? `<h2>Sample queries</h2><ul class="samples">${samples}</ul>` : ""}
@@ -77,7 +91,7 @@ function renderNetwork(network, status) {
       <section class="panel">
         <h2>Chat</h2>
         ${banner}
-        <div class="chat-log" id="chat-log"><p class="lead">Send a message to start.</p></div>
+        <div class="chat-log" id="chat-log"><p class="chat-empty">Send a message to start.</p></div>
         <form class="chat" id="chat-form">
           <input id="chat-input" name="message" placeholder="Type a message" ${chatBlocked ? "disabled" : ""}>
           <button type="submit" ${chatBlocked ? "disabled" : ""}>Send</button>
@@ -97,6 +111,10 @@ function renderNetwork(network, status) {
       return;
     }
     const log = document.getElementById("chat-log");
+    const empty = log.querySelector(".chat-empty");
+    if (empty) {
+      empty.remove();
+    }
     log.insertAdjacentHTML("beforeend", `<p class="bubble user">${escapeHtml(message)}</p>`);
     input.value = "";
     const { response, payload } = await fetchJson("/api/flow/chat", {
@@ -127,7 +145,7 @@ async function render() {
   }
   const { response, payload } = await fetchJson(`/api/flow/networks/${networkId}`);
   if (!response.ok) {
-    app.innerHTML = `<p class="banner">That network is not available.</p><a class="back" href="/" data-link>Back to starter networks</a>`;
+    renderEmpty("That network is not available.");
     return;
   }
   renderNetwork(payload, status);
