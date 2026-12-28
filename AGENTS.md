@@ -8,7 +8,7 @@ Custom Python tools live in `coded_tools/`.
 
 ## 1. Contribution rules
 
-- Check the toolbox before writing Python. [toolbox_info.hocon](neuro_san_studio/toolbox/toolbox_info.hocon)
+- Check the toolbox before writing Python. [toolbox_info.hocon](mas_studio/toolbox/toolbox_info.hocon)
   already provides web search, RAG, code execution, Gmail, Jira and more.
 - Every network sets `max_steps` and `max_execution_seconds`; never leave them unbounded. Older networks that
   lack them are not precedent.
@@ -75,8 +75,8 @@ Custom Python tools live in `coded_tools/`.
   Front-Man-only by default.
 - Short-form `class` resolves via `AGENT_TOOL_PATH` (default `coded_tools/`) plus the network's path, so
   `basic/my_network.hocon` with `"class": "order_lookup.OrderLookup"` loads
-  `coded_tools/basic/my_network/order_lookup.py`. Tools under `neuro_san_studio/coded_tools/` and the designer's
-  `neuro_san_studio/agent_network_designer/tools/` are short-form too (`web_fetch.WebFetch`): both packages are
+  `coded_tools/basic/my_network/order_lookup.py`. Tools under `mas_studio/coded_tools/` and the designer's
+  `mas_studio/agent_network_designer/tools/` are short-form too (`web_fetch.WebFetch`): both packages are
   `AGENT_TOOL_PATH` roots. Never fully qualify a coded tool: `AGENT_TOOL_PATH_ONLY` is on in the Dockerfiles.
 - A subfolder prefixes the runtime name, so `"generated/my_network.hocon"` is addressed as
   `generated/my_network`. Use the prefixed name in `mas-studio chat` and in test fixtures.
@@ -92,7 +92,7 @@ make test             # Lint + run pytest (unit tests only, excludes integration
 python -m pytest tests/path/to/test_file.py -v  # Run a single test file
 python -m pytest -s -m "integration_basic"      # Run integration tests for a specific marker
 make test-integration # Run integration tests (needs API keys + server env vars)
-python -m neuro_san_studio validate registries/path/to/agent_network.hocon  # Validate an agent network's HOCON file
+python -m mas_studio validate registries/path/to/agent_network.hocon  # Validate an agent network's HOCON file
 mas-studio run  # Start the full app (server + UI)
 ```
 

@@ -130,7 +130,7 @@ Each run gets a fresh HR database and graph, sends "I'm employee E-1042. Please 
 1. Start the studio with this folder's manifest:
 
     ```bash
-    AGENT_MANIFEST_FILE=$PWD/task_verification/pto_provenance/registries/manifest.hocon python -m neuro_san_studio run
+    AGENT_MANIFEST_FILE=$PWD/task_verification/pto_provenance/registries/manifest.hocon python -m mas_studio run
     ```
 
 2. In a second terminal (macOS or Linux), start the verifier. It resets the HR database and the fault to `none`:

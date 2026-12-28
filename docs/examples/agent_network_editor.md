@@ -87,10 +87,10 @@ At the start of each session, the editor always call the following functions to 
     — returns a dictionary where each key is a tool name and the value contains tool description.
     - The available toolbox can be set with environment variable `AGENT_NETWORK_DESIGNER_TOOLBOX_INFO_FILE`.
     If not provided,
-    [agent_network_designer_toolbox_info.hocon](../../neuro_san_studio/toolbox/agent_network_designer_toolbox_info.hocon)
+    [agent_network_designer_toolbox_info.hocon](../../mas_studio/toolbox/agent_network_designer_toolbox_info.hocon)
     will be used.
     - A multi-user server, such as the Docker image in `deploy/`, sets this variable to the
-    [multi-user toolbox file](../../neuro_san_studio/toolbox/agent_network_designer_toolbox_info_multiuser.hocon)
+    [multi-user toolbox file](../../mas_studio/toolbox/agent_network_designer_toolbox_info_multiuser.hocon)
     instead. Every user of such a server shares its files and API keys, so that file lists only tools that read no
     server files and use no server key. For now that is only `web_fetch`.
 
@@ -103,7 +103,7 @@ At the start of each session, the editor always call the following functions to 
     — returns a dictionary of MCP server URLs and the capabilities of tools provided by each server.
     - The MCP servers the designer offers can be set with environment variable
     `AGENT_NETWORK_DESIGNER_MCP_INFO_FILE`. If not provided,
-    [agent_network_designer_mcp_info.hocon](../../neuro_san_studio/mcp/agent_network_designer_mcp_info.hocon)
+    [agent_network_designer_mcp_info.hocon](../../mas_studio/mcp/agent_network_designer_mcp_info.hocon)
     will be used. A server's `tools` list there limits which of its tools the designer shows; without one, it shows
     them all.
     - Tool listings are fetched once per process and refreshed every `AGENT_NETWORK_DESIGNER_MCP_TOOLS_TTL_SECONDS`

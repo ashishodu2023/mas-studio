@@ -1661,8 +1661,8 @@ To use tools from toolbox in your agent network, simply call them with field `to
         ```
 
         > Note: if environment variable `AGENT_TOOL_PATH` is not set, it defaults to the `coded_tools/` directory.
-        > `mas-studio run`, `mas-studio chat` and `mas-studio validate` also add the package's tool roots, `neuro_san_studio.coded_tools`
-        > and `neuro_san_studio.agent_network_designer.tools`, so the shared tools there are named the same way.
+        > `mas-studio run`, `mas-studio chat` and `mas-studio validate` also add the package's tool roots, `mas_studio.coded_tools`
+        > and `mas_studio.agent_network_designer.tools`, so the shared tools there are named the same way.
 
 3. Make your own toolbox info file available to the agent system in one of the following ways
 
@@ -1776,7 +1776,7 @@ following methods.
    - If authentication headers are defined in both sly_data, and `MCP_SERVERS_INFO_FILE` then sly_data takes precedence.
    - Tool filtering from `MCP_SERVERS_INFO_FILE` is applied only if no tool filtering is defined
     directly in the agent network HOCON configuration.
-   - For example, see [mcp_info.hocon](../neuro_san_studio/mcp/mcp_info.hocon)
+   - For example, see [mcp_info.hocon](../mas_studio/mcp/mcp_info.hocon)
 
 3. OAuth bearer-token flow (client-driven)
 
@@ -2091,8 +2091,8 @@ Note:
 - All console logs are color-coded and pretty-formatted using the rich based log bridge plugin.
 - Enable or disable rich logs via setting an env variable `LOGBRIDGE_ENABLED` on terminal or in your .env file.
   By default the value is set to `true`.
-- Any updates to console logs can be managed via this plugin at `neuro_san_studio/plugins/log_bridge/`.
-- Use the `log_cfg` dict located at `neuro_san_studio/plugins/log_bridge/process_log_bridge.py`
+- Any updates to console logs can be managed via this plugin at `mas_studio/plugins/log_bridge/`.
+- Use the `log_cfg` dict located at `mas_studio/plugins/log_bridge/process_log_bridge.py`
   to configure the formatting of logs.
 
 ## Debugging
@@ -2296,7 +2296,7 @@ make test
 or
 
 ```bash
-python -m pytest tests/ -v --cov=coded_tools --cov=neuro_san_studio -m "not integration and not smoke"
+python -m pytest tests/ -v --cov=coded_tools --cov=mas_studio -m "not integration and not smoke"
 ```
 
 ### Integration Test

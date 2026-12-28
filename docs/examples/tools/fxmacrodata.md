@@ -35,7 +35,7 @@ NGN, NOK, NZD, PEN, SEK, THB, TWD), full history and real-time releases through 
 1. Get a key at [https://fxmacrodata.com/subscribe](https://fxmacrodata.com/subscribe)
 2. Set it using the `FXMACRODATA_API_KEY` environment variable
 3. Uncomment the `http_headers` block in the FXMacroData entry of
-   [mcp\_info.hocon](../../../neuro_san_studio/mcp/mcp_info.hocon), which sends it as an `Authorization: Bearer`
+   [mcp\_info.hocon](../../../mas_studio/mcp/mcp_info.hocon), which sends it as an `Authorization: Bearer`
    header. Keyless and keyed usage share the same URL. Leave the block commented out until you have a real key:
    the server rejects an invalid key rather than falling back to keyless access.
 
@@ -56,7 +56,7 @@ The API reference is at [https://fxmacrodata.com/documentation](https://fxmacrod
 ### Tool: FXMacroData MCP server
 
 The agent connects to `https://mcp.fxmacrodata.com` over streamable HTTP. The `tools` list in
-[mcp\_info.hocon](../../../neuro_san_studio/mcp/mcp_info.hocon) limits it to five tools that answer without a key:
+[mcp\_info.hocon](../../../mas_studio/mcp/mcp_info.hocon) limits it to five tools that answer without a key:
 
 - **`latest_announcements`**: the latest value of every indicator in one currency, including the indicator slugs the
   other tools expect.

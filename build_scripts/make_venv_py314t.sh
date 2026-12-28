@@ -224,8 +224,8 @@ print("  GIL enabled now     :", gil() if gil else "n/a")
 import leaf_common, neuro_san
 print("  leaf_common         : OK")
 print("  neuro_san           : OK")
-import neuro_san_studio
-print("  neuro_san_studio    : OK (from repo source)")
+import mas_studio
+print("  mas_studio    : OK (from repo source)")
 PY
 
     print_usage "${venv_python}"
@@ -243,7 +243,7 @@ To use it to run neuro-san-studio from source:
     source "${VENV_DIR}/bin/activate"
     export PYTHONPATH="${REPO_ROOT}"
     export AGENT_MANIFEST_FILE="${REPO_ROOT}/registries/manifest.hocon"
-    export AGENT_TOOL_PATH="${REPO_ROOT}/coded_tools:neuro_san_studio.coded_tools:neuro_san_studio.agent_network_designer.tools"
+    export AGENT_TOOL_PATH="${REPO_ROOT}/coded_tools:mas_studio.coded_tools:mas_studio.agent_network_designer.tools"
     export OPENAI_API_KEY="<your key>"        # demos default to OpenAI
 
     # Free-threaded builds default to GIL OFF, but importing a not-yet-safe

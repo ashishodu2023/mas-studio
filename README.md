@@ -4,8 +4,7 @@
   <img src="docs/images/mas-studio-icon.png" alt="mas-studio icon" width="96" height="96">
 </p>
 
-mas-studio is a local studio for designing and running multi-agent networks. It keeps the
-Apache-2.0 license and the original copyright notices on derived files.
+mas-studio is a local studio for designing and running multi-agent networks.
 
 This repository supplies the mas-studio command line, the starter catalog, and the local
 launch defaults. The runtime and the web UI are installed from the packages pinned in

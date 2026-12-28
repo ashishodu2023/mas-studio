@@ -52,7 +52,7 @@ Send and manage emails through Gmail integration.
 Read, write, list and copy local files. These tools deny every path until the operator sets `allowed_paths` in the
 tool's `args`. The operator can also set `allowed_file_extensions`, `blocked_paths` and `blocked_file_extensions`.
 The LLM cannot change these lists. See the comments in the
-[Toolbox HOCON file](../neuro_san_studio/toolbox/toolbox_info.hocon) for an example.
+[Toolbox HOCON file](../mas_studio/toolbox/toolbox_info.hocon) for an example.
 
 * **`read_file`** — Read a text file, optionally a range of lines
 * **`write_file`** — Create or overwrite a text file
@@ -102,12 +102,12 @@ Perform real-time web searches using various search engines and APIs.
 ## Configuration and Setup
 
 Each tool may require specific API keys, environment variables, or dependencies.
-Refer to the detailed configuration instructions in the [Toolbox HOCON file](../neuro_san_studio/toolbox/toolbox_info.hocon)
+Refer to the detailed configuration instructions in the [Toolbox HOCON file](../mas_studio/toolbox/toolbox_info.hocon)
 for setup requirements.
 
 ## Learn More
 
 * **[User Guide: Toolbox Section](user_guide.md#toolbox)** — Comprehensive guide on configuring and customizing tools
-* **[Toolbox Configuration Reference](../neuro_san_studio/toolbox/toolbox_info.hocon)** — Complete tool definitions and parameters
+* **[Toolbox Configuration Reference](../mas_studio/toolbox/toolbox_info.hocon)** — Complete tool definitions and parameters
 <!-- pyml disable-next-line line-length -->
 * **[Default Toolbox](https://github.com/ashishodu2023/mas-studio/blob/main/neuro_san/internals/run_context/langchain/toolbox/toolbox_info.hocon)** — mas-studio's default toolbox

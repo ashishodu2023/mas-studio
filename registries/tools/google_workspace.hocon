@@ -1,4 +1,4 @@
-# Copyright © 2025-2026 the original authors Technology Solutions Corp, www.cognizant.com.
+# Copyright © 2025-2026 Cognizant Technology Solutions Corp, www.cognizant.com.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -26,7 +26,7 @@
 #      the resulting bearer tokens via the sly_data "http_headers" input, following the
 #      schema in the agent function definition below.
 #   2. MCP_SERVERS_INFO_FILE with static headers. See
-#      ../../neuro_san_studio/mcp/mcp_info.hocon and ../../docs/user_guide.md#authentication.
+#      ../../mas_studio/mcp/mcp_info.hocon and ../../docs/user_guide.md#authentication.
 #      Note that Google access tokens are short-lived, so the OAuth client flow (which
 #      refreshes tokens automatically) is the practical path.
 #

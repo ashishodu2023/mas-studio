@@ -67,7 +67,7 @@ keys are preserved and everything stays in one `metadata` block:
 |---|---|---|
 | `export_user` | `alice` | System user who ran the export |
 | `export_time` | `20260611-155014-IST` | Export timestamp, `YYYYMMDD-hhmmss-TZ`, system-local timezone |
-| `export_neuro_san_studio_version` | `0.3.3` | Version of mas-studio that produced the bundle |
+| `export_mas_studio_version` | `0.3.3` | Version of mas-studio that produced the bundle |
 
 These let a receiver trace which studio version a bundle was saved with. Only
 the primary network file is stamped; sub-networks and shared includes are

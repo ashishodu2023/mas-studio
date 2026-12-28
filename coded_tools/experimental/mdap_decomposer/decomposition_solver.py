@@ -22,8 +22,8 @@ from neuro_san.interfaces.activation_capsule import ActivationCapsule
 from neuro_san.interfaces.coded_tool import CodedTool
 
 from coded_tools.experimental.mdap_decomposer.neuro_san_solver import NeuroSanSolver
-from neuro_san_studio.coded_tools.coded_tool_agent_caller import CodedToolAgentCaller
-from neuro_san_studio.coded_tools.solver_parsing import SolverParsing
+from mas_studio.coded_tools.coded_tool_agent_caller import CodedToolAgentCaller
+from mas_studio.coded_tools.solver_parsing import SolverParsing
 
 
 class DecompositionSolver(CodedTool):

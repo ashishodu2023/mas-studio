@@ -1,4 +1,4 @@
-# Copyright © 2025-2026 the original authors Technology Solutions Corp, www.cognizant.com.
+# Copyright © 2025-2026 Cognizant Technology Solutions Corp, www.cognizant.com.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -383,14 +383,14 @@ Operational notes:
             "structure_formats": "json",
             "middleware": [
                 {
-                    "class": "neuro_san_studio.agent_network_designer.middleware.agent_network_definition_middleware.AgentNetworkDefinitionMiddleware",
+                    "class": "mas_studio.agent_network_designer.middleware.agent_network_definition_middleware.AgentNetworkDefinitionMiddleware",
                     "args": {
                         "progress_reporter": true,
                         "sly_data": true
                     }
                 },
                 {
-                    "class": "neuro_san_studio.agent_network_designer.middleware.persistence.agent_network_persistence_middleware.AgentNetworkPersistenceMiddleware",
+                    "class": "mas_studio.agent_network_designer.middleware.persistence.agent_network_persistence_middleware.AgentNetworkPersistenceMiddleware",
                     "allow": {
                         "reservations": true
                     },

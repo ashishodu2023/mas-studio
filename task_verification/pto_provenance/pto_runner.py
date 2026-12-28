@@ -30,7 +30,7 @@ from task_verification.pto_provenance.anchor_log import AnchorLog
 from task_verification.pto_provenance.hr_database import HrDatabase
 from task_verification.pto_provenance.provenance_graph import ProvenanceGraph
 
-from neuro_san_studio.commands.project_environment import ProjectEnvironment
+from mas_studio.commands.project_environment import ProjectEnvironment
 
 
 class PtoRunner:

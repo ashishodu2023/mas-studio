@@ -24,7 +24,7 @@ Note that plugins are never required for mas-studio to function.
 
 ## Creating Custom Plugins
 
-All plugins extend the `BasePlugin` class in `neuro_san_studio/plugins/base_plugin.py` and are registered in
+All plugins extend the `BasePlugin` class in `mas_studio/plugins/base_plugin.py` and are registered in
 `config/plugins.hocon`.
 
 ### BasePlugin Interface
@@ -72,7 +72,7 @@ dependency), it is skipped with a warning rather than crashing the entire startu
 
 Plugins are loaded in two contexts with different lifecycle methods:
 
-**Runner process** (`neuro_san_studio/commands/run.py`) -- manages subprocesses:
+**Runner process** (`mas_studio/commands/run.py`) -- manages subprocesses:
 
 1. `update_args_dict()` -- inject default config values
 2. `update_parser_args()` -- register CLI arguments
@@ -81,7 +81,7 @@ Plugins are loaded in two contexts with different lifecycle methods:
 5. `post_server_start_action()` -- after subprocesses start
 6. `cleanup()` -- on shutdown (Ctrl+C / SIGTERM)
 
-**Server process** (`neuro_san_studio/runner/neuro_san_server_wrapper.py`) -- in-process server:
+**Server process** (`mas_studio/runner/neuro_san_server_wrapper.py`) -- in-process server:
 
 1. Plugin instantiated
 2. `initialize()` -- called before the server main loop
@@ -89,8 +89,8 @@ Plugins are loaded in two contexts with different lifecycle methods:
 
 ### Example Plugin
 
-See [`BasePlugin`](../neuro_san_studio/interfaces/base_plugin.py) for the full interface and
-[`PhoenixPlugin`](../neuro_san_studio/plugins/phoenix/phoenix_plugin.py) for a real-world implementation.
+See [`BasePlugin`](../mas_studio/interfaces/base_plugin.py) for the full interface and
+[`PhoenixPlugin`](../mas_studio/plugins/phoenix/phoenix_plugin.py) for a real-world implementation.
 
 ## Authorization
 
@@ -99,7 +99,7 @@ This is not to be confused with _authentication_, which is the process of verify
 
 ### Open FGA
 
-[Open FGA](../neuro_san_studio/plugins/openfga/README.md) is a plugin that extends the authorization capabilities
+[Open FGA](../mas_studio/plugins/openfga/README.md) is a plugin that extends the authorization capabilities
 of a mas-studio server using a free and open source Open FGA server to do Relation-Based Access Control (ReBAC)
 authorization.
 
@@ -110,7 +110,7 @@ providing structured, human-readable output from server and client subprocesses.
 
 ### Log Bridge
 
-The [Log Bridge plugin](../neuro_san_studio/plugins/log_bridge/README.md) provides Rich-based structured logging for
+The [Log Bridge plugin](../mas_studio/plugins/log_bridge/README.md) provides Rich-based structured logging for
 mas-studio, replacing raw subprocess output with colored, pretty-printed, and severity-aware
 console logs. It is enabled by default.
 
@@ -121,23 +121,23 @@ allowing developers to monitor and analyze their networks in real-time.
 
 ### Arize Phoenix
 
-The [Arize Phoenix plugin](../neuro_san_studio/plugins/phoenix/README.md) integrates
+The [Arize Phoenix plugin](../mas_studio/plugins/phoenix/README.md) integrates
 [Arize Phoenix](https://arize.com/phoenix/) for AI observability in mas-studio,
 providing comprehensive monitoring and analysis of LLM interactions.
 
 ### Langfuse
 
-The [Langfuse integration](../neuro_san_studio/plugins/langfuse/README.md) provides
+The [Langfuse integration](../mas_studio/plugins/langfuse/README.md) provides
 [Langfuse](https://langfuse.com/) observability for mas-studio: trace collection, cost tracking, and
 performance metrics for LLM interactions, with support for both cloud and self-hosted Langfuse instances.
 Langfuse tracing is built into mas-studio itself — no plugin class is required. To use it, install the
-optional dependency (`pip install -r neuro_san_studio/plugins/langfuse/requirements.txt`) and set
+optional dependency (`pip install -r mas_studio/plugins/langfuse/requirements.txt`) and set
 `LANGFUSE_ENABLED=true` along with `LANGFUSE_SECRET_KEY`, `LANGFUSE_PUBLIC_KEY`, and (optionally)
-`LANGFUSE_HOST` in your `.env` file. See the [README](../neuro_san_studio/plugins/langfuse/README.md) for
+`LANGFUSE_HOST` in your `.env` file. See the [README](../mas_studio/plugins/langfuse/README.md) for
 the full configuration reference and troubleshooting.
 
 ### LangSmith
 
-[LangSmith](../neuro_san_studio/plugins/langsmith/README.md) is LangChain's built-in observability platform.
+[LangSmith](../mas_studio/plugins/langsmith/README.md) is LangChain's built-in observability platform.
 Since mas-studio uses LangChain internally, LangSmith tracing works out of the box with no plugin required — just set
 `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` in your `.env` file.

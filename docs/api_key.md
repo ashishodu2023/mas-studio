@@ -84,7 +84,7 @@ Summary: 3/7 valid, 4 warnings, 0 errors
 ```
 
 > **Source Code:** The validation logic lives in
-> [`neuro_san_studio/commands/check_llm_keys.py`](../neuro_san_studio/commands/check_llm_keys.py).
+> [`mas_studio/commands/check_llm_keys.py`](../mas_studio/commands/check_llm_keys.py).
 > You can inspect or extend this file to add support for additional providers.
 
 ---

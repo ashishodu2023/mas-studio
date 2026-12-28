@@ -40,7 +40,7 @@ agent, `MyIntranet`:
   `persistent_memory` tool (backed by the `mem0` store) with the `create`, `read`, `list`, and `delete` operations
   enabled. It is a tool the agent uses for routing state, not a personal-fact store.
 - **A `CallAgent` tool.** On a cache hit, the front-man uses
-  [`CallAgent`](../../../neuro_san_studio/coded_tools/call_agent.py) to call the cached leaf agents directly by
+  [`CallAgent`](../../../mas_studio/coded_tools/call_agent.py) to call the cached leaf agents directly by
   name instead of walking the AAOSA tree again.
 - **A two-step routing policy** in the front-man's instructions (see [How routing works](#how-routing-works)).
 - **A custom memory middleware tool preamble** supplied from HOCON (see [Overriding the memory preamble](#overriding-the-memory-preamble)).

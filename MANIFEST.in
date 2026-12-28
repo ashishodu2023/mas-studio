@@ -6,4 +6,4 @@
 exclude coded_tools/experimental/copy_cat/copyist.py
 
 # anthropic_code_execution.py: excluded because it writes downloaded files to the local filesystem.
-exclude neuro_san_studio/coded_tools/anthropic_code_execution.py
+exclude mas_studio/coded_tools/anthropic_code_execution.py

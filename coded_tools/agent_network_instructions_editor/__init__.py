@@ -29,7 +29,7 @@ from leaf_common.resolution.deprecation_redirect import DeprecationRedirect
 _DEPRECATION_REDIRECT = DeprecationRedirect(
     __name__,
     {
-        "coded_tools.agent_network_instructions_editor.write_all_instructions.WriteAllInstructions": "neuro_san_studio.agent_network_designer.tools.write_all_instructions.WriteAllInstructions",  # noqa: E501
+        "coded_tools.agent_network_instructions_editor.write_all_instructions.WriteAllInstructions": "mas_studio.agent_network_designer.tools.write_all_instructions.WriteAllInstructions",  # noqa: E501
     },
 )
 

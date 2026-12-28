@@ -87,7 +87,7 @@
         },
 
         # Turn on debug logging for the Agent Network Designer's coded tools too
-        "neuro_san_studio.agent_network_designer.tools": {
+        "mas_studio.agent_network_designer.tools": {
             "level": "DEBUG",
             "handlers": [
                 "console"

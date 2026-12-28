@@ -43,7 +43,7 @@ RUN pip3 install --upgrade pip==${PIP3_VERSION} --no-cache-dir ; mkdir -p ${APP_
 
 # Having a requirements.txt file for your coded_tool dependencies is optional
 COPY ./requirements.txt ${APP_SOURCE}/requirements.txt
-COPY ./neuro_san_studio/plugins/langfuse/requirements.txt ${APP_SOURCE}/neuro_san_studio/plugins/langfuse/requirements.txt
+COPY ./mas_studio/plugins/langfuse/requirements.txt ${APP_SOURCE}/mas_studio/plugins/langfuse/requirements.txt
 
 # Move the work dir to the app source to find the requirements.
 WORKDIR ${APP_SOURCE}
@@ -58,7 +58,7 @@ RUN if [ -f ${APP_SOURCE}/requirements.txt ]; \
 # To install other optional or plugin dependencies, follow the same pattern.
 # hadolint ignore=DL3059
 RUN pip install --prefix=/install --no-cache-dir \
-    -r ${APP_SOURCE}/neuro_san_studio/plugins/langfuse/requirements.txt
+    -r ${APP_SOURCE}/mas_studio/plugins/langfuse/requirements.txt
 
 # Reset to the root directory
 WORKDIR /
@@ -112,14 +112,14 @@ COPY --from=builder /install /usr/local
 #       [s] allows for registries/coded_tools from within client repo or neuro-san repo
 #       The config directory where the LLM configuration lives is mandatory
 #       The Agent Network Designer relies on:
-#       - its own toolbox in ./neuro_san_studio/toolbox
-#       - its own code, including the validation of designed networks, in ./neuro_san_studio
+#       - its own toolbox in ./mas_studio/toolbox
+#       - its own code, including the validation of designed networks, in ./mas_studio
 # The file_management coded tools are excluded to prevent agent-based attacks on the container's filesystem
 # The anthropic_code_execution coded tool is excluded because it writes downloaded files to the local filesystem
 # The experimental/copy_cat network will specifically fail in this container. This is on purpose.
 COPY --exclude=coded_tools/file_management \
      --exclude=coded_tools/anthropic_code_execution.py \
-     ./neuro_san_studio ${APP_SOURCE}/neuro_san_studio
+     ./mas_studio ${APP_SOURCE}/mas_studio
 COPY ./registries ${APP_SOURCE}/registries
 COPY --exclude=file_management \
      --exclude=experimental/copy_cat/copyist.py \
@@ -225,13 +225,13 @@ ENV AGENT_LLM_INFO_FILE=""
 
 # A toolbox_info hocon file with user-provided base tool and coded tool
 # descriptions that are to be used in addition to the neuro-san defaults.
-ENV AGENT_TOOLBOX_INFO_FILE="${APP_SOURCE}/neuro_san_studio/toolbox/toolbox_info.hocon"
+ENV AGENT_TOOLBOX_INFO_FILE="${APP_SOURCE}/mas_studio/toolbox/toolbox_info.hocon"
 
 # Where to find the classes for CodedTool class implementations, as a ":"-separated
 # list of roots, searched in order: this project's coded_tools folder, then the
-# neuro_san_studio package's shared coded tools (the toolbox's) and the Agent
+# mas_studio package's shared coded tools (the toolbox's) and the Agent
 # Network Designer's tools. Class references are relative to these roots.
-ENV AGENT_TOOL_PATH="${APP_SOURCE}/coded_tools:neuro_san_studio.coded_tools:neuro_san_studio.agent_network_designer.tools"
+ENV AGENT_TOOL_PATH="${APP_SOURCE}/coded_tools:mas_studio.coded_tools:mas_studio.agent_network_designer.tools"
 
 # Where to find the configuration file for Python logging.
 # See https://docs.python.org/3/library/logging.config.html#dictionary-schema-details
@@ -475,7 +475,7 @@ ENV AGENT_MAX_TEMP_NETWORKS="0"
 
 # A hocon file with MCP servers information to be used by LangChainMcpAdapter
 # for connecting to external MCP servers with authentication and tool filtering.
-ENV MCP_SERVERS_INFO_FILE="${APP_SOURCE}/neuro_san_studio/mcp/mcp_info.hocon"
+ENV MCP_SERVERS_INFO_FILE="${APP_SOURCE}/mas_studio/mcp/mcp_info.hocon"
 
 # When set, this parameter enables MCP service protocol for running neuro-san server.
 # Service endpoint is http://host:port/mcp
@@ -628,11 +628,11 @@ ENV AGENT_NETWORK_DESIGNER_MANIFEST_FILE="registries/manifest_and.hocon"
 # Toolbox info file providing available tools for the Agent Network Designer to choose from.
 # This multi-user image uses its own file, which offers no tool that reads the server's files or uses its API
 # keys. Without this line the designer would use the local file, agent_network_designer_toolbox_info.hocon.
-ENV AGENT_NETWORK_DESIGNER_TOOLBOX_INFO_FILE="${APP_SOURCE}/neuro_san_studio/toolbox/agent_network_designer_toolbox_info_multiuser.hocon"
+ENV AGENT_NETWORK_DESIGNER_TOOLBOX_INFO_FILE="${APP_SOURCE}/mas_studio/toolbox/agent_network_designer_toolbox_info_multiuser.hocon"
 
 # MCP servers the Agent Network Designer offers. A server's "tools" list there limits which of its tools the
 # designer shows. The image uses the same file as local runs, because it lists only servers that need no API key.
-ENV AGENT_NETWORK_DESIGNER_MCP_INFO_FILE="${APP_SOURCE}/neuro_san_studio/mcp/agent_network_designer_mcp_info.hocon"
+ENV AGENT_NETWORK_DESIGNER_MCP_INFO_FILE="${APP_SOURCE}/mas_studio/mcp/agent_network_designer_mcp_info.hocon"
 
 # Time in seconds that the Agent Network Designer's cached MCP tool listings are served before
 # being re-fetched from the MCP servers. Positive values are clamped to at least twice the

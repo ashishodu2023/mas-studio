@@ -34,7 +34,7 @@ from apps.conscious_assistant.conscious_assistant import tear_down_conscious_ass
 os.environ["AGENT_MANIFEST_FILE"] = "registries/manifest.hocon"
 # The project's coded_tools, then the package's shared (toolbox) and designer tool roots.
 os.environ["AGENT_TOOL_PATH"] = os.pathsep.join(
-    ["coded_tools", "neuro_san_studio.coded_tools", "neuro_san_studio.agent_network_designer.tools"]
+    ["coded_tools", "mas_studio.coded_tools", "mas_studio.agent_network_designer.tools"]
 )
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "secret!"

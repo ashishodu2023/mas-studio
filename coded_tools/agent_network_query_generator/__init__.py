@@ -29,7 +29,7 @@ from leaf_common.resolution.deprecation_redirect import DeprecationRedirect
 _DEPRECATION_REDIRECT = DeprecationRedirect(
     __name__,
     {
-        "coded_tools.agent_network_query_generator.set_sample_queries.SetSampleQueries": "neuro_san_studio.agent_network_designer.tools.set_sample_queries.SetSampleQueries",  # noqa: E501
+        "coded_tools.agent_network_query_generator.set_sample_queries.SetSampleQueries": "mas_studio.agent_network_designer.tools.set_sample_queries.SetSampleQueries",  # noqa: E501
     },
 )
 

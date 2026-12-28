@@ -1,4 +1,4 @@
-# Copyright © 2025-2026 the original authors Technology Solutions Corp, www.cognizant.com.
+# Copyright © 2025-2026 Cognizant Technology Solutions Corp, www.cognizant.com.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -17,7 +17,7 @@
 # Requirement to use this agent network:
     # - neuro-san>=0.6.24
     # - SERPLY_API_KEY. Get one with 2,500 free credits (no credit card required) at https://serply.io
-    # - Use MCP_SERVERS_INFO_FILE for authentication. See ../../neuro_san_studio/mcp/mcp_info.hocon and ../../docs/user_guide.md#authentication
+    # - Use MCP_SERVERS_INFO_FILE for authentication. See ../../mas_studio/mcp/mcp_info.hocon and ../../docs/user_guide.md#authentication
 
 {
     # Optional metadata describing this agent network

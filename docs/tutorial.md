@@ -88,7 +88,7 @@ Below is a simplified view of the reference project structure. You can adapt it 
 ├── logs
 │   ├── client.log
 │   └── server.log
-├── neuro_san_studio
+├── mas_studio
 │   └── run.py
 ├── registries
 │   ├── basic
@@ -102,7 +102,7 @@ Below is a simplified view of the reference project structure. You can adapt it 
 
 * `coded_tools/`: Contains custom-coded tool classes (e.g., `calculator_tool.py`).
 * `logs/`: Where client and server logs are written.
-* `neuro_san_studio/commands/run.py`: A starter script to run the server and the web client.
+* `mas_studio/commands/run.py`: A starter script to run the server and the web client.
 * `registries/`: Holds `.hocon` files that define multi-agent networks and their configurations.
 
 Here are the detailed [instructions](../README.md) to run an agent network along with a web client.

@@ -29,9 +29,9 @@ from leaf_common.resolution.deprecation_redirect import DeprecationRedirect
 _DEPRECATION_REDIRECT = DeprecationRedirect(
     __name__,
     {
-        "middleware.agent_network_designer.validation.agent_network_instructions_validation_middleware.AgentNetworkInstructionsValidationMiddleware": "neuro_san_studio.agent_network_designer.middleware.validation.agent_network_instructions_validation_middleware.AgentNetworkInstructionsValidationMiddleware",  # noqa: E501
-        "middleware.agent_network_designer.validation.agent_network_structure_validation_middleware.AgentNetworkStructureValidationMiddleware": "neuro_san_studio.agent_network_designer.middleware.validation.agent_network_structure_validation_middleware.AgentNetworkStructureValidationMiddleware",  # noqa: E501
-        "middleware.agent_network_designer.validation.agent_network_validation_middleware.AgentNetworkValidationMiddleware": "neuro_san_studio.agent_network_designer.middleware.validation.agent_network_validation_middleware.AgentNetworkValidationMiddleware",  # noqa: E501
+        "middleware.agent_network_designer.validation.agent_network_instructions_validation_middleware.AgentNetworkInstructionsValidationMiddleware": "mas_studio.agent_network_designer.middleware.validation.agent_network_instructions_validation_middleware.AgentNetworkInstructionsValidationMiddleware",  # noqa: E501
+        "middleware.agent_network_designer.validation.agent_network_structure_validation_middleware.AgentNetworkStructureValidationMiddleware": "mas_studio.agent_network_designer.middleware.validation.agent_network_structure_validation_middleware.AgentNetworkStructureValidationMiddleware",  # noqa: E501
+        "middleware.agent_network_designer.validation.agent_network_validation_middleware.AgentNetworkValidationMiddleware": "mas_studio.agent_network_designer.middleware.validation.agent_network_validation_middleware.AgentNetworkValidationMiddleware",  # noqa: E501
     },
 )
 

@@ -1,4 +1,4 @@
-# Copyright © 2025-2026 the original authors Technology Solutions Corp, www.cognizant.com.
+# Copyright © 2025-2026 Cognizant Technology Solutions Corp, www.cognizant.com.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@
 #   - This network targets the hosted Firecrawl MCP server, which works without an API key
 #     (rate limited per IP per day, for both requests and credits).
 #     To raise those limits, set FIRECRAWL_API_KEY and uncomment the http_headers block in
-#     neuro_san_studio/mcp/mcp_info.hocon. The "tools" list in that same entry controls which
+#     mas_studio/mcp/mcp_info.hocon. The "tools" list in that same entry controls which
 #     Firecrawl tools this agent sees; remove the key entirely to load every tool the server exposes.
 
 {
