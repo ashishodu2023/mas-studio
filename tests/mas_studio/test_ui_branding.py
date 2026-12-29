@@ -20,10 +20,15 @@ class TestUiBranding:
         assert "<title>mas-studio flow</title>" in html
         assert "/mas-studio-icon.png" in html
         assert (PUBLIC / "mas-studio-icon.png").is_file()
-        assert "Starter networks" in script
+        assert "Agent Networks" in script
+        assert "Available Agents" in script
+        assert "CONNECT" in script
         assert "Chat needs a local model." in script
-        assert "--header: #2c1458" in styles
-        assert "--paper: #f4eefc" in styles
+        assert "--header: #134e4a" in styles
+        assert "--paper: #f1f5f9" in styles
+        assert "--accent: #0d9488" in styles
+        assert "#2c1458" not in styles
+        assert "#f4eefc" not in styles
         assert "textContent" in script
         assert "innerHTML" not in script
         for source in (html, script, styles):

@@ -2,9 +2,16 @@
 
 from __future__ import annotations
 
+import logging
 import re
 from pathlib import Path
 from typing import Any
+
+from pyhocon.exceptions import ConfigException
+
+from mas_studio.flow.network_graph import NetworkGraph
+
+logger = logging.getLogger(__name__)
 
 STARTERS = (
     ("basic/notes", "registries/basic/notes.hocon", "notes"),
@@ -50,10 +57,25 @@ def _network_payload(network_id: str, title: str, path: Path) -> dict[str, Any]:
     sample_match = _SAMPLE.search(text)
     if sample_match:
         samples = [item.group(1) for item in _QUOTED.finditer(sample_match.group(1))]
-    return {
+    payload: dict[str, Any] = {
         "id": network_id,
         "title": title,
         "description": description,
         "sample_queries": samples,
         "path": str(path),
+        "folder": network_id.split("/", 1)[0] if "/" in network_id else "",
+        "front_man": "",
+        "tags": [],
+        "max_steps": None,
+        "max_execution_seconds": None,
+        "graph": {"nodes": [], "edges": []},
     }
+    try:
+        graph = NetworkGraph.from_hocon(path)
+    except (ConfigException, OSError, ValueError) as exc:
+        logger.error("Could not build the graph for %s: %s", network_id, exc)
+        return payload
+    payload["description"] = graph.description or description
+    payload["sample_queries"] = graph.sample_queries or samples
+    payload.update(graph.as_payload())
+    return payload
