@@ -65,6 +65,9 @@ class NetworkGraph:  # pylint: disable=too-many-instance-attributes
         edges: list[dict[str, str]] = []
         front_man = ""
         for index, tool in enumerate(list(config.get("tools", []) or [])):
+            if not hasattr(tool, "get"):
+                logger.error("Network file %s has a tools entry that is not an object", path)
+                continue
             name = str(tool.get("name", "")).strip()
             if not name:
                 logger.error("Network file %s has a tool without a name", path)

@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from mas_studio.commands.mcp import McpCommand
+from mas_studio.local_mcp.local_mcp_fleet import LocalMcpFleet
 from mas_studio.local_mcp.local_mcp_server import LocalMcpServer
 
 
@@ -41,6 +42,15 @@ class TestLocalMcpServer:
             "list_documents",
             "search_documents",
             "summarize_document",
+            "current_time",
+            "current_date",
+            "timezone_name",
+            "count_text",
+            "change_case",
+            "validate_json",
+            "format_json",
+            "hash_text",
+            "hash_document",
         }
         assert server.write_note("ideas.md", "local note") == "Wrote note 'ideas.md'."
         assert server.read_note("ideas.md") == "local note"
@@ -49,3 +59,20 @@ class TestLocalMcpServer:
         assert "welcome.txt" in server.list_documents()
         assert "mas-studio" in server.search_documents("mas-studio")
         assert "Welcome to mas-studio." in server.summarize_document("welcome.txt")
+        assert "characters" in server.count_text("local tools")
+        assert server.change_case("Studio", "upper") == "STUDIO"
+        assert server.validate_json('{"ok": true}') == "Valid JSON object."
+        assert "sha256:" in server.hash_text("mas-studio")
+        assert "welcome.txt sha256:" in server.hash_document("welcome.txt")
+
+    def test_grouped_mcp_servers_keep_their_own_tools(self) -> None:
+        """Each grouped MCP profile registers only its local tools."""
+        notes = LocalMcpServer(host="127.0.0.1", port=8766, profile="notes")
+        clock = LocalMcpServer(host="127.0.0.1", port=8769, profile="clock")
+        fleet = LocalMcpFleet(host="127.0.0.1")
+        assert notes.tool_names() == ("list_notes", "read_note", "write_note")
+        assert clock.tool_names() == ("current_time", "current_date", "timezone_name")
+        assert fleet.listen_urls()[0] == "http://127.0.0.1:8765/mcp"
+        assert "http://127.0.0.1:8772/mcp" in fleet.listen_urls()
+        with pytest.raises(ValueError, match="Unknown MCP profile"):
+            LocalMcpServer(host="127.0.0.1", port=8765, profile="public-cloud")

@@ -199,6 +199,10 @@ TopicMemory.json
 # local database
 *.db
 
+# Node frontend install
+node_modules/
+frontend/node_modules/
+
 # Generated agent networks by the designer
 registries/generated/
 

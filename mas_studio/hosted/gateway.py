@@ -104,12 +104,11 @@ def login_page(error: str = "") -> str:
         box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
       }}
       .top img {{
-        width: 64px;
-        height: 38px;
+        width: 40px;
+        height: 40px;
         object-fit: contain;
         background: #ffffff;
-        border-radius: 8px;
-        padding: 3px;
+        border-radius: 10px;
       }}
       .brand-copy {{ display: flex; flex-direction: column; line-height: 1.15; }}
       .brand-product {{
@@ -169,7 +168,7 @@ def login_page(error: str = "") -> str:
   </head>
   <body>
     <header class="top">
-      <img src="/mas-studio-icon.png" alt="mas-studio" width="64" height="38">
+      <img src="/mas-studio-icon.png" alt="mas-studio" width="40" height="40">
       <span class="brand-copy">
         <span class="brand-product">mas-studio</span>
         <span class="brand-ui">mas-studio flow</span>

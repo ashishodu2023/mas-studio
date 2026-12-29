@@ -33,3 +33,20 @@ class TestNetworkGraph:
         assert [edge["target"] for edge in calculator.edges] == ["calculate", "convert_units"]
         assert documents.front_man == "documents_assistant"
         assert "summarize_document" in [node["id"] for node in documents.nodes]
+
+    def test_malformed_tool_entries_are_skipped(self, tmp_path: Path) -> None:
+        """A non-object tools entry does not break graph extraction."""
+        path = tmp_path / "broken.hocon"
+        path.write_text(
+            """
+            {
+              tools: [
+                "not-an-object",
+                { name: "helper", class: "helper.Helper" }
+              ]
+            }
+            """,
+            encoding="utf-8",
+        )
+        graph = NetworkGraph.from_hocon(path)
+        assert [node["id"] for node in graph.nodes] == ["helper"]

@@ -23,6 +23,9 @@ class TestUiBranding:
         assert "Agent Networks" in script
         assert "Available Agents" in script
         assert "CONNECT" in script
+        assert 'id="agent-search"' in html
+        assert 'id="sidebar"' in html
+        assert 'id="chat-pane"' in html
         assert "Chat needs a local model." in script
         assert "--header: #134e4a" in styles
         assert "--paper: #f1f5f9" in styles

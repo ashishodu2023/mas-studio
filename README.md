@@ -31,9 +31,10 @@ mas-studio run
 - the Python flow API on port 8090
 - mas-studio flow at [http://localhost:4173/](http://localhost:4173/)
 
-The landing page is the studio layout: available agents on the left, the network
-graph in the center, chat on the right, and logs plus info along the bottom.
-Select a starter network and click CONNECT to open its graph and chat panel.
+The landing page is the studio layout: search in the header, chat on the left,
+the network graph in the center, available agents on the right, and info plus
+logs along the bottom. Select a starter network, confirm the local Host and
+Port, and click CONNECT to open its graph and chat panel.
 If no local model is reachable, the UI still loads and says chat needs a local model.
 Point `MAS_STUDIO_LOCAL_MODEL_URL` at a local OpenAI-compatible server when you have one.
 The default URL is `http://127.0.0.1:11434/v1`.
@@ -62,15 +63,17 @@ The default catalog is:
 These agents call local tools only. Notes stay in `data/notes`. Documents stay in
 `data/documents`. The calculator and unit converter run on this machine.
 
-## Local MCP server
+## Local MCP servers
 
-The same local tools are available over MCP on localhost:
+The local tools are available over MCP on localhost:
 
 ```bash
 mas-studio mcp
 ```
 
-The server listens at `http://127.0.0.1:8765/mcp`. See [docs/local_mcp.md](docs/local_mcp.md).
+The combined server listens at `http://127.0.0.1:8765/mcp`. Grouped servers for
+notes, calculator, documents, clock, text, JSON, and digest listen on ports
+8766 through 8772. See [docs/local_mcp.md](docs/local_mcp.md).
 
 ## Checks that do not need a live model
 

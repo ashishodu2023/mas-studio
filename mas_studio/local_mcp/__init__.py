@@ -1,1 +1,1 @@
-"""Local MCP server for mas-studio tools."""
+"""Local MCP servers for mas-studio tools."""

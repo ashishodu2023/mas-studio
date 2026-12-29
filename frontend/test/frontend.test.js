@@ -4,8 +4,10 @@ import { once } from "node:events";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { JSDOM } from "jsdom";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = join(ROOT, "public");
@@ -16,6 +18,7 @@ test("the page title and brand are mas-studio flow", async () => {
   const styles = await readFile(join(PUBLIC, "styles.css"), "utf8");
   assert.match(html, /<title>mas-studio flow<\/title>/);
   assert.match(html, /mas-studio-icon\.png/);
+  assert.match(html, /width="40" height="40"/);
   assert.match(html, /mas-studio flow/);
   assert.match(script, /Agent Networks/);
   assert.match(script, /Available Agents/);
@@ -24,6 +27,14 @@ test("the page title and brand are mas-studio flow", async () => {
   assert.match(html, /id="graph"/);
   assert.match(html, /id="logs-pane"/);
   assert.match(html, /id="info-pane"/);
+  assert.match(html, /id="agent-search"/);
+  assert.match(html, /id="sidebar"/);
+  assert.match(html, /id="chat-pane"/);
+  assert.ok(html.indexOf('id="chat-pane"') < html.indexOf('id="graph"'));
+  assert.ok(html.indexOf('id="graph"') < html.indexOf('id="sidebar"'));
+  assert.ok(html.indexOf('id="info-pane"') < html.indexOf('id="logs-pane"'));
+  assert.match(styles, /slide-in-left/);
+  assert.match(styles, /slide-in-right/);
   assert.match(styles, /--header: #134e4a/);
   assert.match(styles, /--paper: #f1f5f9/);
   assert.match(styles, /--accent: #0d9488/);
@@ -67,9 +78,9 @@ before(async () => {
       res.writeHead(200, { "content-type": "application/json" });
       res.end(JSON.stringify({
         networks: [
-          { id: "basic/notes", title: "notes", description: "Notes" },
-          { id: "basic/calculator", title: "calculator", description: "Calculator" },
-          { id: "basic/documents", title: "documents", description: "Documents" },
+          { id: "basic/notes", title: "notes", description: "Notes", folder: "basic", tags: ["basic"] },
+          { id: "basic/calculator", title: "calculator", description: "Calculator", folder: "basic", tags: ["basic"] },
+          { id: "basic/documents", title: "documents", description: "Documents", folder: "basic", tags: ["basic"] },
         ],
       }));
       return;
@@ -119,4 +130,85 @@ test("the Node frontend serves the landing page and proxies the Python backend",
   });
   const identity = await forwarded.json();
   assert.equal(identity.user_id, "alice");
+});
+
+test("the studio panes render after the frontend script runs", async () => {
+  const html = await readFile(join(PUBLIC, "index.html"), "utf8");
+  const dom = new JSDOM(html, { url: "http://127.0.0.1:4173/", pretendToBeVisual: true });
+  const { window } = dom;
+  globalThis.window = window;
+  globalThis.document = window.document;
+  globalThis.history = window.history;
+  window.fetch = async (path) => {
+    if (String(path).includes("/api/flow/status")) {
+      return {
+        ok: true,
+        json: async () => ({ chat_available: false, chat_message: "Chat needs a local model." }),
+      };
+    }
+    if (String(path).includes("/api/flow/networks")) {
+      return {
+        ok: true,
+        json: async () => ({
+          networks: [
+            { id: "basic/notes", title: "notes", description: "Notes", folder: "basic", tags: ["basic", "local"] },
+          ],
+        }),
+      };
+    }
+    if (String(path).includes("/api/flow/connectors")) {
+      return {
+        ok: true,
+        json: async () => ({
+          connectors: [
+            {
+              title: "Notes MCP",
+              url: "http://127.0.0.1:8766/mcp",
+              tools: ["list_notes", "read_note", "write_note"],
+              listening: false,
+              start: "mas-studio mcp",
+            },
+            {
+              title: "Clock MCP",
+              url: "http://127.0.0.1:8769/mcp",
+              tools: ["current_time"],
+              listening: false,
+              start: "mas-studio mcp",
+            },
+          ],
+        }),
+      };
+    }
+    return { ok: false, json: async () => ({}) };
+  };
+  globalThis.fetch = window.fetch;
+  await import(`${pathToFileURL(join(PUBLIC, "app.js")).href}?render=${Date.now()}`);
+  await new Promise((resolve) => {
+    setTimeout(resolve, 40);
+  });
+  assert.match(window.document.getElementById("sidebar").textContent, /Agent Networks/);
+  assert.match(window.document.getElementById("sidebar").textContent, /CONNECT/);
+  assert.match(window.document.getElementById("sidebar").textContent, /notes/);
+  assert.equal(window.document.getElementById("agent-search").placeholder, "Search agents…");
+  assert.match(window.document.getElementById("graph").textContent, /Select a network and click CONNECT/);
+  assert.match(window.document.getElementById("chat-pane").textContent, /Chat/);
+  assert.match(window.document.getElementById("logs-pane").textContent, /Logs/);
+  assert.match(window.document.getElementById("info-pane").textContent, /Info/);
+  const studio = window.document.querySelector(".studio");
+  const paneIds = [...studio.children].map((node) => node.id);
+  assert.deepEqual(paneIds, ["chat-pane", "", "sidebar"]);
+  const dockIds = [...window.document.querySelector(".dock").children].map((node) => node.id);
+  assert.deepEqual(dockIds, ["info-pane", "logs-pane"]);
+  const search = window.document.getElementById("agent-search");
+  search.focus();
+  search.value = "note";
+  search.dispatchEvent(new window.Event("input"));
+  assert.equal(window.document.activeElement, search);
+  assert.match(window.document.getElementById("sidebar").textContent, /notes/);
+  const connectorTab = [...window.document.querySelectorAll(".tab")].find((node) => node.textContent.includes("Connector"));
+  connectorTab.click();
+  assert.match(window.document.getElementById("chat-pane").textContent, /Notes MCP/);
+  assert.match(window.document.getElementById("chat-pane").textContent, /Clock MCP/);
+  assert.match(window.document.getElementById("chat-pane").textContent, /127\.0\.0\.1:8766/);
+  window.close();
 });
