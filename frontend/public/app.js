@@ -371,7 +371,7 @@ function renderGraph() {
     line.setAttribute("y1", String(from.y + 24));
     line.setAttribute("x2", String(to.x));
     line.setAttribute("y2", String(to.y + 24));
-    line.setAttribute("stroke", "#0f766e");
+    line.setAttribute("stroke", "#6d28d9");
     line.setAttribute("stroke-width", "2");
     drawing.append(line);
   }
@@ -389,7 +389,7 @@ function renderGraph() {
     rect.setAttribute("width", "150");
     rect.setAttribute("height", "48");
     rect.setAttribute("rx", "8");
-    rect.setAttribute("fill", node.kind === "coded_tool" ? "#115e59" : "#0f766e");
+    rect.setAttribute("fill", node.kind === "coded_tool" ? "#5b21b6" : "#6d28d9");
     const title = svg("text");
     title.setAttribute("x", String(point.x + 12));
     title.setAttribute("y", String(point.y + 22));

@@ -95,7 +95,7 @@ include notes, calculator, and documents.
 
 ![hosted login page](docs/images/mas-studio-flow-login.png)
 
-The hosted mas-studio login page uses the same slate and teal studio header.
+The hosted mas-studio login page uses the same purple studio header.
 
 ## License
 

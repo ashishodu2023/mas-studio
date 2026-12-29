@@ -35,10 +35,10 @@ test("the page title and brand are mas-studio flow", async () => {
   assert.ok(html.indexOf('id="info-pane"') < html.indexOf('id="logs-pane"'));
   assert.match(styles, /slide-in-left/);
   assert.match(styles, /slide-in-right/);
-  assert.match(styles, /--header: #134e4a/);
-  assert.match(styles, /--paper: #f1f5f9/);
-  assert.match(styles, /--accent: #0d9488/);
-  assert.doesNotMatch(styles, /#2c1458|#f4eefc|#6b34c9/);
+  assert.match(styles, /--header: #4c1d95/);
+  assert.match(styles, /--paper: #f5f3ff/);
+  assert.match(styles, /--accent: #7c3aed/);
+  assert.doesNotMatch(styles, /#134e4a|#0d9488|#f1f5f9/);
   assert.doesNotMatch(html, /Cognizant|Neuro|\bSAN\b|nsflow/);
   assert.doesNotMatch(script, /Cognizant|Neuro|\bSAN\b|nsflow/);
   assert.doesNotMatch(styles, /Cognizant|Neuro|\bSAN\b|nsflow/);

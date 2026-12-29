@@ -27,11 +27,11 @@ class TestUiBranding:
         assert 'id="sidebar"' in html
         assert 'id="chat-pane"' in html
         assert "Chat needs a local model." in script
-        assert "--header: #134e4a" in styles
-        assert "--paper: #f1f5f9" in styles
-        assert "--accent: #0d9488" in styles
-        assert "#2c1458" not in styles
-        assert "#f4eefc" not in styles
+        assert "--header: #4c1d95" in styles
+        assert "--paper: #f5f3ff" in styles
+        assert "--accent: #7c3aed" in styles
+        assert "#134e4a" not in styles
+        assert "#0d9488" not in styles
         assert "textContent" in script
         assert "innerHTML" not in script
         for source in (html, script, styles):
