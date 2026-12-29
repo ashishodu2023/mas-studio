@@ -26,6 +26,16 @@ def test_starter_catalog_lists_the_local_agents(monkeypatch: pytest.MonkeyPatch)
     assert notes is not None and "notes" in notes["description"].lower()
     assert calculator is not None and "unit" in calculator["description"].lower()
     assert documents is not None and "documents" in documents["description"].lower()
+    assert notes["front_man"] == "notes_assistant"
+    assert [node["id"] for node in notes["graph"]["nodes"]] == [
+        "notes_assistant",
+        "list_notes",
+        "read_note",
+        "write_note",
+    ]
+    assert {"source": "notes_assistant", "target": "list_notes"} in notes["graph"]["edges"]
+    assert calculator["front_man"] == "calculator_assistant"
+    assert documents["front_man"] == "documents_assistant"
     assert get_network("basic/hello_world") is None
     assert get_network("basic/music_nerd") is None
     assert get_network("tools/internet_info_gatherer") is None

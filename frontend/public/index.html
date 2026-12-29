@@ -10,15 +10,39 @@
   <body>
     <header class="top">
       <a class="brand" href="/" data-link>
-        <img src="/mas-studio-icon.png" alt="mas-studio" width="40" height="40">
+        <img src="/mas-studio-icon.png" alt="mas-studio" width="64" height="38">
         <span class="brand-copy">
           <span class="brand-product">mas-studio</span>
           <span class="brand-ui">mas-studio flow</span>
         </span>
       </a>
+      <div class="toolbar">
+        <button type="button" class="ghost" id="reload-button">Reload</button>
+        <a class="home" href="/" data-link>Home</a>
+      </div>
       <p class="status" id="status-line">Starting…</p>
     </header>
-    <main id="app"></main>
+    <div class="studio">
+      <aside class="sidebar" id="sidebar"></aside>
+      <section class="workspace">
+        <div class="canvas-bar">
+          <button type="button" id="arrange-button">Auto Arrange</button>
+          <button type="button" class="ghost" id="reset-button">Reset</button>
+        </div>
+        <div class="canvas" id="graph"></div>
+        <div class="bottom">
+          <section class="pane" id="logs-pane">
+            <h2>Logs</h2>
+            <pre id="log-list"></pre>
+          </section>
+          <section class="pane" id="info-pane">
+            <h2>Info</h2>
+            <div id="info-body"></div>
+          </section>
+        </div>
+      </section>
+      <aside class="chat-pane" id="chat-pane"></aside>
+    </div>
     <script src="/app.js" type="module"></script>
   </body>
 </html>

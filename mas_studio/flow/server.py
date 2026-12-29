@@ -96,7 +96,10 @@ async def chat(request: web.Request) -> web.Response:
     if not message:
         return web.json_response({"error": "Type a message to chat."}, status=400)
     target = f"{agent_origin()}/api/v1/{network_id}/streaming_chat"
-    payload = {"user_message": {"text": message}}
+    payload: dict[str, Any] = {"user_message": {"text": message}}
+    sly_data = body.get("sly_data")
+    if isinstance(sly_data, dict):
+        payload["sly_data"] = sly_data
     timeout = aiohttp.ClientTimeout(total=120)
     try:
         async with aiohttp.ClientSession(timeout=timeout) as session:

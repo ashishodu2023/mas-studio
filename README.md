@@ -31,7 +31,9 @@ mas-studio run
 - the Python flow API on port 8090
 - mas-studio flow at [http://localhost:4173/](http://localhost:4173/)
 
-The landing page lists the starter networks. Open a network to see its chat panel.
+The landing page is the studio layout: available agents on the left, the network
+graph in the center, chat on the right, and logs plus info along the bottom.
+Select a starter network and click CONNECT to open its graph and chat panel.
 If no local model is reachable, the UI still loads and says chat needs a local model.
 Point `MAS_STUDIO_LOCAL_MODEL_URL` at a local OpenAI-compatible server when you have one.
 The default URL is `http://127.0.0.1:11434/v1`.
@@ -80,17 +82,17 @@ npm --prefix frontend test
 
 ## Screenshots
 
-These screens are from a local `mas-studio run` of the restyled Node.js frontend
-talking to the Python backend. The landing page opened without sending a chat message.
+These screens are from a local `mas-studio run` of the Node.js frontend talking
+to the Python backend. The landing page opened without sending a chat message.
 
 ![mas-studio flow landing page](docs/images/mas-studio-flow-local-landing.png)
 
-mas-studio flow landing page after the local studio starts. It lists the notes,
-calculator, and documents agents.
+mas-studio flow landing page after the local studio starts. Available agents
+include notes, calculator, and documents.
 
 ![hosted login page](docs/images/mas-studio-flow-login.png)
 
-The hosted mas-studio login page uses the same purple studio header.
+The hosted mas-studio login page uses the same slate and teal studio header.
 
 ## License
 
