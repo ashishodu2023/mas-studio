@@ -75,15 +75,15 @@ def login_page(error: str = "") -> str:
     <link rel="icon" href="/mas-studio-icon.png">
     <style>
       :root {{
-        --ink: #0f172a;
-        --muted: #475569;
-        --line: #cbd5e1;
-        --paper: #f1f5f9;
+        --ink: #1e1b4b;
+        --muted: #5b5675;
+        --line: #ddd6fe;
+        --paper: #f5f3ff;
         --card: #ffffff;
-        --header: #134e4a;
-        --header-ink: #f0fdfa;
-        --accent: #0d9488;
-        --accent-dark: #0f766e;
+        --header: #4c1d95;
+        --header-ink: #f5f3ff;
+        --accent: #7c3aed;
+        --accent-dark: #6d28d9;
       }}
       * {{ box-sizing: border-box; }}
       body {{
@@ -115,7 +115,7 @@ def login_page(error: str = "") -> str:
         font-size: 0.78rem;
         letter-spacing: 0.04em;
         text-transform: uppercase;
-        color: #99f6e4;
+        color: #ddd6fe;
       }}
       .brand-ui {{ font-size: 1.15rem; font-weight: 700; }}
       main {{
@@ -139,7 +139,7 @@ def login_page(error: str = "") -> str:
         font: inherit;
         color: var(--ink);
       }}
-      input:focus {{ outline: 2px solid #99f6e4; border-color: var(--accent); }}
+      input:focus {{ outline: 2px solid #c4b5fd; border-color: var(--accent); }}
       button {{
         margin-top: 1.25rem;
         width: 100%;

@@ -72,7 +72,7 @@ Do not put public cloud credentials in that file.
 The hosted gateway serves the Node.js mas-studio flow frontend after login.
 The frontend talks to the Python flow API on loopback. The login page title
 stays mas-studio. The flow UI title is mas-studio flow. Both pages use the
-slate and teal studio header, the paper-plane icon, and the studio layout with
+purple studio header, the paper-plane icon, and the studio layout with
 search in the header, chat on the left, the network graph in the center,
 available agents on the right, and info plus logs along the bottom. The
 Connector tab lists the local agent server, flow API, and MCP servers.

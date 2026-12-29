@@ -1,14 +1,14 @@
 :root {
-  --ink: #0f172a;
-  --muted: #475569;
-  --line: #cbd5e1;
-  --paper: #f1f5f9;
+  --ink: #1e1b4b;
+  --muted: #5b5675;
+  --line: #ddd6fe;
+  --paper: #f5f3ff;
   --card: #ffffff;
-  --header: #134e4a;
-  --header-ink: #f0fdfa;
-  --accent: #0d9488;
-  --accent-dark: #0f766e;
-  --chip: #ccfbf1;
+  --header: #4c1d95;
+  --header-ink: #f5f3ff;
+  --accent: #7c3aed;
+  --accent-dark: #6d28d9;
+  --chip: #ede9fe;
   --warn-bg: #fff7ed;
   --warn-line: #fdba74;
   --warn-ink: #9a3412;
@@ -70,7 +70,7 @@ body {
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #99f6e4;
+  color: #ddd6fe;
 }
 
 .brand-ui {
@@ -83,14 +83,14 @@ body {
   align-items: center;
   gap: 0.45rem;
   margin-left: auto;
-  color: #ccfbf1;
+  color: #ede9fe;
   font-size: 0.82rem;
 }
 
 .search-wrap input {
   width: min(280px, 36vw);
   padding: 0.4rem 0.7rem;
-  border: 1px solid rgba(240, 253, 250, 0.28);
+  border: 1px solid rgba(245, 243, 255, 0.28);
   border-radius: 999px;
   font: inherit;
   color: var(--ink);
@@ -101,7 +101,7 @@ body {
 .search-wrap input:focus {
   width: min(340px, 42vw);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(153, 246, 228, 0.45);
+  box-shadow: 0 0 0 3px rgba(196, 181, 253, 0.55);
 }
 
 .toolbar {
@@ -116,7 +116,7 @@ body {
 .home {
   color: var(--header-ink);
   text-decoration: none;
-  border: 1px solid rgba(240, 253, 250, 0.35);
+  border: 1px solid rgba(245, 243, 255, 0.35);
   border-radius: 8px;
   padding: 0.35rem 0.7rem;
   transition: background 180ms var(--ease);
@@ -209,7 +209,7 @@ body {
 .connect-form input:focus, .chat-pane input:focus, .chat-pane textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18);
 }
 
 button {
@@ -316,15 +316,15 @@ button.ghost {
   gap: 0.45rem;
   padding: 0.55rem 0.75rem;
   border-bottom: 1px solid var(--line);
-  background: #e2e8f0;
+  background: #ede9fe;
 }
 
 .canvas {
   position: relative;
   overflow: auto;
   background:
-    radial-gradient(circle, #cbd5e1 1px, transparent 1px) 0 0 / 18px 18px,
-    #f8fafc;
+    radial-gradient(circle, #ddd6fe 1px, transparent 1px) 0 0 / 18px 18px,
+    #faf5ff;
 }
 
 .canvas svg {
@@ -347,12 +347,12 @@ button.ghost {
 .node-label {
   font-size: 13px;
   font-weight: 700;
-  fill: #f8fafc;
+  fill: #faf5ff;
 }
 
 .node-kind {
   font-size: 10px;
-  fill: #ccfbf1;
+  fill: #ede9fe;
 }
 
 .empty-canvas {
@@ -442,7 +442,7 @@ button.ghost {
   flex: 1;
   min-height: 140px;
   overflow: auto;
-  background: #f8fafc;
+  background: #faf5ff;
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 0.7rem;
@@ -463,7 +463,7 @@ button.ghost {
   white-space: pre-wrap;
   padding: 0.45rem 0.6rem;
   border-radius: 8px;
-  background: #e2e8f0;
+  background: #ede9fe;
   animation: rise 280ms var(--ease) both;
 }
 
@@ -512,7 +512,7 @@ form.chat {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 0.6rem 0.7rem;
-  background: #f8fafc;
+  background: #faf5ff;
   animation: rise 280ms var(--ease) both;
 }
 

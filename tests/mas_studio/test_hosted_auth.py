@@ -81,14 +81,14 @@ class TestLoginPageStudioLook:  # pylint: disable=too-few-public-methods
     """Hosted login page branding."""
 
     def test_login_page_uses_the_studio_look(self) -> None:
-        """The hosted login page uses the mas-studio icon and the slate and teal studio header."""
+        """The hosted login page uses the mas-studio icon and the purple studio header."""
         page = login_page()
         assert "<title>mas-studio</title>" in page
         assert "/mas-studio-icon.png" in page
         assert "mas-studio flow" in page
-        assert "--header: #134e4a" in page
-        assert "--paper: #f1f5f9" in page
-        assert "#2c1458" not in page
+        assert "--header: #4c1d95" in page
+        assert "--paper: #f5f3ff" in page
+        assert "#134e4a" not in page
         assert "Sign in" in page
         for forbidden in ("Cognizant", "Neuro AI", "nsflow", "NeuroSan"):
             assert forbidden not in page
