@@ -72,7 +72,7 @@ def _network_payload(network_id: str, title: str, path: Path) -> dict[str, Any]:
     }
     try:
         graph = NetworkGraph.from_hocon(path)
-    except (ConfigException, OSError, ValueError) as exc:
+    except (ConfigException, OSError, ValueError, TypeError, AttributeError) as exc:
         logger.error("Could not build the graph for %s: %s", network_id, exc)
         return payload
     payload["description"] = graph.description or description

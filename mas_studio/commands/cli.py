@@ -138,16 +138,21 @@ class NeuroSanStudioCli:  # pylint: disable=too-few-public-methods
         HostedLauncher().run()
 
     @staticmethod
-    @app.command("mcp", help="Start the local MCP server that exposes notes, calculator, and document tools.")
+    @app.command("mcp", help="Start the local MCP servers for notes, calculator, documents, and other local tools.")
     def _mcp_command(
-        host: str = typer.Option("127.0.0.1", "--host", help="Loopback bind address for the MCP server."),
-        port: int = typer.Option(8765, "--port", help="Local port for the MCP server."),
+        host: str = typer.Option("127.0.0.1", "--host", help="Loopback bind address for the MCP servers."),
+        port: int = typer.Option(8765, "--port", help="Local port when starting a single MCP profile."),
+        profile: str = typer.Option(
+            "fleet",
+            "--profile",
+            help="MCP profile to start: fleet, all, notes, calculator, documents, clock, text, json, or digest.",
+        ),
     ) -> None:
-        """Start the localhost MCP server for the local tools."""
+        """Start the localhost MCP servers for the local tools."""
         # pylint: disable-next=import-outside-toplevel
         from mas_studio.commands.mcp import McpCommand
 
-        raise typer.Exit(code=McpCommand(host=host, port=port).run())
+        raise typer.Exit(code=McpCommand(host=host, port=port, profile=profile).run())
 
     @staticmethod
     @app.command("check-config", help="Validate LLM configurations in a HOCON file.")

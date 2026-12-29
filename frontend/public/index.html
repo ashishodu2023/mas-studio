@@ -10,12 +10,16 @@
   <body>
     <header class="top">
       <a class="brand" href="/" data-link>
-        <img src="/mas-studio-icon.png" alt="mas-studio" width="64" height="38">
+        <img src="/mas-studio-icon.png" alt="mas-studio" width="40" height="40">
         <span class="brand-copy">
           <span class="brand-product">mas-studio</span>
           <span class="brand-ui">mas-studio flow</span>
         </span>
       </a>
+      <label class="search-wrap" for="agent-search">
+        <span>Search</span>
+        <input id="agent-search" type="search" placeholder="Search agents…" autocomplete="off">
+      </label>
       <div class="toolbar">
         <button type="button" class="ghost" id="reload-button">Reload</button>
         <a class="home" href="/" data-link>Home</a>
@@ -23,25 +27,25 @@
       <p class="status" id="status-line">Starting…</p>
     </header>
     <div class="studio">
-      <aside class="sidebar" id="sidebar"></aside>
+      <aside class="chat-pane pane-enter" id="chat-pane"></aside>
       <section class="workspace">
         <div class="canvas-bar">
           <button type="button" id="arrange-button">Auto Arrange</button>
           <button type="button" class="ghost" id="reset-button">Reset</button>
         </div>
         <div class="canvas" id="graph"></div>
-        <div class="bottom">
-          <section class="pane" id="logs-pane">
-            <h2>Logs</h2>
-            <pre id="log-list"></pre>
-          </section>
-          <section class="pane" id="info-pane">
-            <h2>Info</h2>
-            <div id="info-body"></div>
-          </section>
-        </div>
       </section>
-      <aside class="chat-pane" id="chat-pane"></aside>
+      <aside class="sidebar pane-enter" id="sidebar"></aside>
+    </div>
+    <div class="dock">
+      <section class="pane pane-enter" id="info-pane">
+        <h2>Info</h2>
+        <div id="info-body"></div>
+      </section>
+      <section class="pane pane-enter" id="logs-pane">
+        <h2>Logs</h2>
+        <pre id="log-list"></pre>
+      </section>
     </div>
     <script src="/app.js" type="module"></script>
   </body>

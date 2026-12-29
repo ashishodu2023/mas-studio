@@ -42,6 +42,12 @@ async function proxy(req, res) {
   if (req.headers["user_id"]) {
     headers.user_id = req.headers["user_id"];
   }
+  if (req.headers["x-mas-studio-agent-host"]) {
+    headers["x-mas-studio-agent-host"] = req.headers["x-mas-studio-agent-host"];
+  }
+  if (req.headers["x-mas-studio-agent-port"]) {
+    headers["x-mas-studio-agent-port"] = req.headers["x-mas-studio-agent-port"];
+  }
   const chunks = [];
   for await (const chunk of req) {
     chunks.push(chunk);

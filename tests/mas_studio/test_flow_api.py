@@ -111,3 +111,96 @@ async def test_flow_api_forwards_the_signed_in_user_id(monkeypatch: pytest.Monke
     finally:
         await client.close()
         await agent_server.close()
+
+
+@pytest.mark.asyncio
+async def test_connect_rejects_a_public_host(monkeypatch: pytest.MonkeyPatch) -> None:
+    """CONNECT refuses a public agent-server host."""
+    monkeypatch.chdir(REPO_ROOT)
+    client = TestClient(TestServer(create_app()))
+    await client.start_server()
+    try:
+        response = await client.post(
+            "/api/flow/connect",
+            json={"host": "example.com", "port": 8080, "network": "basic/notes"},
+        )
+        assert response.status == 400
+        payload = await response.json()
+        assert "local" in payload["error"].lower()
+    finally:
+        await client.close()
+
+
+@pytest.mark.asyncio
+async def test_connect_uses_the_entered_loopback_address(monkeypatch: pytest.MonkeyPatch) -> None:
+    """CONNECT probes the host and port entered in the studio."""
+    seen: list[str] = []
+
+    async def agent(request: web.Request) -> web.Response:
+        seen.append(str(request.url))
+        return web.json_response({"ok": True})
+
+    agent_app = web.Application()
+    agent_app.router.add_route("*", "/{path:.*}", agent)
+    agent_server = TestServer(agent_app)
+    await agent_server.start_server()
+    port = agent_server.port
+    monkeypatch.chdir(REPO_ROOT)
+    client = TestClient(TestServer(create_app()))
+    await client.start_server()
+    try:
+        response = await client.post(
+            "/api/flow/connect",
+            json={"host": "127.0.0.1", "port": port, "network": "basic/notes"},
+        )
+        assert response.status == 200
+        payload = await response.json()
+        assert payload["origin"] == f"http://127.0.0.1:{port}"
+        assert seen
+    finally:
+        await client.close()
+        await agent_server.close()
+
+
+@pytest.mark.asyncio
+async def test_chat_rejects_sly_data_that_is_not_an_object(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Edited SlyData must be a JSON object."""
+    monkeypatch.chdir(REPO_ROOT)
+    monkeypatch.setattr(
+        "mas_studio.flow.server.local_model_status",
+        lambda: {"available": True, "message": "", "url": "http://127.0.0.1:11434/v1", "model": "local-model"},
+    )
+    client = TestClient(TestServer(create_app()))
+    await client.start_server()
+    try:
+        response = await client.post(
+            "/api/flow/chat",
+            json={"network": "basic/notes", "message": "hello", "sly_data": ["nope"]},
+        )
+        assert response.status == 400
+        payload = await response.json()
+        assert payload["error"] == "SlyData must be a JSON object."
+    finally:
+        await client.close()
+
+
+@pytest.mark.asyncio
+async def test_connectors_list_local_mcp_servers(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The studio connector list includes local MCP servers and no public hosts."""
+    monkeypatch.chdir(REPO_ROOT)
+    client = TestClient(TestServer(create_app()))
+    await client.start_server()
+    try:
+        response = await client.get("/api/flow/connectors")
+        assert response.status == 200
+        payload = await response.json()
+        urls = [item["url"] for item in payload["connectors"]]
+        titles = [item["title"] for item in payload["connectors"]]
+        assert "http://127.0.0.1:8765/mcp" in urls
+        assert "http://127.0.0.1:8772/mcp" in urls
+        assert "Notes MCP" in titles
+        assert "Clock MCP" in titles
+        assert all("127.0.0.1" in url or url.startswith("http://127.0.0.1") for url in urls)
+        assert all("openai" not in url and "googleapis" not in url for url in urls)
+    finally:
+        await client.close()

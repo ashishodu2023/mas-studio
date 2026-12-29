@@ -4,6 +4,7 @@ const graphEl = document.getElementById("graph");
 const logList = document.getElementById("log-list");
 const infoBody = document.getElementById("info-body");
 const chatPane = document.getElementById("chat-pane");
+const searchInput = document.getElementById("agent-search");
 
 const state = {
   networks: [],
@@ -20,7 +21,12 @@ const state = {
   internal: [],
   slyData: "{}",
   useSlyData: false,
-  layoutShift: 0,
+  arranged: false,
+  host: "localhost",
+  port: "8080",
+  loadToken: 0,
+  chatToken: 0,
+  connectors: [],
 };
 
 function networkPath(id) {
@@ -67,8 +73,17 @@ function addLog(message) {
   logList.scrollTop = logList.scrollHeight;
 }
 
+function agentHeaders(extra) {
+  return {
+    "x-mas-studio-agent-host": state.host,
+    "x-mas-studio-agent-port": state.port,
+    ...(extra || {}),
+  };
+}
+
 async function fetchJson(path, options) {
-  const response = await fetch(path, options);
+  const headers = agentHeaders(options?.headers);
+  const response = await fetch(path, { ...(options || {}), headers });
   const payload = await response.json().catch(() => ({}));
   return { response, payload };
 }
@@ -113,6 +128,51 @@ function visibleNetworks() {
   });
 }
 
+function renderAgentTree() {
+  const tree = document.getElementById("agent-tree");
+  if (!tree) {
+    return;
+  }
+  const nodes = [];
+  const folders = new Map();
+  for (const network of visibleNetworks()) {
+    const folder = network.folder || "basic";
+    if (!folders.has(folder)) {
+      folders.set(folder, []);
+    }
+    folders.get(folder).push(network);
+  }
+  for (const [folder, networks] of folders) {
+    const folderButton = element("button", "folder", state.openFolders.has(folder) ? `▾ ${folder}` : `▸ ${folder}`);
+    folderButton.type = "button";
+    folderButton.addEventListener("click", () => {
+      if (state.openFolders.has(folder)) {
+        state.openFolders.delete(folder);
+      } else {
+        state.openFolders.add(folder);
+      }
+      renderAgentTree();
+    });
+    nodes.push(folderButton);
+    if (state.openFolders.has(folder)) {
+      for (const network of networks) {
+        const item = element(
+          "button",
+          network.id === state.selectedId ? "agent active" : "agent",
+          network.title || network.id,
+        );
+        item.type = "button";
+        item.addEventListener("click", () => {
+          state.selectedId = network.id;
+          renderAgentTree();
+        });
+        nodes.push(item);
+      }
+    }
+  }
+  tree.replaceChildren(...nodes);
+}
+
 function renderSidebar() {
   const heading = element("h2", "", "Agent Networks");
   const form = element("form", "connect-form");
@@ -121,22 +181,21 @@ function renderSidebar() {
   hostLabel.htmlFor = "connect-host";
   const host = element("input");
   host.id = "connect-host";
-  host.value = "localhost";
+  host.value = state.host;
+  host.addEventListener("input", () => {
+    state.host = host.value;
+  });
   const portLabel = element("label", "", "Port");
   portLabel.htmlFor = "connect-port";
   const port = element("input");
   port.id = "connect-port";
-  port.value = "8080";
+  port.value = state.port;
+  port.addEventListener("input", () => {
+    state.port = port.value;
+  });
   const connect = element("button", "connect", "CONNECT");
   connect.type = "submit";
   form.append(hostLabel, host, portLabel, port, connect);
-
-  const searchLabel = element("label", "", "Search");
-  searchLabel.htmlFor = "agent-search";
-  const search = element("input");
-  search.id = "agent-search";
-  search.placeholder = "Search…";
-  search.value = state.filter;
 
   const tags = element("div", "tags");
   const allTags = [...new Set(state.networks.flatMap((network) => network.tags || []))];
@@ -156,62 +215,72 @@ function renderSidebar() {
 
   const available = element("h2", "", "Available Agents");
   const tree = element("div", "agent-tree");
-  const folders = new Map();
-  for (const network of visibleNetworks()) {
-    const folder = network.folder || "basic";
-    if (!folders.has(folder)) {
-      folders.set(folder, []);
-    }
-    folders.get(folder).push(network);
-  }
-  for (const [folder, networks] of folders) {
-    const folderButton = element("button", "folder", state.openFolders.has(folder) ? `▾ ${folder}` : `▸ ${folder}`);
-    folderButton.type = "button";
-    folderButton.addEventListener("click", () => {
-      if (state.openFolders.has(folder)) {
-        state.openFolders.delete(folder);
-      } else {
-        state.openFolders.add(folder);
-      }
-      renderSidebar();
-    });
-    tree.append(folderButton);
-    if (state.openFolders.has(folder)) {
-      for (const network of networks) {
-        const item = element(
-          "button",
-          network.id === state.selectedId ? "agent active" : "agent",
-          network.title || network.id,
-        );
-        item.type = "button";
-        item.addEventListener("click", () => {
-          state.selectedId = network.id;
-          renderSidebar();
-        });
-        tree.append(item);
-      }
-    }
-  }
-  sidebar.replaceChildren(heading, form, searchLabel, search, tags, available, tree);
+  tree.id = "agent-tree";
+  sidebar.replaceChildren(heading, form, tags, available, tree);
+  renderAgentTree();
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     connectSelected();
   });
-  search.addEventListener("input", () => {
-    state.filter = search.value;
-    renderSidebar();
-  });
 }
 
-function connectSelected() {
+function isLocalHost(host) {
+  const value = host.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  if (value === "localhost" || value === "127.0.0.1" || value === "::1") {
+    return true;
+  }
+  const ipv4 = value.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4) {
+    const parts = ipv4.slice(1).map(Number);
+    if (parts.some((part) => part > 255)) {
+      return false;
+    }
+    return parts[0] === 10
+      || parts[0] === 127
+      || (parts[0] === 192 && parts[1] === 168)
+      || (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31)
+      || (parts[0] === 169 && parts[1] === 254);
+  }
+  return value.includes(":");
+}
+
+async function connectSelected() {
   const chosen = state.selectedId || state.networks[0]?.id || "";
+  const hostField = document.getElementById("connect-host");
+  const portField = document.getElementById("connect-port");
+  state.host = hostField ? hostField.value.trim() : state.host;
+  state.port = portField ? portField.value.trim() : state.port;
   if (!chosen) {
     addLog("No starter network is selected.");
     return;
   }
-  window.history.pushState({}, "", networkPath(chosen));
-  render();
+  if (!isLocalHost(state.host)) {
+    addLog("CONNECT accepts localhost or a local address only.");
+    return;
+  }
+  const portNumber = Number(state.port);
+  if (!Number.isInteger(portNumber) || portNumber < 1 || portNumber > 65535) {
+    addLog("Enter a numeric port before connecting.");
+    return;
+  }
+  try {
+    const { response, payload } = await fetchJson("/api/flow/connect", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ host: state.host, port: state.port, network: chosen }),
+    });
+    if (!response.ok) {
+      addLog(payload.error || "The agent server did not answer.");
+      return;
+    }
+    addLog(`Connecting to ${payload.origin || `${state.host}:${state.port}`}`);
+    window.history.pushState({}, "", networkPath(chosen));
+    render();
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "The agent server did not answer.";
+    addLog(`CONNECT failed. ${detail}`);
+  }
 }
 
 function graphNodes() {
@@ -224,21 +293,58 @@ function graphEdges() {
 
 function layoutNodes() {
   const nodes = graphNodes();
-  const front = nodes[0];
-  const rest = nodes.slice(1);
   const positions = {};
-  const shift = state.layoutShift;
-  if (front) {
-    positions[front.id] = { x: 70 + shift, y: 110 };
+  if (!nodes.length) {
+    return positions;
   }
-  rest.forEach((node, index) => {
-    positions[node.id] = { x: 320 + shift, y: 50 + index * 78 };
-  });
+  if (!state.arranged) {
+    const front = nodes[0];
+    positions[front.id] = { x: 70, y: 120 };
+    nodes.slice(1).forEach((node, index) => {
+      positions[node.id] = { x: 340, y: 48 + index * 78 };
+    });
+    return positions;
+  }
+  const layers = new Map();
+  const incoming = new Map(nodes.map((node) => [node.id, 0]));
+  for (const edge of graphEdges()) {
+    incoming.set(edge.target, (incoming.get(edge.target) || 0) + 1);
+  }
+  const roots = nodes.filter((node) => !incoming.get(node.id)).map((node) => node.id);
+  const queue = roots.length ? [...roots] : [nodes[0].id];
+  const depth = new Map(queue.map((id) => [id, 0]));
+  while (queue.length) {
+    const current = queue.shift();
+    const nextDepth = (depth.get(current) || 0) + 1;
+    for (const edge of graphEdges()) {
+      if (edge.source === current && !depth.has(edge.target)) {
+        depth.set(edge.target, nextDepth);
+        queue.push(edge.target);
+      }
+    }
+  }
+  for (const node of nodes) {
+    const layer = depth.get(node.id) || 0;
+    if (!layers.has(layer)) {
+      layers.set(layer, []);
+    }
+    layers.get(layer).push(node.id);
+  }
+  for (const [layer, ids] of layers) {
+    ids.forEach((id, index) => {
+      const gap = 280 / Math.max(ids.length, 1);
+      positions[id] = {
+        x: 48 + layer * 230,
+        y: 36 + index * Math.max(gap, 70),
+      };
+    });
+  }
   return positions;
 }
 
 function renderGraph() {
   graphEl.replaceChildren();
+  graphEl.classList.remove("is-live");
   if (!state.connectedId || !state.network) {
     graphEl.append(element("p", "empty-canvas", "Select a network and click CONNECT."));
     return;
@@ -260,6 +366,7 @@ function renderGraph() {
       continue;
     }
     const line = svg("line");
+    line.setAttribute("class", "graph-edge");
     line.setAttribute("x1", String(from.x + 150));
     line.setAttribute("y1", String(from.y + 24));
     line.setAttribute("x2", String(to.x));
@@ -268,12 +375,14 @@ function renderGraph() {
     line.setAttribute("stroke-width", "2");
     drawing.append(line);
   }
-  for (const node of nodes) {
+  nodes.forEach((node, index) => {
     const point = positions[node.id];
     if (!point) {
-      continue;
+      return;
     }
     const group = svg("g");
+    group.setAttribute("class", "graph-node");
+    group.style.animationDelay = `${index * 45}ms`;
     const rect = svg("rect");
     rect.setAttribute("x", String(point.x));
     rect.setAttribute("y", String(point.y));
@@ -293,16 +402,16 @@ function renderGraph() {
     kind.textContent = node.kind === "coded_tool" ? "local tool" : "agent";
     group.append(rect, title, kind);
     drawing.append(group);
-  }
+  });
   graphEl.append(drawing);
 }
 
 function renderInfo() {
-  const rows = [];
   if (!state.network) {
     infoBody.replaceChildren(element("p", "info-row", "Connect to a network to see its agents and local tools."));
     return;
   }
+  const rows = [];
   const fields = [
     ["Network", state.network.id],
     ["Front man", state.network.front_man || ""],
@@ -310,6 +419,7 @@ function renderInfo() {
     ["Tags", (state.network.tags || []).join(", ")],
     ["Max steps", state.network.max_steps == null ? "" : String(state.network.max_steps)],
     ["Max seconds", state.network.max_execution_seconds == null ? "" : String(state.network.max_execution_seconds)],
+    ["Agent server", `${state.host}:${state.port}`],
   ];
   for (const [label, value] of fields) {
     const row = element("p", "info-row");
@@ -368,18 +478,47 @@ function renderChat() {
     use.append(box, document.createTextNode(" Use edited Sly Data"));
     body.append(area, use);
   } else if (state.tab === "connector") {
-    body.append(
-      element("h2", "", "Connector"),
-      element("p", "", "Local tools stay on this machine. Start the MCP server with mas-studio mcp."),
-      element("p", "", "Default MCP address: http://127.0.0.1:8765/mcp"),
-    );
+    body.append(element("h2", "", "Connectors"));
+    body.append(element("p", "", "Local connectors and MCP servers stay on this machine."));
+    const list = element("div", "connector-list");
+    const connectors = state.connectors.length
+      ? state.connectors
+      : [
+          {
+            title: "Agent server",
+            url: `http://${state.host}:${state.port}`,
+            tools: [],
+            listening: false,
+            start: "mas-studio run",
+          },
+        ];
+    connectors.forEach((item, index) => {
+      const card = element("article", "connector-card");
+      card.style.animationDelay = `${index * 40}ms`;
+      const status = item.listening ? "Listening" : "Not running";
+      card.append(
+        element("strong", "", item.title || "Connector"),
+        element("p", "connector-url", item.url || ""),
+        element("p", item.listening ? "connector-up" : "connector-down", status),
+      );
+      const tools = item.tools || [];
+      if (tools.length) {
+        card.append(element("p", "connector-tools", tools.join(", ")));
+      }
+      if (item.start) {
+        card.append(element("p", "connector-start", `Start with ${item.start}`));
+      }
+      list.append(card);
+    });
+    body.append(list);
   } else {
     body.append(element("h2", "", "Config"));
     const list = element("div", "config-list");
     const model = state.status?.model || {};
     list.append(
-      element("p", "", `UI: mas-studio flow`),
+      element("p", "", "UI: mas-studio flow"),
       element("p", "", `Network: ${state.connectedId || "none"}`),
+      element("p", "", `Agent server: ${state.host}:${state.port}`),
       element("p", "", `Local model: ${model.model || "local-model"}`),
       element("p", "", `Model URL: ${model.url || "http://127.0.0.1:11434/v1"}`),
       element("p", "", state.status?.chat_available ? "Chat is ready." : "Chat needs a local model."),
@@ -421,7 +560,11 @@ function renderChatTab(body) {
     log.append(element("p", "", "Welcome to the chat!"));
   }
   for (const item of state.chat) {
-    log.append(element("p", item.fromUser ? "bubble user" : "bubble", item.text));
+    const bubble = element("p", item.fromUser ? "bubble user" : "bubble", item.text);
+    if (item.error) {
+      bubble.classList.add("error");
+    }
+    log.append(bubble);
   }
   const form = element("form", "chat");
   form.id = "chat-form";
@@ -440,6 +583,20 @@ function renderChatTab(body) {
   });
 }
 
+function parseSlyData() {
+  let parsed;
+  try {
+    parsed = JSON.parse(state.slyData || "{}");
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "SlyData is not valid JSON.";
+    throw new Error(`SlyData is not valid JSON. ${detail}`);
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("SlyData must be a JSON object.");
+  }
+  return parsed;
+}
+
 async function sendChat(input) {
   if (!state.connectedId || !state.network?.chat_available) {
     return;
@@ -448,18 +605,22 @@ async function sendChat(input) {
   if (!message) {
     return;
   }
+  const networkId = state.connectedId;
+  const token = ++state.chatToken;
   state.chat.push({ text: message, fromUser: true });
   input.value = "";
-  addLog(`Sent chat to ${state.connectedId}`);
+  addLog(`Sent chat to ${networkId}`);
   renderChat();
-  const payload = { network: state.connectedId, message };
+  const payload = { network: networkId, message };
   if (state.useSlyData) {
     try {
-      payload.sly_data = JSON.parse(state.slyData || "{}");
+      payload.sly_data = parseSlyData();
     } catch (error) {
-      const detail = error instanceof Error ? error.message : "SlyData is not valid JSON.";
-      state.chat.push({ text: `SlyData is not valid JSON. ${detail}`, fromUser: false });
-      renderChat();
+      const detail = error instanceof Error ? error.message : "SlyData must be a JSON object.";
+      if (token === state.chatToken && state.connectedId === networkId) {
+        state.chat.push({ text: detail, fromUser: false, error: true });
+        renderChat();
+      }
       return;
     }
   }
@@ -469,62 +630,127 @@ async function sendChat(input) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const text = response.ok ? reply.reply : (reply.error || "Chat needs a local model.");
-    state.chat.push({ text: text || "Chat needs a local model.", fromUser: false });
-    state.internal.push(`${state.connectedId}: ${text || "Chat needs a local model."}`);
-    addLog(`Chat answered for ${state.connectedId}`);
+    if (token !== state.chatToken || state.connectedId !== networkId) {
+      return;
+    }
+    if (!response.ok) {
+      const text = reply.error || "Chat did not answer.";
+      state.chat.push({ text, fromUser: false, error: true });
+      addLog(`Chat failed for ${networkId}.`);
+    } else {
+      state.chat.push({ text: reply.reply || "Chat needs a local model.", fromUser: false });
+      state.internal = Array.isArray(reply.internal) ? reply.internal : [];
+      addLog(`Chat answered for ${networkId}`);
+    }
   } catch (error) {
+    if (token !== state.chatToken || state.connectedId !== networkId) {
+      return;
+    }
     const detail = error instanceof Error ? error.message : "Chat did not answer.";
-    state.chat.push({ text: `Chat did not answer. ${detail}`, fromUser: false });
+    state.chat.push({ text: `Chat did not answer. ${detail}`, fromUser: false, error: true });
     addLog("Chat did not answer.");
   }
   renderChat();
 }
 
+function clearConversation() {
+  state.chat = [];
+  state.internal = [];
+  state.chatToken += 1;
+}
+
+function showLoadError(message) {
+  state.network = null;
+  state.connectedId = "";
+  clearConversation();
+  sidebar.replaceChildren(element("p", "", message));
+  graphEl.replaceChildren(element("p", "empty-canvas", message));
+  infoBody.replaceChildren(element("p", "info-row", message));
+  chatPane.replaceChildren(element("p", "banner", message));
+}
+
 async function loadCatalog() {
-  const { payload } = await fetchJson("/api/flow/networks");
+  const { response, payload } = await fetchJson("/api/flow/networks");
+  if (!response.ok) {
+    throw new Error(payload.error || "The starter catalog did not load.");
+  }
   state.networks = payload.networks || [];
   addLog(`Loaded ${state.networks.length} starter networks.`);
 }
 
-async function loadNetwork(networkId) {
+async function loadConnectors() {
+  const { response, payload } = await fetchJson("/api/flow/connectors");
+  if (!response.ok) {
+    state.connectors = [];
+    return;
+  }
+  state.connectors = payload.connectors || [];
+}
+
+async function loadNetwork(networkId, token) {
+  state.chatToken += 1;
   const { response, payload } = await fetchJson(`/api/flow/networks/${networkId}`);
+  if (token !== state.loadToken) {
+    return;
+  }
   if (!response.ok) {
     state.network = null;
     state.connectedId = "";
+    clearConversation();
     addLog("That network is not available.");
     return;
   }
   state.network = payload;
   state.connectedId = payload.id;
   state.selectedId = payload.id;
+  state.arranged = false;
   state.chat = [{ text: `Connected to Agent: ${payload.id}`, fromUser: false }];
   state.internal = [];
-  addLog(`Connected to agent: ${payload.id}`);
+  addLog(`Connected to agent: ${payload.id} at ${state.host}:${state.port}`);
 }
 
 async function render() {
+  const token = ++state.loadToken;
   state.status = await loadStatus();
+  if (token !== state.loadToken) {
+    return;
+  }
   try {
     await loadCatalog();
+    await loadConnectors();
+    if (token !== state.loadToken) {
+      return;
+    }
     const networkId = currentNetworkId();
     if (networkId) {
-      await loadNetwork(networkId);
+      await loadNetwork(networkId, token);
     } else {
       state.network = null;
       state.connectedId = "";
-      state.chat = [];
+      clearConversation();
+    }
+    if (token !== state.loadToken) {
+      return;
     }
     renderSidebar();
     renderGraph();
     renderInfo();
     renderChat();
   } catch (error) {
+    if (token !== state.loadToken) {
+      return;
+    }
     const detail = error instanceof Error ? error.message : "The page did not load.";
-    addLog(`mas-studio flow could not load this page. ${detail}`);
-    graphEl.replaceChildren(element("p", "empty-canvas", "mas-studio flow could not load this page."));
+    const message = `mas-studio flow could not load this page. ${detail}`;
+    addLog(message);
+    showLoadError(message);
   }
 }
+
+searchInput.addEventListener("input", () => {
+  state.filter = searchInput.value;
+  renderAgentTree();
+});
 
 document.getElementById("reload-button").addEventListener("click", () => {
   addLog("Reloaded mas-studio flow.");
@@ -532,13 +758,13 @@ document.getElementById("reload-button").addEventListener("click", () => {
 });
 
 document.getElementById("arrange-button").addEventListener("click", () => {
-  state.layoutShift = 24;
+  state.arranged = true;
   renderGraph();
   addLog("Auto arranged the agent graph.");
 });
 
 document.getElementById("reset-button").addEventListener("click", () => {
-  state.layoutShift = 0;
+  state.arranged = false;
   renderGraph();
   addLog("Reset the agent graph layout.");
 });

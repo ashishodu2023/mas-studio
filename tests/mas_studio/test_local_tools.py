@@ -6,11 +6,15 @@ from pathlib import Path
 import pytest
 
 from mas_studio.hosted.hosted_data import HostedData
+from mas_studio.local_tools.content_digest import ContentDigest
 from mas_studio.local_tools.document_library import DocumentLibrary
 from mas_studio.local_tools.expression_calculator import ExpressionCalculator
+from mas_studio.local_tools.json_toolkit import JsonToolkit
+from mas_studio.local_tools.local_clock import LocalClock
 from mas_studio.local_tools.local_data_root import LocalDataRoot
 from mas_studio.local_tools.notes_store import NotesStore
 from mas_studio.local_tools.request_user import RequestUser
+from mas_studio.local_tools.text_toolkit import TextToolkit
 from mas_studio.local_tools.unit_converter import UnitConverter
 
 
@@ -178,3 +182,29 @@ class TestLocalTools:
         probe = data_dir / "notes" / ".write-check"
         probe.write_text("ok", encoding="utf-8")
         probe.unlink()
+
+    def test_clock_text_json_and_digest_stay_local(self, tmp_path: Path) -> None:
+        """Clock, text, JSON, and digest tools run without a network."""
+        clock = LocalClock()
+        assert "T" in clock.current_time()
+        assert len(clock.current_date()) == 10
+        assert clock.timezone_name()
+        text = TextToolkit()
+        assert text.count_text("one two") == "7 characters, 2 words, 1 lines."
+        assert text.change_case("mas studio", "title") == "Mas Studio"
+        with pytest.raises(ValueError, match="upper, lower, or title"):
+            text.change_case("mas studio", "snake")
+        json_tools = JsonToolkit()
+        assert json_tools.validate_json("[1, 2]") == "Valid JSON array."
+        assert '"b": 2' in json_tools.format_json('{"b":2,"a":1}')
+        with pytest.raises(ValueError, match="JSON is not valid"):
+            json_tools.validate_json("{")
+        documents = tmp_path / "documents"
+        documents.mkdir()
+        (documents / "welcome.txt").write_text("local digest", encoding="utf-8")
+        digest = ContentDigest(LocalDataRoot(tmp_path))
+        hashed = digest.hash_text("local digest")
+        assert hashed.startswith("sha256:")
+        assert digest.hash_document("welcome.txt").startswith("welcome.txt sha256:")
+        with pytest.raises(ValueError, match="single file name"):
+            digest.hash_document("../welcome.txt")
